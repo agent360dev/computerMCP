@@ -30,7 +30,7 @@ jobs:
       - name: Serveren kan laeses
         run: |
           cd mcp-server
-          for f in index.js tools.js policy.js audit.js helper.js; do node --check "$f"; done
+          for f in index.js tools.js policy.js audit.js helper.js stjerne.js; do node --check "$f"; done
 
       # Koererens system-Python er «externally managed» (PEP 668) og afviser
       # pip install. En egen Python er baade renere og hurtigere end at
@@ -70,6 +70,10 @@ jobs:
       #    log fra en isoleret koersel, og kaeden holder. Kraever ingen rettigheder.
       - name: README'ens log-uddrag er loggen som den er
         run: node test/readme-log.mjs
+
+      # Stjerne-hintet: én linje paa stderr, én gang, stdout urort. Ingen skaerm.
+      - name: Stjerne-hintet en gang, og kun paa stderr
+        run: node test/stjerne.mjs
 
       # 7/10 (punkt S): hoejst én lyd pr. nyt spoergsmaal. Kompilerer ikonets Lyd.swift
       #    for sig - starter aldrig ikonet.

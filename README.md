@@ -24,6 +24,8 @@ claude mcp add computer -- npx -y @agent360/computer-mcp
 
 ⭐ If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
 
+The first time the server runs it prints that once, to stderr, and writes a local marker so it does not print again. Nothing is sent. `COMPUTER_MCP_NO_HINTS=1` turns it off, and it stays off when `CI` is set.
+
 **macOS 14+ today. Linux and Windows are next:** the [public roadmap](https://github.com/agent360dev/computerMCP/issues/42) splits the port into small, tested steps, and some of them need no OS knowledge ([good first issues](https://github.com/agent360dev/computerMCP/issues?q=is%3Aopen+label%3A%22good+first+issue%22+label%3Alinux%2Cwindows)). Comparing options? [How this differs from containers, script runners and screenshot-driven tools](https://computermcp.dev/compare/).
 
 - **It runs in every MCP client, not one app.** Claude Code, Cursor, VS Code,

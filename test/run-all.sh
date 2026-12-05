@@ -31,6 +31,9 @@ export CMCP_STATE_DIR="${CMCP_STATE_DIR:-${TMPDIR:-/tmp}/cmcp-suite-state-$$}"
 # ⛔ 22/9: hver server starter menulinje-ikonet. Uden denne linje ville hver
 #    proeve der starter en server, saette et ikon i menneskets menulinje.
 export CMCP_STATUS_IKON=0
+# Hintet skriver i menneskets config-mappe. Suiten slaar det fra; stjerne.mjs
+# taender det selv i en midlertidig HOME.
+export COMPUTER_MCP_NO_HINTS=1
 rc=0
 run() {
   echo "===== $1 =====" >> "$LOG"
@@ -131,6 +134,7 @@ run "claude code-plugin" "node test/plugin-manifest.mjs"
 run "tilstand isoleret"  "node test/tilstand-isoleret.mjs"
 run "faste opslag"      "node test/attrap-faste-opslag.mjs"
 run "readme-log"        "node test/readme-log.mjs"
+run "stjerne-hint"       "node test/stjerne.mjs"
 run "forrest-log"        "node test/forrest-log-kalibrering.mjs"
 
 run "fejlbeskeder"       "node test/errors.mjs"
