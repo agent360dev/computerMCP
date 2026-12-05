@@ -14,4 +14,8 @@ if (!process.env.CMCP_STATE_DIR) process.env.CMCP_STATE_DIR = mkdtempSync(join(t
 // CMCP_STATUS_IKON og bruger et falsk ikon i deres egen mappe. Fundet: sessionsport
 // koert alene sendte sine spoergsmaal til menulinjen i stedet for proevens attrap.
 if (process.env.CMCP_STATUS_IKON === undefined) process.env.CMCP_STATUS_IKON = '0';
+// Stjerne-hintet skriver i menneskets config-mappe (~/Library eller ~/.config) og
+// paa stderr. Proeverne slaar det fra; test/stjerne.mjs taender det selv i en
+// midlertidig HOME og sletter variablen i barnets miljoe.
+if (process.env.COMPUTER_MCP_NO_HINTS === undefined) process.env.COMPUTER_MCP_NO_HINTS = '1';
 export const PROEVE_TILSTAND = process.env.CMCP_STATE_DIR;

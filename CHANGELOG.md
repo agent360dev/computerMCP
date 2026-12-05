@@ -5,6 +5,8 @@ says so.
 
 ## Unreleased
 
+**One stderr line, once, asking for a star.** The first run prints a single line to stderr and writes a marker at `~/Library/Application Support/agent360/computer-mcp/.star-hint` (Linux: `~/.config/agent360/computer-mcp/.star-hint`, or `$XDG_CONFIG_HOME` when that is set to an absolute path). It does not touch stdout, does not call the network, and does not send anything. `COMPUTER_MCP_NO_HINTS=1` turns it off, and so does `CI`. `test/stjerne.mjs` checks that stdout stays empty and that the line shows up only on the first run.
+
 **A click behind still has to close the menu it opened, on a loaded Mac.** Run
 46405677313 (after the previous attempt) showed the click does land: the point
 `{-19930.5, 20593.5}` is the center of the probe's pop-up, and choosing an item

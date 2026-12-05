@@ -33,6 +33,8 @@ const sletter = readdirSync(T).filter(f => f.endsWith('.mjs') && f !== 'tilstand
 check('ingen proeve sletter CMCP_STATE_DIR undervejs', sletter.length === 0, sletter.join(', ') || 'ingen');
 check('den manuelle Touch ID-proeve koeres ikke af suiten', !/touchid-manuel/.test(readFileSync(join(T, 'run-all.sh'), 'utf8')));
 check('egen-tilstand.mjs slaar ogsaa menneskets ikon fra (som run-all.sh)', /process\.env\.CMCP_STATUS_IKON = '0'/.test(readFileSync(join(T, 'egen-tilstand.mjs'), 'utf8')));
+check('egen-tilstand.mjs slaar stjerne-hintet fra (skriver ellers i menneskets config)', /process\.env\.COMPUTER_MCP_NO_HINTS = '1'/.test(readFileSync(join(T, 'egen-tilstand.mjs'), 'utf8')));
 check('run-all.sh saetter selv en midlertidig tilstandsmappe', /^export CMCP_STATE_DIR="\$\{CMCP_STATE_DIR:-\$\(mktemp -d/m.test(readFileSync(join(T, 'run-all.sh'), 'utf8')));
+check('run-all.sh slaar stjerne-hintet fra', /^export COMPUTER_MCP_NO_HINTS=1$/m.test(readFileSync(join(T, 'run-all.sh'), 'utf8')));
 console.log(fails.length ? `DUMPET: ${fails.length} tjek` : 'Alle tjek bestået.');
 process.exit(fails.length ? 1 : 0);

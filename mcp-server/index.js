@@ -32,6 +32,7 @@ import { medProgramLaas } from './programlaas.js';
 import { taelOgTael } from './sloejfe.js';
 import { statusStart, statusHandling, statusFaerdig, statusKlient, startIkon, STATUS_IKON_ID, statusVenter } from './status.js';
 import { startVagt } from './vagt.js';
+import { visStjerne } from './stjerne.js';
 
 /// ⛔ Den saetning der laerer modellen at bruge den stille vej.
 ///
@@ -2624,6 +2625,9 @@ function liveTekst(navn, a) {
   const kort = navn.replace(/^computer_/, '');
   return a.app ? `${kort} in ${a.app}` : kort;
 }
+
+// Én gang pr. maskine, kun stderr. stdout er JSON-RPC og maa ikke roeres.
+visStjerne();
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
