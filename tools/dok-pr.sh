@@ -10,8 +10,8 @@ cd "$(dirname "$0")/.."
 V="$(node -p "require('./mcp-server/package.json').version")"
 GREN="release-$V-dok"
 REPO=agent360dev/computerMCP
-# Pluginnet og markedet foelger PUBLICERET (sync-tal.py) og loeftes derfor HER, efter publish (panel R11, B5).
-FILER="PUBLICERET README.md docs mcp-server/README.md server.json plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json"
+# Pluginnet og markedet foelger den udgivne version (sync-tal.py, CMCP_PUBLISHED) og loeftes derfor HER, efter publish (panel R11, B5).
+FILER="README.md docs mcp-server/README.md server.json plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json"
 TOER=0; [ "${1:-}" = "--toer" ] && TOER=1
 stop() { echo "⛔ $*"; exit 1; }
 goer() { echo "   \$ $*"; [ $TOER = 1 ] || "$@"; }
@@ -43,8 +43,7 @@ if [ $LOKAL = 1 ] || [ $PAA_ORIGIN = 1 ]; then
   FAERDIGGJORT=0
   if [ "$(git branch --show-current)" = "$GREN" ] && [ "$(git rev-parse "$GREN")" = "$(git rev-parse origin/main)" ] \
      && [ -n "$(git status --porcelain -- $FILER)" ]; then
-    [ "$(cat PUBLICERET)" = "$V" ] || goer sh -c "echo $V > PUBLICERET"
-    goer python3 scripts/sync-tal.py
+    goer env CMCP_PUBLISHED="$V" python3 scripts/sync-tal.py
     goer git add $FILER
     goer git commit -m "release: $V er udgivet - forbeholdene væk" -- $FILER
     FAERDIGGJORT=1
@@ -61,11 +60,10 @@ else
   # Ingen gren: sørg for at teksten siger $V, og læg den på en ny gren.
   [ "$NU" = main ] || stop "står på '$NU', forventet main"
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || stop "main er ikke lig origin/main"
-  [ "$(cat PUBLICERET)" = "$V" ] || goer sh -c "echo $V > PUBLICERET"
-  # ⛔ R5 (Astra): altid, også når PUBLICERET allerede står rigtigt - ellers efterlod en sync-tal-fejl
-  #    en halv rettelse, som næste kørsel committede (kun PUBLICERET, forbeholdet stadig på siden).
-  goer python3 scripts/sync-tal.py
-  [ $TOER = 1 ] || [ -n "$(git status --porcelain -- $FILER)" ] || stop "intet ændret - PUBLICERET og siderne står allerede rigtigt på main? Spørg i chatten"
+  # ⛔ R5 (Astra): altid, også når versionen allerede står rigtigt - ellers efterlod en sync-tal-fejl
+  #    en halv rettelse, som næste kørsel committede (kun versionen, forbeholdet stadig på siden).
+  goer env CMCP_PUBLISHED="$V" python3 scripts/sync-tal.py
+  [ $TOER = 1 ] || [ -n "$(git status --porcelain -- $FILER)" ] || stop "intet ændret - versionen og siderne står allerede rigtigt på main? Spørg i chatten"
   goer git checkout -b "$GREN"
   goer git add $FILER
   # ⛔ R11 (Astra, MÅLT): `git commit` uden stier tog HELE staging-området med - også en
@@ -76,6 +74,6 @@ else
 fi
 goer gh pr create --repo $REPO --base main --head "$GREN" \
   --title "release: $V er udgivet - forbeholdene væk" \
-  --body "npm har $V. Denne PR synkroniserer kun PUBLICERET og de afledte sider (sync-tal.py)."
+  --body "npm har $V. Denne PR synkroniserer kun den udgivne version og de afledte sider (sync-tal.py)."
 goer git checkout main
 echo "✓ PR'en $GREN er oprettet. Videre til trin 7."

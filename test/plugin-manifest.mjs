@@ -15,15 +15,15 @@ const fails = [];
 const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? ' - ' + d : ''}`); if (!c) fails.push(l); };
 // ⛔ 7/10 (panel R10-R11, B5): pluginnet fulgte PAKKENS version, og markedet paa main pegede
 //    derfor paa en version npm ikke havde, fra fletning til udgivelse - en installation der
-//    ikke kunne starte. Nu foelger det PUBLICERET (sync-tal.py), og dok-PR'en loefter det.
-const V = readFileSync(join(ROOT, 'PUBLICERET'), 'utf8').trim();
+//    ikke kunne starte. Nu er pluginnets pin den udgivne version (sync-tal.py), og dok-PR'en loefter det.
 const marked = JSON.parse(readFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
 const plugin = JSON.parse(readFileSync(join(ROOT, 'plugin', '.claude-plugin', 'plugin.json'), 'utf8'));
+const V = plugin.version;
 
 const indgang = marked.plugins?.find(p => p.name === 'computer-mcp');
 check('markedet har pluginnet og peger paa mappen i repoet', indgang?.source === './plugin', JSON.stringify(indgang?.source));
-check('markedets version = PUBLICERET (det npm serverer)', indgang?.version === V, `${indgang?.version} / ${V}`);
-check('pluginnets version = PUBLICERET', plugin.version === V, `${plugin.version} / ${V}`);
+check('markedets version = pluginnets pin (det npm serverer)', indgang?.version === V, `${indgang?.version} / ${V}`);
+check('pluginnets version er et versionsnummer', /^\d+\.\d+\.\d+$/.test(V), V);
 const srv = plugin.mcpServers?.['computer-mcp'];
 check('serveren startes med npx laast til netop den version npm serverer', srv?.command === 'npx'
       && JSON.stringify(srv?.args) === JSON.stringify(['-y', `@agent360/computer-mcp@${V}`]), JSON.stringify(srv?.args));

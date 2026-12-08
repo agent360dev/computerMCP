@@ -12,7 +12,7 @@ name: udgiv-npm
 #    hver fil i pakken er den der blev gennemgaaet og nummer-skannet.
 #  - CI skal vaere groen paa den commit der udgives, og versionen i pakken skal vaere den der udgives.
 #  - Et rigtigt udgiv (ship=true) bruger miljoeet «npm-udgivelse» (kun fra main). Uden ship er det en proevekoersel der intet sender ud.
-# Tag, GitHub-udgivelse, PUBLICERET-dok-PR, deprecate og MCP-registret er stadig separate trin efter udgivelsen (se release.sh).
+# Tag, GitHub-udgivelse, dokumentations-PR, deprecate og MCP-registret er stadig separate trin efter udgivelsen (se release.sh).
 on:
   workflow_dispatch:
     inputs:
@@ -113,7 +113,7 @@ jobs:
           git archive HEAD | tar -x -C "$T"
           cp -p "$K/cmcp-helper" "$T/mcp-server/vendor/"
           cp -Rp "$K/ComputerMCPStatus.app" "$T/mcp-server/vendor/"
-          ( cd "$T" && echo "$VERSION" > PUBLICERET && python3 scripts/sync-tal.py >/dev/null )
+          ( cd "$T" && CMCP_PUBLISHED="$VERSION" python3 scripts/sync-tal.py >/dev/null )
           mkdir -p "$RUNNER_TEMP/ud"
           ( cd "$T/mcp-server" && npm pack --pack-destination "$RUNNER_TEMP/ud" --json ) > "$RUNNER_TEMP/p.json"
           G=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))[0]["integrity"])' "$RUNNER_TEMP/p.json")

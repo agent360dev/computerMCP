@@ -1,30 +1,63 @@
-# Agent360 Computer MCP
+# Computer MCP
 
 **A macOS MCP server that lets your agent use your Mac like you do:** it works in the windows behind yours, blacks out password fields before a screenshot exists, and waits for your yes before deleting or sending. Free, local, MIT · [computermcp.dev](https://computermcp.dev)
 
 [![npm version](https://img.shields.io/npm/v/@agent360/computer-mcp)](https://www.npmjs.com/package/@agent360/computer-mcp)
-[![Glama score](https://glama.ai/mcp/servers/agent360dev/computerMCP/badges/score.svg)](https://glama.ai/mcp/servers/agent360dev/computerMCP)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple&logoColor=white)](#what-it-does-not-do)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/agent360dev/computerMCP/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/agent360dev/computerMCP)](https://github.com/agent360dev/computerMCP)
 
-**Computer use you can actually leave running.**
-
-Agent360 Computer MCP is a macOS computer-use MCP server built for the part
-everyone skips: what happens in the hours you are not watching.
-
-```bash
-claude mcp add computer -- npx -y @agent360/computer-mcp
-```
-
-[![Add to Cursor](https://img.shields.io/badge/Add%20to-Cursor-000?logo=cursor)](https://cursor.com/install-mcp?name=computer&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBhZ2VudDM2MC9jb21wdXRlci1tY3AiXX0%3D)
-[![Add to VS Code](https://img.shields.io/badge/Add%20to-VS%20Code-0098FF?logo=visualstudiocode)](https://vscode.dev/redirect/mcp/install?name=computer&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40agent360%2Fcomputer-mcp%22%5D%7D)
+A 22-second screen recording of agents working behind the front window: [docs/hero-10.mp4](https://github.com/agent360dev/computerMCP/blob/main/docs/hero-10.mp4).
 
 ⭐ If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
 
 The first time the server runs it prints that once, to stderr, and writes a local marker so it does not print again. Nothing is sent. `COMPUTER_MCP_NO_HINTS=1` turns it off, and it stays off when `CI` is set.
 
-**macOS 14+ today. Linux and Windows are next:** the [public roadmap](https://github.com/agent360dev/computerMCP/issues/42) splits the port into small, tested steps, and some of them need no OS knowledge ([good first issues](https://github.com/agent360dev/computerMCP/issues?q=is%3Aopen+label%3A%22good+first+issue%22+label%3Alinux%2Cwindows)). Comparing options? [How this differs from containers, script runners and screenshot-driven tools](https://computermcp.dev/compare/).
+## Install
+
+Claude Code:
+
+```bash
+claude mcp add computer -- npx -y @agent360/computer-mcp
+```
+
+No account and no API key. The package ships a universal binary for Apple silicon and Intel. It is ad-hoc signed, not notarized, so Gatekeeper may ask the first time. Grant **System Settings → Privacy & Security → Accessibility** and **Screen Recording** to whichever app the system dialog names. What has actually been measured is under [Permissions](#permissions).
+
+<details>
+<summary>Cursor, VS Code, Codex, and the Claude Code plugin</summary>
+
+- [Add to Cursor](https://cursor.com/install-mcp?name=computer&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBhZ2VudDM2MC9jb21wdXRlci1tY3AiXX0%3D)
+- [Add to VS Code](https://vscode.dev/redirect/mcp/install?name=computer&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40agent360%2Fcomputer-mcp%22%5D%7D)
+
+```jsonc
+// Cursor, VS Code, Codex CLI - mcp.json
+{
+  "mcpServers": {
+    "computer": { "command": "npx", "args": ["-y", "@agent360/computer-mcp"] }
+  }
+}
+```
+
+Or, inside Claude Code, as a plugin pinned to the version on npm:
+
+```text
+/plugin marketplace add agent360dev/computerMCP
+/plugin install computer-mcp@agent360
+```
+
+</details>
+
+## How it compares
+
+[Peekaboo](https://github.com/steipete/Peekaboo) is a macOS CLI and menu-bar app for screen capture, accessibility inspection, and native UI automation, and it can expose that toolset to MCP clients. Its README says the released CLI and app require macOS 15 or later, and that targeted typed input can stay in the background when it can resolve the process. Computer MCP is only the MCP server (no model of its own), runs on macOS 14+, works in the windows behind yours, blacks out password fields before a screenshot file exists, and waits for a yes before deleting or sending.
+
+[Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP) is a terminal and filesystem MCP server: long-running commands, process control, and file editing. Its README says the guardrails are not a sandbox, and that terminal commands can still reach files outside the allowed directories. Computer MCP does not run a shell and does not offer arbitrary file access. It drives the apps already on the Mac.
+
+Containers, script runners, and screenshot-driven tools are compared on [computermcp.dev/compare](https://computermcp.dev/compare/). Peekaboo and Desktop Commander have not been benchmarked here.
+
+The rest of this file is the reference: behaviour, the three gates, every tool, and the limits.
+
+**macOS 14+ today. Linux and Windows are next:** the [public roadmap](https://github.com/agent360dev/computerMCP/issues/42) splits the port into small, tested steps, and some of them need no OS knowledge ([good first issues](https://github.com/agent360dev/computerMCP/issues?q=is%3Aopen+label%3A%22good+first+issue%22+label%3Alinux%2Cwindows)).
 
 - **It runs in every MCP client, not one app.** Claude Code, Cursor, VS Code,
   Codex, or your own agent - one `npx` line, the same server
@@ -194,30 +227,9 @@ purpose and the test goes red. Not every rule has one - the CHANGELOG lists the
 rules without a test of their own and the mutants that survive, and why. See
 [Testing](#testing).
 
-## Install
+## Permissions
 
-```bash
-# Claude Code
-claude mcp add computer -- npx -y @agent360/computer-mcp
-```
-
-Or, inside Claude Code, as a plugin pinned to the version on npm:
-
-```text
-/plugin marketplace add agent360dev/computerMCP
-/plugin install computer-mcp@agent360
-```
-
-```jsonc
-// Cursor, VS Code, Codex CLI - mcp.json
-{
-  "mcpServers": {
-    "computer": { "command": "npx", "args": ["-y", "@agent360/computer-mcp"] }
-  }
-}
-```
-
-Then grant two macOS permissions: **System Settings → Privacy & Security →
+Grant two macOS permissions: **System Settings → Privacy & Security →
 Accessibility**, and the same under **Screen Recording**. Ask your agent to call
 `computer_permissions` and it will tell you what is still missing.
 
@@ -716,15 +728,6 @@ do real work:
 
 Everything here is MIT and runs on your machine. None of the above is required,
 bundled, or phoned home to.
-
-## What this project is for
-
-**Dev-troværdighed, not a growth engine.** The same mandate as its sibling
-browser-mcp: honesty, correcting untrue claims, and guards that can actually
-go red. Growth, SEO and channel work are not the job unless asked for.
-
-The full mandate, and the one reason this project is allowed to exist, is in
-[MANDAT.md](MANDAT.md).
 
 ## Privacy
 
