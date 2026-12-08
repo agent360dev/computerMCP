@@ -10,7 +10,7 @@ name: Release
 # aabner da godkendelsen med sikkerhedsnoeglen i browseren (MAALT 6/10, npm 10.9.4
 # lib/utils/auth.js - kun med stdin og stdout som terminal). 7/10 (panel R8): den
 # tidligere `udgiv-npm.yml` er fjernet - den havde aldrig koert og manglede
-# PUBLICERET, tekstsynkroniseringen, deprecate og registret. Én vej, ikke to.
+# tekstsynkroniseringen, deprecate og registret. Én vej, ikke to.
 on:
   push:
     tags: ['v*']

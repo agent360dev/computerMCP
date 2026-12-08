@@ -8,7 +8,7 @@
 // Koeres i en lokal klon (med maerker), saa intet i arbejdstraeet aendres.
 import './ryd-op.mjs';   // 11/10: mapperne ryddes altid, ogsaa ved dumpet og afbrudt
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -25,8 +25,7 @@ try {
   copyFileSync(join(ROD, 'scripts', 'sync-tal.py'), join(K, 'scripts', 'sync-tal.py'));
   const pakke = JSON.parse(readFileSync(join(K, 'mcp-server', 'package.json'), 'utf8')).version;
   const koer = (udgivet) => {
-    writeFileSync(join(K, 'PUBLICERET'), udgivet + '\n');
-    execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe' });
+    execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: udgivet } });
     return {
       forside: readFileSync(join(K, 'docs', 'index.html'), 'utf8'),
       readme: readFileSync(join(K, 'README.md'), 'utf8'),
@@ -86,7 +85,7 @@ try {
   const e = koer(pakke);
   check('udgivet == kilden: forbeholdet er vaek', !/currently serves|not published yet/.test(forbehold(e.forside) + forbehold(e.readme)));
 
-  // 5. Idempotent: anden koersel med samme PUBLICERET aendrer intet.
+  // 5. Idempotent: anden koersel med samme udgivne version aendrer intet.
   koer(harTag ? '0.2.0' : '0.1.0');
   const foer = execFileSync('git', ['status', '--porcelain'], { cwd: K, encoding: 'utf8' });
   const foerIndhold = readFileSync(join(K, 'docs', 'index.html'), 'utf8') + readFileSync(join(K, 'README.md'), 'utf8');

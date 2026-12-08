@@ -81,13 +81,19 @@ source</a>: about thirty-five seconds, and nothing to download.</p>
 #    Raadgiveren fandt 20/9 at udgivelsen ville sende sit EGET "ikke paa npm
 #    endnu"-forbehold med ud - og en npm-README er FROSSET pr. version, saa
 #    saetningen ville staa i 0.2.0 for evigt og kraeve en 0.2.1 at fjerne.
-#    Derfor: PUBLICERET indeholder den version npx faktisk serverer.
-#    release.sh skriver den efter en LYKKET udgivelse. Er den lig med pakkens
-#    version, er der ingen afstand, og forbeholdet fjernes.
-UDGIVET = 'ukendt'
-_pv = os.path.join(ROD, 'PUBLICERET')
-if os.path.exists(_pv):
-    UDGIVET = io.open(_pv, encoding='utf-8').read().strip()
+#    Den version npx faktisk serverer er Claude Code-pluginnets pin.
+#    Under en udgivelse saetter release.sh CMCP_PUBLISHED foer bygget, saa
+#    forbeholdet ikke fryser med i pakken. Er den lig med pakkens version,
+#    er der ingen afstand, og forbeholdet fjernes.
+def _plugin_version():
+    p = os.path.join(ROD, 'plugin', '.claude-plugin', 'plugin.json')
+    try:
+        v = json.load(io.open(p, encoding='utf-8')).get('version', '')
+        v = v.strip() if isinstance(v, str) else ''
+        return v or 'ukendt'
+    except Exception:
+        return 'ukendt'
+UDGIVET = os.environ.get('CMCP_PUBLISHED', '').strip() or _plugin_version()
 NUVAERENDE = json.load(io.open(os.path.join(ROD, 'mcp-server/package.json'), encoding='utf-8'))['version']
 AFSTAND = UDGIVET != NUVAERENDE
 
@@ -322,9 +328,9 @@ print('⛔ Vagten bestemmer, ikke dette script. Koer nu: ./test/run-all.sh')
 #    hullet var praecis lige saa stort. Paastand 45 fangede det i naeste
 #    suite-koersel. Derfor staar den HER, sidst, efter alt andet er paa plads.
 #
-#    `release.sh` saetter PUBLICERET til den version der udgives FOER der bygges,
+#    `release.sh` saetter CMCP_PUBLISHED til den version der udgives FOER der bygges,
 #    saa forbeholdet forsvinder fra alle flader. Fejler noget - eller er det bare
-#    en `--tjek`-koersel - ruller faelden PUBLICERET tilbage og koerer DETTE
+#    en `--tjek`-koersel - ruller faelden pin'et tilbage og koerer DETTE
 #    script igen. Men npm-READMEen blev kun udledt inde i `build-release.sh`,
 #    som ikke koerer igen. Resultatet: `mcp-server/README.md` stod uden
 #    forbeholdet, og det er praecis den fil npm viser - FROSSET pr. version.
@@ -333,10 +339,11 @@ print('⛔ Vagten bestemmer, ikke dette script. Koer nu: ./test/run-all.sh')
 #    udledningen hoerer her, foer tallene rettes. `build-release.sh` goer det
 #    samme et oejeblik senere; det skader ikke, og paastand 45 vogter resultatet.
 # 7/10 (panel R10-R11, B5 - begge valgte (a)): Claude Code-pluginnet og markedet foelger
-#    PUBLICERET - den version npx faktisk serverer - ikke pakkens. Stod de paa pakkens
-#    version, pegede markedet paa main paa en version npm ikke havde fra fletning til
-#    udgivelse: `/plugin install` gav `npx ...@0.2.2` mod et register med 0.1.0, og serveren
-#    startede ikke. Loeftet kommer med dok-PR'en efter publish (tools/dok-pr.sh FILER).
+#    den udgivne version (CMCP_PUBLISHED, ellers pluginnets eget pin) - ikke pakkens.
+#    Stod de paa pakkens version, pegede markedet paa main paa en version npm ikke havde
+#    fra fletning til udgivelse: `/plugin install` gav `npx ...@0.2.2` mod et register med
+#    0.1.0, og serveren startede ikke. Loeftet kommer med dok-PR'en efter publish
+#    (tools/dok-pr.sh FILER).
 if re.fullmatch(r'\d+\.\d+\.\d+', UDGIVET):
     for _sti, _moenstre in [('plugin/.claude-plugin/plugin.json', [r'("version": ")[^"]+(")', r'("@agent360/computer-mcp@)[^"]+(")']),
                             ('.claude-plugin/marketplace.json', [r'("version": ")[^"]+(")'])]:
@@ -349,7 +356,7 @@ if re.fullmatch(r'\d+\.\d+\.\d+', UDGIVET):
             _ny = re.sub(_m, lambda mm: mm.group(1) + UDGIVET + mm.group(2), _ny)
         if _ny != _t:
             io.open(_p, 'w', encoding='utf-8').write(_ny)
-            print('  %s foelger nu PUBLICERET (%s)' % (_sti, UDGIVET))
+            print('  %s foelger nu den udgivne version (%s)' % (_sti, UDGIVET))
 
 _rep = io.open(os.path.join(ROD, 'README.md'), encoding='utf-8').read()
 _npm = re.sub(r'<img src="docs/[^>]*>\n\n', '', _rep, count=1)

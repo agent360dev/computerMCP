@@ -33,16 +33,30 @@ ROOT="$(pwd)"
 #    FROSSET pr. version. Stod forbeholdet "npx serves 0.1.0" der, ville det
 #    staa i 0.2.0 for evigt og kraeve en 0.2.1 at fjerne.
 #
-#    Derfor saettes PUBLICERET til den version vi er ved at udgive FOER der
+#    Derfor saettes plugin-pin'et til den version vi er ved at udgive FOER der
 #    bygges, og teksten renses i samme aandedrag. Fejler noget undervejs,
 #    ruller faelden det tilbage - saa staar sitet ikke og lyver om en udgivelse
-#    der aldrig skete.
-TIDLIGERE_UDGIVET=$(cat "$ROOT/PUBLICERET" 2>/dev/null || echo ukendt)
+#    der aldrig skete. Pin'et er plugin/.claude-plugin/plugin.json (ingen fil
+#    i roden).
+laes_pin() {
+  node -e 'const fs=require("fs");process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).version)' \
+    "$ROOT/plugin/.claude-plugin/plugin.json"
+}
+saet_pin() {
+  node -e '
+    const fs = require("fs");
+    const v = process.argv[1], p = process.argv[2];
+    let t = fs.readFileSync(p, "utf8");
+    const ny = t.replace(/("version": ")[^"]+(")/, "$1" + v + "$2").replace(/(@agent360\/computer-mcp@)[^"]+/, "$1" + v);
+    if (!ny.includes("\"version\": \"" + v + "\"")) { console.error("pin blev ikke sat"); process.exit(1); }
+    fs.writeFileSync(p, ny);
+  ' "$1" "$ROOT/plugin/.claude-plugin/plugin.json"
+}
+TIDLIGERE_UDGIVET=$(laes_pin)
 rul_tilbage() {
-  if [ "$(cat "$ROOT/PUBLICERET" 2>/dev/null)" != "$TIDLIGERE_UDGIVET" ]; then
-    echo "$TIDLIGERE_UDGIVET" > "$ROOT/PUBLICERET"
-    python3 "$ROOT/scripts/sync-tal.py" >/dev/null 2>&1 || true
-    echo "   (PUBLICERET rullet tilbage til $TIDLIGERE_UDGIVET - udgivelsen skete ikke)"
+  if [ "$(laes_pin)" != "$TIDLIGERE_UDGIVET" ]; then
+    CMCP_PUBLISHED="$TIDLIGERE_UDGIVET" python3 "$ROOT/scripts/sync-tal.py" >/dev/null 2>&1 || true
+    echo "   (udgivet version rullet tilbage til $TIDLIGERE_UDGIVET - udgivelsen skete ikke)"
   fi
 }
 trap rul_tilbage EXIT
@@ -74,8 +88,8 @@ if [ "$HEAD_NU" != "$ORIGIN_MAIN" ]; then
 fi
 
 echo "== 0/7 teksten skal beskrive DEN version vi udgiver =="
-echo "$V" > "$ROOT/PUBLICERET"
-python3 "$ROOT/scripts/sync-tal.py" | sed 's/^/   /'
+saet_pin "$V"
+CMCP_PUBLISHED="$V" python3 "$ROOT/scripts/sync-tal.py" | sed 's/^/   /'
 # ⛔ Opus R20 (MAALT, to gange): trin 0's vagt mod et urent trae koerer EEN gang, og npm pakker arbejdstraeet. En anden
 #    mcp-server/index.js kom ud under det kvitterede maerke, med begge binaer-laase groenne. Traeets tilstand (navne + indhold)
 #    efter sync-tal er nu et oejebliksbillede, som `fastholdt` kraever uaendret foer maerket og foer npm.
@@ -235,11 +249,11 @@ echo "== 3/7 versionerne skal vaere ens =="
 for f in mcp-server/package.json server.json; do
   grep -q "\"version\": \"$V\"" "$f" || { echo "⛔ $f staar ikke paa $V"; exit 1; }
 done
-# 7/10 (panel R11, B5): Claude Code-pluginnet og markedet foelger PUBLICERET, ikke pakken -
-#    paa main skal de pege paa en version npm HAR. Trin 0 satte PUBLICERET og koerte
-#    sync-tal.py, saa her staar de lokalt paa $V; committet kommer i dok-PR'en efter publish.
+# 7/10 (panel R11, B5): Claude Code-pluginnet og markedet foelger den udgivne version, ikke
+#    pakken alene - paa main skal de pege paa en version npm HAR. Trin 0 satte pin'et til $V
+#    og koerte sync-tal.py; committet kommer i dok-PR'en efter publish.
 for f in plugin/.claude-plugin/plugin.json .claude-plugin/marketplace.json; do
-  grep -q "\"version\": \"$(cat PUBLICERET)\"" "$f" || { echo "⛔ $f foelger ikke PUBLICERET ($(cat PUBLICERET)) - koer python3 scripts/sync-tal.py"; exit 1; }
+  grep -q "\"version\": \"$V\"" "$f" || { echo "⛔ $f foelger ikke $V - koer CMCP_PUBLISHED=$V python3 scripts/sync-tal.py"; exit 1; }
 done
 grep -q "^## $V" CHANGELOG.md || { echo "⛔ CHANGELOG.md mangler afsnittet ## $V"; exit 1; }
 
@@ -327,7 +341,7 @@ if [ "$KUN_TJEK" = "1" ]; then
   echo "     5/7  git tag + push til GitHub"
   echo "     6/7  npm publish (kraever Touch ID paa noeglen) + 0.1.0 markeres forældet"
   echo "     7/7  MCP-registret (aabner et GitHub-login i browseren)"
-  echo "   Efter 6/7 committes og skubbes PUBLICERET og siderne automatisk."
+  echo "   Efter 6/7 committes og skubbes pin'et og siderne automatisk."
   echo "   Koer uden --tjek naar du vil udgive."
   exit 0
 fi
@@ -352,7 +366,7 @@ if gh release view "v$V" >/dev/null 2>&1; then
 else
   # ⛔ R24 (Opus): noterne tog kun `## $V`. 0.2.1 blev aldrig udgivet, saa den foerste
   #    udgivelse siden 0.1.0 manglede halvdelen. Nu: alt fra `## $V` ned til afsnittet for
-  #    den sidst UDGIVNE version (PUBLICERET foer denne koersel) - eller kun `## $V`, hvis
+  #    den sidst UDGIVNE version (pin'et foer denne koersel) - eller kun `## $V`, hvis
   #    den ikke staar i CHANGELOG.
   NOTER_STOP="^## $TIDLIGERE_UDGIVET"; grep -q "^## $TIDLIGERE_UDGIVET" CHANGELOG.md || NOTER_STOP="^## "
   gh release create "v$V" --title "v$V" --notes-file <(awk -v start="^## $V" -v stop="$NOTER_STOP" '$0 ~ start {f=1; next} f && $0 ~ stop {f=0} f' CHANGELOG.md) \
@@ -390,7 +404,7 @@ done < <(find "$PAKKE/package" -type f -print0)
 echo "   pakken er maalt: hver anden fil er HEAD's"
 ( cd mcp-server && npm publish "$TGZ" --access public )
 # ⛔ 7/10 (panel R2+R8, E): faelden stod armeret gennem deprecate. Et afbrudt deprecate
-#    (Ctrl-C mens browseren venter) rullede PUBLICERET tilbage og skrev «udgivelsen
+#    (Ctrl-C mens browseren venter) rullede pin'et tilbage og skrev «udgivelsen
 #    skete ikke» - EFTER en lykket publish. Nu er den afvaebnet i samme sekund.
 trap - EXIT
 # ⛔ 25/9 (fyld-tjek): 0.1.0 har fejl-aaben sloering (maalt ved 9e251ce). Den der har
@@ -406,14 +420,14 @@ npm deprecate "@agent360/computer-mcp@$SAARBAR" "$DEPR_BESKED" \
   || { echo "   ⚠ npm deprecate fejlede - koer den i haanden, ordret:"
        printf "     npm deprecate '%s' '%s'\n" "@agent360/computer-mcp@$SAARBAR" "$DEPR_BESKED"; }
 
-# ⛔ Foerst NU er forbeholdet usandt. `PUBLICERET` er den eneste kilde til hvad
+# ⛔ Foerst NU er forbeholdet usandt. Plugin-pin'et er kilden til hvad
 #    npx faktisk serverer, og sync-tal.py fjerner forbeholdet overalt naar den
-#    er lig med pakkens version. Uden denne linje ville sitet blive ved med at
+#    er lig med pakkens version. Uden trin 0 ville sitet blive ved med at
 #    sige "npx serves 0.1.0" efter en lykket udgivelse.
 # Udgivelsen lykkedes - forbeholdet er nu retmaessigt vaek, og faelden er
 # afvaebnet (lige efter publish, se ovenfor).
 TIDLIGERE_UDGIVET="$V"
-echo "   PUBLICERET staar paa $V, og forbeholdet er fjernet fra alle flader."
+echo "   den udgivne version staar paa $V, og forbeholdet er fjernet fra alle flader."
 # ⛔ 25/9 (Fable): her stod «Husk at committe og skubbe». En paamindelse efter en
 #    udgivelse bliver glemt, og saa siger sitet at npx serverer den gamle version.
 #    Kun de filer sync-tal aendrede - traeet var rent foer vi startede.
@@ -426,13 +440,13 @@ if [ -n "$AENDREDE" ]; then
   GREN="release-$V-dok"
   git checkout -q -b "$GREN"
   git add $AENDREDE
-  git commit -q -m "release: $V er udgivet - PUBLICERET og siderne foelger med"
+  git commit -q -m "release: $V er udgivet - pin og siderne foelger med"
   git push -q origin "$GREN"
   if PR_URL=$(gh pr create --base main --head "$GREN" \
       --title "release: $V er udgivet - forbeholdene vaek" \
-      --body "npm og GitHub-udgivelsen for $V er allerede ude (irreversibelt). Denne PR synkroniserer kun PUBLICERET og de afledte sider - ingen ny funktionalitet." \
+      --body "npm og GitHub-udgivelsen for $V er allerede ude (irreversibelt). Denne PR synkroniserer kun den udgivne version og de afledte sider - ingen ny funktionalitet." \
       2>&1); then
-    echo "   ✓ PUBLICERET og siderne committet, skubbet til $GREN:"
+    echo "   ✓ pin og siderne committet, skubbet til $GREN:"
     echo "     $PR_URL"
     echo "   Merge den PR for at faa teksten med paa main - npm-udgivelsen venter ikke paa den."
   else

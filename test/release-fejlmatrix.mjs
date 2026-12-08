@@ -46,6 +46,7 @@ function scenarie(navn, { gh = {}, npm = {}, git = {}, env = {}, foer = null, ru
   execFileSync(GIT, ['clone', '-q', '--no-hardlinks', ROOT, K]);
   // Proeven skal maale release.sh som det staar i arbejdstraeet, ogsaa foer commit.
   cpSync(join(ROOT, 'scripts', 'release.sh'), join(K, 'scripts', 'release.sh'));
+  cpSync(join(ROOT, 'scripts', 'sync-tal.py'), join(K, 'scripts', 'sync-tal.py'));
   cpSync(join(ROOT, 'mcp-server', 'package.json'), join(K, 'mcp-server', 'package.json'));   // R21: pakkens filliste ogsaa
   writeFileSync(join(K, 'scripts', 'build-release.sh'), '#!/bin/sh\nexit 0\n');
   writeFileSync(join(K, 'test', 'run-all.sh'), `#!/bin/sh\n${runAll}\n`);
@@ -54,8 +55,7 @@ function scenarie(navn, { gh = {}, npm = {}, git = {}, env = {}, foer = null, ru
   // 29/11 (fremmed Mac 46220678763): efter 0.4.1 staar main selv paa PUBLICERET = V, saa
   //    release.sh havde intet at committe og S5 saa aldrig «gh pr create». Klonen stilles i
   //    tilstanden FOER udgivelsen, uanset hvad main staar paa.
-  writeFileSync(join(K, 'PUBLICERET'), '0.1.0\n');
-  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe' });
+  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: '0.1.0' } });
   gitK('add', '-A');
   gitK('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qam', 'proeve: stubbe, foer udgivelsen');
   gitK('checkout', '-q', '-B', 'main');           // kun i klonen i tmp
@@ -94,7 +94,7 @@ esac`);
   const fjernTag = spawnSync(GIT, ['ls-remote', '--tags', BARE, `refs/tags/v${V}`], { encoding: 'utf8' }).stdout.trim();
   const publishSha = existsSync(join(D, 'publish-sha')) ? readFileSync(join(D, 'publish-sha'), 'utf8').trim() : '';
   const publishListe = existsSync(join(D, 'publish-liste')) ? readFileSync(join(D, 'publish-liste'), 'utf8') : '';
-  return { rc: r.status, ud: (r.stdout || '') + (r.stderr || ''), kald, fjernTag, publishSha, publishListe, publiceret: readFileSync(join(K, 'PUBLICERET'), 'utf8').trim() };
+  return { rc: r.status, ud: (r.stdout || '') + (r.stderr || ''), kald, fjernTag, publishSha, publishListe, publiceret: JSON.parse(readFileSync(join(K, 'plugin/.claude-plugin/plugin.json'), 'utf8')).version };
 }
 
 // S1: GitHub svarer ikke paa CI-forespoergslen -> UKENDT, intet maerket.
@@ -112,7 +112,7 @@ check('S2 ls-remote fejler: stopper og siger UKENDT, intet maerke', s2.rc !== 0 
 //    (en barneproces der blot afslutter med 130, faar bash til at koere videre).
 const s3 = scenarie('deprecate-afbrudt', { npm: { deprecate: 'kill -INT $PPID; kill -INT $$' } });
 check('S3 forudsaetning: scriptet blev faktisk afbrudt under deprecate', s3.rc !== 0 && /npm publish/.test(s3.kald) && !/gh pr create/.test(s3.kald), `rc=${s3.rc}`);
-check('S3 publish lykkedes, deprecate afbrudt: PUBLICERET staar paa den nye version', s3.publiceret === V, `PUBLICERET=${s3.publiceret}`);
+check('S3 publish lykkedes, deprecate afbrudt: plugin-pin staar paa den nye version', s3.publiceret === V, `pin=${s3.publiceret}`);
 check('S3 ...og scriptet paastaar ikke at udgivelsen ikke skete', !/udgivelsen skete ikke/.test(s3.ud), (s3.ud.match(/[^\n]*skete ikke[^\n]*/) || ['-'])[0].slice(0, 90));
 
 // S4: deprecate fejler -> reservelinjen kan koeres ordret (citeret, hele beskeden).

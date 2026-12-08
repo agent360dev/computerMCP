@@ -1082,8 +1082,8 @@
   "forventet": "F6 halv synkronisering",
   "par": [
    [
-    "  #    en halv rettelse, som næste kørsel committede (kun PUBLICERET, forbeholdet stadig på siden).\n  goer python3 scripts/sync-tal.py\n",
-    "  #    en halv rettelse, som næste kørsel committede (kun PUBLICERET, forbeholdet stadig på siden).\n"
+    "  #    en halv rettelse, som næste kørsel committede (kun versionen, forbeholdet stadig på siden).\n  goer env CMCP_PUBLISHED=\"$V\" python3 scripts/sync-tal.py\n",
+    "  #    en halv rettelse, som næste kørsel committede (kun versionen, forbeholdet stadig på siden).\n"
    ]
   ]
  },
@@ -1094,8 +1094,8 @@
   "forventet": "F3 ...grenen hedder",
   "par": [
    [
-    "FILER=\"PUBLICERET README.md docs mcp-server/README.md server.json ",
-    "FILER=\"PUBLICERET README.md docs server.json "
+    "FILER=\"README.md docs mcp-server/README.md server.json ",
+    "FILER=\"README.md docs server.json "
    ]
   ]
  },

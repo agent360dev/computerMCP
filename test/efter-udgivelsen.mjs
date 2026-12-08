@@ -25,8 +25,7 @@ const GREN = `release-${V}-dok`;
 const FOER = '0.1.0';   // en udgivet version foer V (sync-tal.py kender dens vaerktoejstal)
 function foerUdgivelsen(K) {
   if (V === FOER) throw new Error(`proeven forudsaetter en pakkeversion efter ${FOER}`);
-  writeFileSync(join(K, 'PUBLICERET'), FOER + '\n');
-  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe' });
+  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: FOER } });
 }
 function opsaet(navn) {
   const D = mkdtempSync(join(tmpdir(), `cmcp-efter-${navn}-`));
@@ -41,7 +40,7 @@ function opsaet(navn) {
   //    F5 doede i `git commit` («nothing to commit»). Proeven stiller klonen i tilstanden FOER
   //    udgivelsen (PUBLICERET = 0.1.0, siderne synkroniseret), uanset hvad main staar paa.
   foerUdgivelsen(K);
-  g('add', '-A', 'tools', 'scripts', 'PUBLICERET', 'README.md', 'docs', 'mcp-server/README.md', 'server.json',
+  g('add', '-A', 'tools', 'scripts', 'README.md', 'docs', 'mcp-server/README.md', 'server.json',
     'plugin/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json');
   g('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qm', 'proeve: arbejdstraeets vaerktoejer, foer udgivelsen', '--allow-empty');
   g('checkout', '-q', '-B', 'main');
@@ -79,7 +78,7 @@ const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-on
 { const o = opsaet('f3'); const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { registret: '0.1.0' });
   const filer = grenFiler(o);
   check('F3 alt groent: rc 0, registret opdateret, PR oprettet', r.rc === 0 && /mcp-publisher publish/.test(r.kald) && /gh pr create/.test(r.kald), `rc=${r.rc}`);
-  check("F3 ...grenen hedder som release.sh's og baerer npm-README'en", filer.includes('mcp-server/README.md') && filer.includes('PUBLICERET'), `${filer.length} filer`);
+  check("F3 ...grenen hedder som release.sh's og baerer npm-README'en", filer.includes('mcp-server/README.md'), `${filer.length} filer`);
   check("F3 ...forbeholdet er vaek fra forsiden og npm-README'en", !/currently serves/.test(paaOrigin(o, 'docs/index.html').stdout) && !/not published yet/.test(paaOrigin(o, 'mcp-server/README.md').stdout));
   check('F3 ...arbejdstraeet staar rent paa main bagefter', o.g('status', '--porcelain').trim() === '' && o.g('branch', '--show-current').trim() === 'main', o.g('status', '--porcelain').trim().slice(0, 120) + ' @ ' + o.g('branch', '--show-current').trim());
   check('F3 ...ingen kildeaendrende beviskoersel', !/bevis\.sh/.test(r.kald) && !filer.includes('mcp-server/audit.js'));
@@ -95,15 +94,15 @@ const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-on
 
 // F5 grenen findes kun paa origin (PR-oprettelsen fejlede sidst): skub + PR, ingen regenerering paa main.
 { const o = opsaet('f5');
-  o.g('checkout', '-q', '-b', GREN); writeFileSync(join(o.K, 'PUBLICERET'), V + '\n');
-  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: o.K, stdio: 'pipe' });
+  o.g('checkout', '-q', '-b', GREN);
+  execFileSync('python3', ['scripts/sync-tal.py'], { cwd: o.K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: V } });
   o.g('add', '-A'); o.g('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qm', 'dok'); o.g('push', '-q', 'origin', GREN);
   o.g('checkout', '-q', 'main'); o.g('branch', '-q', '-D', GREN);
   const r = koer(o, 'tools/dok-pr.sh');
   check('F5 gren kun paa origin: PR oprettes, main roeres ikke', r.rc === 0 && /gh pr create/.test(r.kald) && o.g('status', '--porcelain').trim() === '', `rc=${r.rc} ${r.ud.slice(-300).replace(/\s+/g, ' ')}`); }
 
-// F6 synkroniseringen doede halvvejs (PUBLICERET skrevet, siderne ikke): naeste koersel retter det.
-{ const o = opsaet('f6'); writeFileSync(join(o.K, 'PUBLICERET'), V + '\n');
+// F6 synkroniseringen doede halvvejs (siderne stadig paa den forrige version): naeste koersel retter det.
+{ const o = opsaet('f6');
   const r = koer(o, 'tools/dok-pr.sh');
   check('F6 halv synkronisering: grenen faar ogsaa siderne', r.rc === 0 && !/currently serves/.test(paaOrigin(o, 'docs/index.html').stdout) && grenFiler(o).includes('docs/index.html'), `rc=${r.rc}`); }
 
@@ -124,7 +123,7 @@ const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-on
   check('F9 toerkoerslen viser det manglende commit og stopper ikke', toer.rc === 0 && /git commit/.test(toer.ud), `rc=${toer.rc}`);
   const r = koer(o, 'tools/dok-pr.sh');
   check('F9 genoptaget efter fejlet commit: committet faerdiggjort, skubbet, PR oprettet', r.rc === 0 && /gh pr create/.test(r.kald)
-        && grenFiler(o).includes('PUBLICERET'), `rc=${r.rc} ${(r.ud.match(/⛔[^\n]*/) || [''])[0].slice(0, 80)}`); }
+        && grenFiler(o).includes('plugin/.claude-plugin/plugin.json'), `rc=${r.rc} ${(r.ud.match(/⛔[^\n]*/) || [''])[0].slice(0, 80)}`); }
 
 // F10/F11 (Astra R11, MÅLT): en andens STAGED kildekode maa aldrig komme med paa dok-grenen -
 //    hverken ved genoptagelse efter et fejlet commit (F10) eller paa den nye gren (F11) - og
