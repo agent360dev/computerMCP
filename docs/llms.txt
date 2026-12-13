@@ -14,7 +14,7 @@ Repository: https://github.com/agent360dev/computerMCP
 Sibling project: Browser MCP, https://browsermcp.dev, https://github.com/agent360dev/browser-mcp
 npm: @agent360/computer-mcp
 Registry name: io.github.agent360dev/computer-mcp
-Platform: macOS 14 or later. No Windows or Linux build exists.
+Platform: macOS 14 or later. No Windows or Linux build exists yet. The port is the public roadmap: https://github.com/agent360dev/computerMCP/issues/42
 Licence: MIT
 AI-assisted install guide: https://computermcp.dev/llms-install.md
 
@@ -139,6 +139,7 @@ under a friendlier name.
 ## Pages
 
 - https://computermcp.dev/ - overview, install, tools
+- https://computermcp.dev/faq/ - questions people ask, each with its own anchor
 - https://computermcp.dev/blog/ - measured write-ups: what leaks in an agent
   screenshot, and five findings on driving macOS from an agent
 - https://computermcp.dev/learn/mcp-security/ - what an MCP server can reach,
