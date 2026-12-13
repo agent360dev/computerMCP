@@ -765,7 +765,7 @@ footer .right{margin-left:auto}
 <section id="honest" class="wrap" aria-labelledby="honest-h">
   <h2 id="honest-h">Honest limits</h2>
   <ul class="limits">
-    <li><b>macOS only.</b> No Windows or Linux build is planned.</li>
+    <li><b>macOS only today.</b> No Windows or Linux build exists yet. Linux and Windows are on the <a href="https://github.com/agent360dev/computerMCP/issues/42">public roadmap</a>.</li>
     <li><b>Web pages in Chrome, not in Safari or Firefox.</b> Chrome's page is readable once Chrome has built it (3 to 15 seconds the first time); use a browser tool for the page when you have one.</li>
     <li><b>Apps that paint everything on a canvas</b> are a blind spot.</li>
     <li><b>Only fields macOS marks as secure</b> are blacked out. A password in a plain text file is not.</li>
@@ -782,6 +782,7 @@ footer .right{margin-left:auto}
   <details><summary>How is this different from the other macOS MCP servers?</summary><p>Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager.</p></details>
   <details><summary>Does it work in Claude Code’s auto mode?</summary><p>Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top.</p></details>
   </div>
+  <p class="lead"><a href="./faq/">Full FAQ</a>, one link for each question.</p>
 </section>
 
 <!-- MERE -->
@@ -789,6 +790,7 @@ footer .right{margin-left:auto}
   <h2 id="more-h">Go deeper</h2>
   <p class="lead">Guides, the full tool reference and what we measured. Every page below is written against the code it describes.</p>
   <div class="more">
+    <a class="more-card" href="./faq/"><em>Reference</em><b>FAQ</b><span>Install, the permission dialog, passwords, read-only mode, and what leaves the machine. One link per question.</span></a>
     <a class="more-card" href="./use-cases/unattended-runs/"><em>Use cases</em><b>Leaving an AI agent running on your Mac overnight</b><span>What makes a long unattended run survivable: password fields blacked out before the screenshot is written, password…</span></a>
     <a class="more-card" href="./use-cases/without-taking-over-your-screen/"><em>Use cases</em><b>Let an agent work while you keep using your Mac</b><span>Seven of the thirty-two tools act on a background window without moving your pointer: press an element by its own…</span></a>
     <a class="more-card" href="./learn/computer-use-mcp/"><em>Learn</em><b>What is a computer-use MCP server?</b><span>How computer-use MCP servers actually work on macOS - the accessibility tree versus pixels versus a shell, five…</span></a>
@@ -829,6 +831,7 @@ footer .right{margin-left:auto}
   <a href="./docs/capability-matrix/">Matrix</a>
   <a href="./learn/mcp-security/">Learn</a>
   <a href="./blog/">Blog</a>
+  <a href="./faq/">FAQ</a>
   <a href="./troubleshooting.html">Help</a>
   <a href="./privacy.html">Privacy</a>
   <a href="https://browsermcp.dev">Browser MCP</a>
