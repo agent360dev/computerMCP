@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Codex computer use alternative | Computer MCP</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#EDEEF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161A" media="(prefers-color-scheme: dark)">
+<meta name="description" content="A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.">
+<link rel="canonical" href="https://computermcp.dev/compare/codex-computer-use/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Codex computer use alternative | Computer MCP">
+<meta property="og:description" content="A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.">
+<meta property="og:url" content="https://computermcp.dev/compare/codex-computer-use/">
+<meta property="og:image" content="https://computermcp.dev/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Codex computer use alternative | Computer MCP">
+<meta name="twitter:description" content="A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.">
+<meta name="twitter:image" content="https://computermcp.dev/og-image.jpg">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;margin-bottom:56px}
+.cmp section{padding-block:30px 0}
+.cmp h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:14px 0 16px}
+.cmp h2{font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.01em;margin:0 0 12px;scroll-margin-top:84px}
+.cmp p{margin:0 0 14px;max-width:72ch}
+.cmp-crumb{font-size:14px;color:var(--muted)}
+.cmp-crumb a{color:inherit}
+.cmp-lede{font-size:19px;line-height:1.55}
+.cmp-note{font-size:15px;color:var(--muted);border-left:3px solid var(--rule);padding-left:14px;margin:18px 0 22px}
+.cmp-toc{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0 0 26px;padding:0;font-size:15px}
+.cmp-scroll{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.cmp-table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+.cmp-table.wide{min-width:760px}
+.cmp-table caption{text-align:left;font-size:13px;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--rule)}
+.cmp-table th,.cmp-table td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--rule-soft)}
+.cmp-table thead th{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface-2)}
+.cmp-table tbody th{font-weight:600;min-width:9em}
+.cmp-table tbody tr:last-child th,.cmp-table tbody tr:last-child td{border-bottom:0}
+.cmp-compare td:last-child{background:var(--surface-2)}
+.cmp pre{margin:12px 0 14px;padding:14px 16px;overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px;font:14px/1.5 var(--mono)}
+.cmp pre code{background:none;border:0;padding:0;font:inherit}
+.cmp ul{margin:0 0 14px;padding-left:1.25em;max-width:72ch}
+.cmp li{margin-bottom:8px}
+.cmp-rel{display:flex;flex-wrap:wrap;gap:8px 10px;margin:4px 0 14px}
+.cmp-rel a{display:inline-block;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);font-size:15px;text-decoration:none}
+.cmp-rel a:hover{border-color:var(--blue)}
+@media (max-width:560px){.cmp-table{font-size:14px}.cmp-table th,.cmp-table td{padding:8px 10px}}
+</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://computermcp.dev/compare/"},{"@type":"ListItem","position":3,"name":"Codex computer use alternative","item":"https://computermcp.dev/compare/codex-computer-use/"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"A Codex computer use alternative for your Mac","description":"A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.","url":"https://computermcp.dev/compare/codex-computer-use/","inLanguage":"en","datePublished":"2026-12-21","dateModified":"2026-12-22","mainEntityOfPage":"https://computermcp.dev/compare/codex-computer-use/","author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use Computer MCP in Codex?","acceptedAnswer":{"@type":"Answer","text":"Yes. Codex is an MCP client, and the Computer MCP README lists Codex among the clients it runs in (version 0.4.1, measured 22 December 2026). The command is codex mcp add computer -- npx -y @agent360/computer-mcp@latest."}},{"@type":"Question","name":"What permissions does Codex Computer Use need?","acceptedAnswer":{"@type":"Answer","text":"On a Mac it needs Screen Recording and Accessibility, and Codex asks for permission per app during a task; Always allow saves an app (OpenAI documentation, measured 22 December 2026)."}},{"@type":"Question","name":"Does Computer MCP work while I keep using my Mac?","acceptedAnswer":{"@type":"Answer","text":"Computer MCP 0.4.1 works in the windows behind yours and leaves your pointer where you put it. Its README says that in 1 of 65 measured moments the front window could not be handed back (measured 22 December 2026)."}},{"@type":"Question","name":"Is Computer MCP a replacement for Codex Computer Use?","acceptedAnswer":{"@type":"Answer","text":"It is a different shape of the same job. Computer Use is built into Codex (announced 16 April 2026); Computer MCP is an MCP server you add to Codex or another client. Which fits depends on whether you want it built in or usable from any client (measured 22 December 2026)."}}]}]</script>
+</head>
+<body>
+<!-- NAV -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"><span>Computer MCP</span></a>
+  <nav aria-label="Site">
+    <a class="opt" href="/#install">Install</a>
+    <a class="opt" href="/tools.html">Tools</a>
+    <a class="opt" href="/security.html">Security</a>
+    <details class="menu"><summary>More</summary>
+      <div class="menu-panel">
+      <div class="menu-group"><p class="mh">Install</p>
+        <a href="/docs/install-claude-code/">Claude Code</a>
+        <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+        <a href="/docs/install-cline/">Cline</a>
+        <a href="/docs/install-codex/">Codex</a>
+        <a href="/docs/install-copilot/">Copilot</a>
+        <a href="/docs/install-cursor/">Cursor</a>
+        <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+        <a href="/docs/install-opencode/">OpenCode</a>
+        <a href="/docs/install-vscode/">VS Code</a>
+        <a href="/docs/install-windsurf/">Windsurf</a>
+        <a href="/remote/">Computer MCP Remote</a>
+      </div>
+      <div class="menu-group"><p class="mh">Reference</p>
+        <a href="/tools.html">Tool reference</a>
+        <a href="/docs/capability-matrix/">What it can and cannot do</a>
+        <a href="/security.html">Security model</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/troubleshooting.html">Troubleshooting</a>
+        <a href="/docs/when-not-to-use/">When not to use it</a>
+        <a href="/docs/uninstall/">Uninstall</a>
+        <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+      </div>
+      <div class="menu-group"><p class="mh">Learn</p>
+        <a href="/learn/computer-use-mcp/">What is computer use?</a>
+        <a href="/learn/mcp-security/">MCP security</a>
+        <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <div class="menu-group"><p class="mh">Compare</p>
+        <a href="/compare/">Ways to do it, compared</a>
+        <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+        <a href="/compare/claude-computer-use/">Claude computer use</a>
+        <a href="/compare/codex-computer-use/">Codex computer use</a>
+        <a href="/compare/peekaboo/">Peekaboo</a>
+        <a href="/compare/skydive-alternative/">Skydive alternative</a>
+      </div>
+      <div class="menu-group"><p class="mh">Use cases</p>
+        <a href="/use-cases/unattended-runs/">Unattended runs</a>
+        <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+        <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+      </div>
+      </div>
+    </details>
+    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</span><!-- STJERNER --><!-- /STJERNER --></a>
+  </nav>
+</div></header>
+<!-- /NAV -->
+
+<main id="main" class="wrap cmp">
+<p class="cmp-crumb"><a href="/">Computer MCP</a> / <a href="/compare/">Compare</a> / Codex computer use alternative</p>
+<h1>A Codex computer use alternative for your Mac</h1>
+<p class="cmp-lede">OpenAI announced Computer Use in Codex on 16 April 2026: Codex can use the apps on your computer by seeing, clicking and typing with its own cursor. Computer MCP is a separate MCP server, version 0.4.1, that Codex can use as well. The facts about Codex come from the OpenAI announcement and documentation, measured 22 December 2026.</p>
+<p class="cmp-note">Computer MCP is made by Agent360, and Agent360 wrote this page, so read it with that in mind. We have not benchmarked any of the projects compared here. The page states only facts you can check at the linked source, each with the date we read it: measured 22 December 2026.</p>
+<ol class="cmp-toc">
+  <li><a href="#codex">Codex Computer Use</a></li>
+  <li><a href="#docs">Documentation</a></li>
+  <li><a href="#compare">Side by side</a></li>
+  <li><a href="#where-it-loses">Where it loses</a></li>
+  <li><a href="#install">Install</a></li>
+  <li><a href="#faq">Questions</a></li>
+</ol>
+<section data-competitor="Codex Computer Use announcement">
+<h2 id="codex">Codex Computer Use</h2>
+<p>These rows come from OpenAI's announcement of 16 April 2026.</p>
+<div class="cmp-scroll" role="region" tabindex="0" aria-label="Codex Computer Use announcement, measured 22 December 2026">
+  <table class="cmp-table competitors">
+    <caption>Codex Computer Use announcement, measured 22 December 2026</caption>
+    <thead><tr><th scope="col">Fact</th><th scope="col">What the source says</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Announced</th><td>16 April 2026</td><td><a href="https://openai.com/index/codex-for-almost-everything/">OpenAI announcement</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">What it does</th><td>Codex can use the apps on your computer by seeing, clicking and typing with its own cursor.</td><td><a href="https://openai.com/index/codex-for-almost-everything/">OpenAI announcement</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Several at once</th><td>Multiple agents can work on your Mac in parallel, without interfering with your own work in other apps.</td><td><a href="https://openai.com/index/codex-for-almost-everything/">OpenAI announcement</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Where</th><td>In the announcement of 16 April 2026: available on macOS first, rolling out to Codex desktop app users who are signed in with ChatGPT.</td><td><a href="https://openai.com/index/codex-for-almost-everything/">OpenAI announcement</a>, measured 22 December 2026</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section data-competitor="Codex Computer Use documentation">
+<h2 id="docs">What the documentation says</h2>
+<p>These rows come from OpenAI's Computer Use documentation page, which carries no date of its own. The page speaks of ChatGPT rather than Codex, and the old Codex documentation address leads to it.</p>
+<div class="cmp-scroll" role="region" tabindex="0" aria-label="Codex Computer Use documentation, measured 22 December 2026">
+  <table class="cmp-table competitors">
+    <caption>Codex Computer Use documentation, measured 22 December 2026</caption>
+    <thead><tr><th scope="col">Fact</th><th scope="col">What the source says</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Systems</th><td>The page says Computer Use can operate graphical interfaces on macOS or Windows.</td><td><a href="https://learn.chatgpt.com/docs/computer-use">OpenAI documentation</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Mac permissions</th><td>Screen Recording and Accessibility.</td><td><a href="https://learn.chatgpt.com/docs/computer-use">OpenAI documentation</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Approvals</th><td>During a task, it asks for your permission before it can use an app on your computer; Always allow saves an app.</td><td><a href="https://learn.chatgpt.com/docs/computer-use">OpenAI documentation</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Not covered</th><td>It cannot automate terminal apps or ChatGPT itself.</td><td><a href="https://learn.chatgpt.com/docs/computer-use">OpenAI documentation</a>, measured 22 December 2026</td></tr>
+    <tr><th scope="row">Taking over</th><td>You can stop the task or take over your computer at any time.</td><td><a href="https://learn.chatgpt.com/docs/computer-use">OpenAI documentation</a>, measured 22 December 2026</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section>
+<h2 id="compare">Codex Computer Use and Computer MCP side by side</h2>
+<p>They overlap in the job and differ in shape: Codex Computer Use is built into Codex, while Computer MCP is a server that Codex and other MCP clients can call (measured 22 December 2026).</p>
+<div class="cmp-scroll" role="region" tabindex="0" aria-label="Codex Computer Use and Computer MCP 0.4.1 side by side, measured 22 December 2026">
+  <table class="cmp-table cmp-compare">
+    <caption>Codex Computer Use and Computer MCP 0.4.1 side by side, measured 22 December 2026</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Codex Computer Use</th><th scope="col">Computer MCP 0.4.1</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">What it is</th><td>A capability of Codex that uses its own cursor</td><td>An MCP server for macOS that runs in any MCP client, Codex included</td></tr>
+    <tr><th scope="row">Where you use it</th><td>The Codex desktop app</td><td>Claude Code, Cursor, VS Code, Codex and other MCP clients</td></tr>
+    <tr><th scope="row">Approvals</th><td>Asks per app during a task; Always allow saves an app</td><td>A yes before anything is deleted or sent; password managers refused in the default mode</td></tr>
+    <tr><th scope="row">Several at once</th><td>Multiple agents in parallel on a Mac</td><td>Several can run at once; no session lock</td></tr>
+    <tr><th scope="row">Model</th><td>Not stated in OpenAI's announcement or documentation</td><td>No model of its own; your MCP client brings one</td></tr>
+    <tr><th scope="row">Systems</th><td>macOS in the announcement of 16 April 2026; macOS or Windows on the documentation page</td><td>macOS only</td></tr>
+    <tr><th scope="row">Install</th><td>Part of Codex</td><td><code>codex mcp add computer -- npx -y @agent360/computer-mcp@latest</code></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section>
+<h2 id="where-it-loses">Where Computer MCP is the wrong pick</h2>
+<ul>
+  <li>You want computer use inside Codex with no separate server. Codex Computer Use is part of Codex (announced 16 April 2026); Computer MCP is a separate install and needs an MCP client.</li>
+  <li>You do not use an MCP client. Computer MCP has no app of its own, so it needs Codex, Claude Code, Cursor or another client to talk to (measured 22 December 2026).</li>
+  <li>You need Windows. The documentation page lists macOS or Windows (measured 22 December 2026); Computer MCP is macOS only.</li>
+  <li>Your app draws its own controls on a canvas. Computer MCP's README lists canvas-drawing apps as a blind spot (version 0.4.1).</li>
+</ul>
+</section>
+
+<section>
+<h2 id="install">Use Computer MCP from Codex</h2>
+<p>Computer MCP 0.4.1 is the latest version on npm, measured 22 December 2026. In Codex, one command registers it:</p>
+<pre><code>codex mcp add computer -- npx -y @agent360/computer-mcp@latest</code></pre>
+<p>The step-by-step Codex guide is on the <a href="/docs/install-codex/">install page</a> (measured 22 December 2026). Other clients use the same server:</p>
+<div class="cmp-rel"><a href="/docs/install-claude-code/">Claude Code</a><a href="/docs/install-claude-desktop/">Claude Desktop</a><a href="/docs/install-codex/">Codex</a><a href="/docs/install-copilot/">Copilot</a><a href="/docs/install-cursor/">Cursor</a><a href="/docs/install-vscode/">VS Code</a></div>
+</section>
+
+<section>
+<h2 id="faq">Questions</h2>
+<div class="faq">
+  <details><summary>Can I use Computer MCP in Codex?</summary><p>Yes. Codex is an MCP client, and the Computer MCP README lists Codex among the clients it runs in (version 0.4.1, measured 22 December 2026). The command is codex mcp add computer -- npx -y @agent360/computer-mcp@latest.</p></details>
+  <details><summary>What permissions does Codex Computer Use need?</summary><p>On a Mac it needs Screen Recording and Accessibility, and Codex asks for permission per app during a task; Always allow saves an app (OpenAI documentation, measured 22 December 2026).</p></details>
+  <details><summary>Does Computer MCP work while I keep using my Mac?</summary><p>Computer MCP 0.4.1 works in the windows behind yours and leaves your pointer where you put it. Its README says that in 1 of 65 measured moments the front window could not be handed back (measured 22 December 2026).</p></details>
+  <details><summary>Is Computer MCP a replacement for Codex Computer Use?</summary><p>It is a different shape of the same job. Computer Use is built into Codex (announced 16 April 2026); Computer MCP is an MCP server you add to Codex or another client. Which fits depends on whether you want it built in or usable from any client (measured 22 December 2026).</p></details>
+</div>
+</section>
+
+<section>
+<h2 id="more">More comparisons and background</h2>
+<div class="cmp-rel"><a href="/compare/">All comparisons</a><a href="/compare/skydive-alternative/">OpenAI Skydive alternative</a><a href="/compare/peekaboo/">Peekaboo alternative</a><a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a><a href="/compare/claude-computer-use/">Claude computer use and MCP</a><a href="/security.html">Security model</a><a href="/docs/when-not-to-use/">When not to use it</a><a href="/docs/capability-matrix/">What it can and cannot do</a></div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer><div class="wrap">
+  <div class="sitemap">
+    <div><p class="fh">Install</p>
+      <a href="/docs/install-claude-code/">Claude Code</a>
+      <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+      <a href="/docs/install-cline/">Cline</a>
+      <a href="/docs/install-codex/">Codex</a>
+      <a href="/docs/install-copilot/">Copilot</a>
+      <a href="/docs/install-cursor/">Cursor</a>
+      <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+      <a href="/docs/install-opencode/">OpenCode</a>
+      <a href="/docs/install-vscode/">VS Code</a>
+      <a href="/docs/install-windsurf/">Windsurf</a>
+      <a href="/remote/">Computer MCP Remote</a>
+    </div>
+    <div><p class="fh">Reference</p>
+      <a href="/tools.html">Tool reference</a>
+      <a href="/docs/capability-matrix/">What it can and cannot do</a>
+      <a href="/security.html">Security model</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/troubleshooting.html">Troubleshooting</a>
+      <a href="/docs/when-not-to-use/">When not to use it</a>
+      <a href="/docs/uninstall/">Uninstall</a>
+      <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+    </div>
+    <div><p class="fh">Learn</p>
+      <a href="/learn/computer-use-mcp/">What is computer use?</a>
+      <a href="/learn/mcp-security/">MCP security</a>
+      <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+      <a href="/blog/">Blog</a>
+    </div>
+    <div><p class="fh">Compare</p>
+      <a href="/compare/">Ways to do it, compared</a>
+      <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+      <a href="/compare/claude-computer-use/">Claude computer use</a>
+      <a href="/compare/codex-computer-use/">Codex computer use</a>
+      <a href="/compare/peekaboo/">Peekaboo</a>
+      <a href="/compare/skydive-alternative/">Skydive alternative</a>
+    </div>
+    <div><p class="fh">Use cases</p>
+      <a href="/use-cases/unattended-runs/">Unattended runs</a>
+      <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+      <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+    </div>
+    <div><p class="fh">Project</p>
+      <a href="https://github.com/agent360dev/computerMCP">GitHub</a>
+      <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">Report a problem</a>
+      <a href="https://www.npmjs.com/package/@agent360/computer-mcp">npm package</a>
+      <a href="https://browsermcp.dev">Browser MCP</a>
+    </div>
+  </div>
+  <p class="colophon">Computer MCP, by <a href="https://agent360.dk">Agent360</a>. Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a>. <a href="https://github.com/agent360dev/computerMCP/blob/main/LICENSE">MIT-licensed</a>.</p>
+</div></footer>
+<!-- /FOOTER -->
+</body>
+</html>

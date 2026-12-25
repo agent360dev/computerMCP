@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Security model - Computer MCP</title>
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Computer MCP", "item": "https://computermcp.dev/"}, {"@type": "ListItem", "position": 2, "name": "Threat model", "item": "https://computermcp.dev/security.html"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Threat model", "name": "Threat model", "description": "What Computer MCP protects against, how each guard works, and the limits we can name.", "url": "https://computermcp.dev/security.html", "inLanguage": "en", "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}, "publisher": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}]</script>
+<title>Computer MCP security model: gates, limits and audit log</title>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Security model","item":"https://computermcp.dev/security.html"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"Computer MCP security model","name":"Computer MCP security model","description":"What Computer MCP protects against, how each guard works, and the limits we can name.","url":"https://computermcp.dev/security.html","mainEntityOfPage":"https://computermcp.dev/security.html","inLanguage":"en","datePublished":"2026-09-18","dateModified":"2026-12-21","about":{"@type":"SoftwareApplication","@id":"https://computermcp.dev/#software","name":"Computer MCP","url":"https://computermcp.dev/"},"author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}}]</script>
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://computermcp.dev/security.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://computermcp.dev/security.html">
-<meta property="og:title" content="Security model - Computer MCP">
+<meta property="og:title" content="Computer MCP security model: gates, limits and audit log">
 <meta property="og:description" content="What Computer MCP defends against, how the redaction and consent gates actually work, and what it explicitly does not protect you from.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://computermcp.dev/og-image.jpg">
@@ -22,29 +22,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Computer MCP: your agent uses your Mac like you do. Free and local; password fields blacked out, risky steps wait for you in the menu bar, every call logged.">
 <meta name="twitter:image" content="https://computermcp.dev/og-image.jpg">
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-/* computermcp.dev undersider v12 (samme tokens som forsiden) */
-:root{
-  --desk:#EDEEF0; --surface:#FFFFFF; --surface-2:#F6F7F8; --ink:#16181D; --muted:#5E636E;
-  --rule:#D5D8DE; --rule-soft:#E4E6EA; --blue:#0B63CE; --orange:#C25707; --green:#1D7444; --red:#B3302A;
-  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --desk:#14161A; --surface:#1D2025; --surface-2:#191C20; --ink:#ECEEF1; --muted:#A2A8B2;
-  --rule:#353A42; --rule-soft:#272A30; --blue:#6AACFF; --orange:#FFA24D; --green:#5BCB8A; --red:#FF7B6E;
-  color-scheme:dark}}
-@media (prefers-contrast:more){:root{--muted:var(--ink);--rule:var(--ink);--rule-soft:var(--muted)}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
-body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;
-  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-a{color:var(--blue);text-underline-offset:.18em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-main.wrap{max-width:calc(820px + 2 * clamp(16px,4vw,32px));padding-block:40px 24px}
+/* sideindhold: tokens, topbjælke og bund kommer fra /assets/site.css */
+main.wrap{max-width:calc(820px + 2 * clamp(16px,4vw,32px));padding-block:40px 88px}
 code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
 pre{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono)}
 pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
@@ -53,21 +34,6 @@ p,li{text-wrap:pretty}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:0 0 16px}
 h2{font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.02em;font-weight:700;margin:52px 0 12px}
 h3{font-size:18px;letter-spacing:-.01em;margin:30px 0 8px}
-/* topbjælke: samme som forsiden */
-.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);
-  background:color-mix(in srgb,var(--desk) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
-  box-shadow:0 1px 0 var(--rule-soft)}
-@media (prefers-reduced-transparency:reduce){.top{background:var(--desk);-webkit-backdrop-filter:none;backdrop-filter:none}}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
-.brand{white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:650;letter-spacing:-.01em}
-.brand img{width:26px;height:26px}
-.top nav{margin-left:auto;display:flex;align-items:center;gap:2px}
-.top nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:10px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
-.top nav a:hover{color:var(--ink);background:var(--surface-2)}
-.top nav a[aria-current]{color:var(--ink)}
-.top nav a.star{align-items:center;gap:6px;margin-left:6px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;color:var(--ink);font-size:14px;font-weight:600;min-height:36px;background:var(--surface)}
-.star svg{width:14px;height:14px;fill:currentColor}
-@media (max-width:640px){.top nav a.opt{display:none}}
 /* indhold */
 .crumb{color:var(--muted);font-size:14px;margin:0 0 12px}
 .crumb a{color:var(--muted)}
@@ -117,11 +83,6 @@ details>:last-child{margin-bottom:16px}
 .post h2{font-size:20px;margin:0 0 6px}
 .post p{margin:0;color:var(--muted);font-size:15px}
 .post .d{color:var(--muted);font-size:13px;margin-top:10px}
-/* bund: samme som forsiden */
-footer{color:var(--muted);font-size:15px;padding:24px 0 calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule-soft);margin-top:64px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-footer a{color:var(--muted)}
-footer .right{margin-left:auto}
 /* topsektion v13 */
 main.wrap{max-width:1120px}
 main.wrap>*:not(.subhero){max-width:820px}
@@ -130,7 +91,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 .subhero .lede{margin-bottom:0}
 .viz{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;
   box-shadow:0 1px 0 rgba(22,24,29,.04),0 12px 32px -12px rgba(22,24,29,.28);min-width:0}
-.viz .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);font-size:13px;color:var(--muted)}
+.viz .bar{position:static;height:auto;display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);font-size:13px;color:var(--muted)}
 .viz .bar i{width:11px;height:11px;border-radius:50%;background:var(--rule)}
 .viz .bar span{margin-left:8px}
 .viz .in{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -164,19 +125,67 @@ main.wrap>*:not(.subhero){max-width:820px}
 </style>
 </head>
 <body>
+<!-- NAV -->
+<a class="skip" href="#main">Skip to content</a>
+
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"><span>Computer MCP</span></a>
   <nav aria-label="Site">
     <a class="opt" href="/#install">Install</a>
     <a class="opt" href="/tools.html">Tools</a>
-    <a class="opt" href="/security.html" aria-current="page">Security</a>
-    <a class="opt" href="/learn/mcp-security/">Learn</a>
-    <a class="opt" href="/blog/">Blog</a>
-    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
+    <a class="opt" href="/security.html">Security</a>
+    <details class="menu"><summary>More</summary>
+      <div class="menu-panel">
+      <div class="menu-group"><p class="mh">Install</p>
+        <a href="/docs/install-claude-code/">Claude Code</a>
+        <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+        <a href="/docs/install-cline/">Cline</a>
+        <a href="/docs/install-codex/">Codex</a>
+        <a href="/docs/install-copilot/">Copilot</a>
+        <a href="/docs/install-cursor/">Cursor</a>
+        <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+        <a href="/docs/install-opencode/">OpenCode</a>
+        <a href="/docs/install-vscode/">VS Code</a>
+        <a href="/docs/install-windsurf/">Windsurf</a>
+        <a href="/remote/">Computer MCP Remote</a>
+      </div>
+      <div class="menu-group"><p class="mh">Reference</p>
+        <a href="/tools.html">Tool reference</a>
+        <a href="/docs/capability-matrix/">What it can and cannot do</a>
+        <a href="/security.html">Security model</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/troubleshooting.html">Troubleshooting</a>
+        <a href="/docs/when-not-to-use/">When not to use it</a>
+        <a href="/docs/uninstall/">Uninstall</a>
+        <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+      </div>
+      <div class="menu-group"><p class="mh">Learn</p>
+        <a href="/learn/computer-use-mcp/">What is computer use?</a>
+        <a href="/learn/mcp-security/">MCP security</a>
+        <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <div class="menu-group"><p class="mh">Compare</p>
+        <a href="/compare/">Ways to do it, compared</a>
+        <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+        <a href="/compare/claude-computer-use/">Claude computer use</a>
+        <a href="/compare/codex-computer-use/">Codex computer use</a>
+        <a href="/compare/peekaboo/">Peekaboo</a>
+        <a href="/compare/skydive-alternative/">Skydive alternative</a>
+      </div>
+      <div class="menu-group"><p class="mh">Use cases</p>
+        <a href="/use-cases/unattended-runs/">Unattended runs</a>
+        <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+        <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+      </div>
+      </div>
+    </details>
+    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</span><!-- STJERNER --><!-- /STJERNER --></a>
   </nav>
 </div></header>
+<!-- /NAV -->
 
-<main class="wrap">
+<main class="wrap" id="main">
 <div class="subhero"><div class="sh-text"><h1>Security model</h1>
 <p class="lede">What this defends against, how each gate actually works, and - the part most pages skip - what it does not protect you from.</p></div><!--/sh-text--><figure class="viz"><div class="bar"><i></i><i></i><i></i><span>screenshot, before it is written</span></div><div class="shot"><div class="field"><b style="color:var(--ink)">Sign in</b></div><div class="field">Email<span>you@example.com</span></div><div class="field secret">Password<span>••••••••••</span></div><div class="note">capture → find secure fields → paint them black → only then write the PNG</div></div></figure><!--/subhero--></div>
 
@@ -200,7 +209,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 <p>Two things get painted:</p>
 <ul>
   <li><strong>Secure text fields.</strong> Native fields expose the role <code>AXSecureTextField</code>. Fields in a web page expose the role <code>AXTextField</code> with the <em>subrole</em> <code>AXSecureTextField</code>. Checking only the role catches native fields and lets every browser password box through - which is the case that actually matters. We check both. A field in a web page is only visible once the browser shows its page to the accessibility layer: in Chrome this server switches that on (the switch a screen reader uses), and while a Chrome window's page is not readable yet - still being built, 3 to 15 seconds after it is first switched on, measured on Chrome 156, or empty - the whole window is painted over instead. Not covered: Safari, Firefox, Chromium browsers we do not name, Chrome app windows, and any browser when <code>CMCP_INGEN_ELECTRON=1</code> is set. Known gaps, not measured: a field in a cross-site frame, or a login step that appears before Chrome has updated its tree. Password managers inside a browser are treated like native ones: a page whose address is the browser's own password page, a known web vault or one of eighteen known password-manager extensions in Chrome and Edge (also as a suggestion menu inside another page) is never returned by the reading tools (and the acting tools say when they skipped one and found nothing), its window is blacked out whole, typing there is refused, and a click there is refused - with or without an app named, also when the page could not be ruled out, and nobody is asked; so is a drag with an end there, and a drag's start point is judged exactly like a click. The address rule applies to a web page in any app, not only a browser; a page whose address, or a browser element whose role, cannot be read is kept out of the reading tools too, and a search then says it was incomplete. Not recognised: a self-hosted vault, an unlisted extension, Safari's and Firefox's extension pages. Not hidden: window and menu titles (as for native apps), screen recordings, and Chrome's own password bubbles and autofill rows, which are native panels rather than pages. It is a guard against accidents, not a fence: keys that are not text, developer tools and the clipboard are not covered.</li>
-  <li><strong>Whole windows of listed apps.</strong> Keychain Access, 1Password, Bitwarden, LastPass, Dashlane, Apple Passwords. We do not walk into those windows to decide what to hide; descending into a vault to work out what is secret is the mistake we are avoiding.</li>
+  <li><strong>Whole windows of listed apps.</strong> Keychain Access, 1Password, Bitwarden, LastPass, Dashlane, Apple Passwords, and from 0.5.0 KeePassXC, Enpass and the Proton Pass app. We do not walk into those windows to decide what to hide; descending into a vault to work out what is secret is the mistake we are avoiding.</li>
 </ul>
 <p>The rectangles are painted solid black, not blurred or pixelated. A good enough model can read through pixelation. It cannot read through black.</p>
 <div class="box">
@@ -255,17 +264,60 @@ grants the rest of the session.</td></tr>
 <p>Security reports: <a href="mailto:hello@agent360.dk">hello@agent360.dk</a>, or a private advisory on the <a href="https://github.com/agent360dev/computerMCP/security/advisories">GitHub repository</a>. If you find a way past a gate described on this page, that is exactly the thing we want to hear about - please say so before it is public, and we will credit you when it is fixed.</p>
 </main>
 
+<!-- FOOTER -->
 <footer><div class="wrap">
-  <span>Computer MCP, by <a href="https://agent360.dk">Agent360</a></span>
-  <span>Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a></span>
-  <a href="/tools.html">Tools</a>
-  <a href="/docs/capability-matrix/">Matrix</a>
-  <a href="/security.html">Security</a>
-  <a href="/troubleshooting.html">Help</a>
-  <a href="/privacy.html">Privacy</a>
-  <a href="/llms-install.md">AI-assisted install</a>
-  <a href="https://browsermcp.dev">Browser MCP</a>
-  <span class="right">MIT</span>
+  <div class="sitemap">
+    <div><p class="fh">Install</p>
+      <a href="/docs/install-claude-code/">Claude Code</a>
+      <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+      <a href="/docs/install-cline/">Cline</a>
+      <a href="/docs/install-codex/">Codex</a>
+      <a href="/docs/install-copilot/">Copilot</a>
+      <a href="/docs/install-cursor/">Cursor</a>
+      <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+      <a href="/docs/install-opencode/">OpenCode</a>
+      <a href="/docs/install-vscode/">VS Code</a>
+      <a href="/docs/install-windsurf/">Windsurf</a>
+      <a href="/remote/">Computer MCP Remote</a>
+    </div>
+    <div><p class="fh">Reference</p>
+      <a href="/tools.html">Tool reference</a>
+      <a href="/docs/capability-matrix/">What it can and cannot do</a>
+      <a href="/security.html">Security model</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/troubleshooting.html">Troubleshooting</a>
+      <a href="/docs/when-not-to-use/">When not to use it</a>
+      <a href="/docs/uninstall/">Uninstall</a>
+      <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+    </div>
+    <div><p class="fh">Learn</p>
+      <a href="/learn/computer-use-mcp/">What is computer use?</a>
+      <a href="/learn/mcp-security/">MCP security</a>
+      <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+      <a href="/blog/">Blog</a>
+    </div>
+    <div><p class="fh">Compare</p>
+      <a href="/compare/">Ways to do it, compared</a>
+      <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+      <a href="/compare/claude-computer-use/">Claude computer use</a>
+      <a href="/compare/codex-computer-use/">Codex computer use</a>
+      <a href="/compare/peekaboo/">Peekaboo</a>
+      <a href="/compare/skydive-alternative/">Skydive alternative</a>
+    </div>
+    <div><p class="fh">Use cases</p>
+      <a href="/use-cases/unattended-runs/">Unattended runs</a>
+      <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+      <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+    </div>
+    <div><p class="fh">Project</p>
+      <a href="https://github.com/agent360dev/computerMCP">GitHub</a>
+      <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">Report a problem</a>
+      <a href="https://www.npmjs.com/package/@agent360/computer-mcp">npm package</a>
+      <a href="https://browsermcp.dev">Browser MCP</a>
+    </div>
+  </div>
+  <p class="colophon">Computer MCP, by <a href="https://agent360.dk">Agent360</a>. Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a>. <a href="https://github.com/agent360dev/computerMCP/blob/main/LICENSE">MIT-licensed</a>.</p>
 </div></footer>
+<!-- /FOOTER -->
 </body>
 </html>

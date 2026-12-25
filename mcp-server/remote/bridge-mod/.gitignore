@@ -1,0 +1,4 @@
+# written by Claude Code when it loads the mod (8/11) and by the live test - never committed
+.claude-plugin/types/
+local.json
+tsconfig.json

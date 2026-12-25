@@ -27,11 +27,11 @@ jobs:
   universal:
     runs-on: macos-15
     steps:
-      # B18 (R1 Astra, 20/10): `tag`-inputtet blev aldrig brugt - en manuel koersel byggede grenen,
+      # B18 (R1 review, 20/10): `tag`-inputtet blev aldrig brugt - en manuel koersel byggede grenen,
       # ikke maerket. Nu bygges praecis maerket, og versionen i pakken skal vaere maerkets.
       - uses: actions/checkout@v4
         with:
-          # R59 (Astra + Opus): et ukvalificeret navn opløses som GREN før tag - derfor refs/tags/<tag>,
+          # R59 (review + Opus): et ukvalificeret navn opløses som GREN før tag - derfor refs/tags/<tag>,
           # og ved et push bygges netop den commit, der udløste kørslen (github.sha).
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
 

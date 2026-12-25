@@ -12,7 +12,7 @@ export const TIER = { READ: 'read', WRITE: 'write', DANGER: 'danger' };
 /// kan slette et helt hjemmebibliotek. Vores egen analyse fra juni pegede
 /// praecis paa den vej: en prompt-indsproejtning under "research" der bliver
 /// til en fysisk handling i et terminalvindue.
-/// ⛔ DELT I TO 22/9-2026, efter at Gustav sagde ja til begge dele af et valg
+/// ⛔ DELT I TO 22/9-2026, efter at ejeren sagde ja til begge dele af et valg
 ///    der kun giver mening samlet.
 ///
 ///    Foer i dag var der ÉN liste, og den spurgte ved HVER handling. MAALT i
@@ -39,7 +39,13 @@ export const ALWAYS_ASK_APPS = new Set([
   'com.apple.keychainaccess', 'com.apple.Passwords',
   'com.agilebits.onepassword', 'com.agilebits.onepassword7', 'com.1password.1password',
   'com.bitwarden.desktop', 'com.lastpass.LastPass', 'com.dashlane.Dashlane',
-  'com.maxgoedjen.Secretive.Host'
+  'com.maxgoedjen.Secretive.Host',
+  // 0.4.2 (review-team F2.3): kun id'er laest i leverandoerens egen kilde (test/app-lister.mjs KILDER).
+  //    Strongbox, Keeper og NordPass mangler, fordi deres id ikke kunne citeres derfra.
+  'org.keepassxc.keepassxc', 'me.proton.pass.electron', 'in.sinew.Enpass-Desktop.App',
+  // 0.4.2 r2 (uafhaengigt review 20/11, F5): Enpass fra Mac App Store har et andet id end pakken fra
+  //    enpass.io, og sammenligningen er eksakt. Kilde i test/app-lister.mjs KILDER.
+  'in.sinew.Enpass-Desktop'
 ]);
 
 /// Spoerger ÉN gang pr. program pr. session.
@@ -54,11 +60,16 @@ export const SPOERG_PR_SESSION = new Set([
   'com.apple.Terminal', 'com.googlecode.iterm2',
   'dev.warp.Warp-Stable', 'dev.warp.Warp-Preview',
   'co.zeit.hyper', 'net.kovidgoyal.kitty', 'io.alacritty',
+  'org.alacritty',                            // 0.4.2: Alacritty's egen Info.plist; io.alacritty bliver staaende
+  'com.vscodium', 'com.vscodium.VSCodiumInsiders',
   'com.mitchellh.ghostty', 'com.github.wez.wezterm', 'org.tabby',
   'com.microsoft.VSCode', 'com.microsoft.VSCodeInsiders',
   'com.todesktop.230313mzl4w4u92',            // Cursor
   'com.agent360.ide', 'dev.zed.Zed', 'com.exafunction.windsurf',
-  'com.jetbrains.intellij', 'com.jetbrains.pycharm', 'com.jetbrains.WebStorm'
+  'com.jetbrains.intellij', 'com.jetbrains.pycharm', 'com.jetbrains.WebStorm',
+  // 0.4.2: Community-udgaverne (intellij-community's egne byggefiler). GoLand, Rider, CLion,
+  //    PhpStorm og Android Studio mangler: deres id kunne ikke citeres fra en leverandoerkilde.
+  'com.jetbrains.intellij.ce', 'com.jetbrains.pycharm.ce'
 ]);
 
 /// Hvilke programmer har mennesket allerede sagt ja til i DENNE session?
@@ -77,7 +88,7 @@ export function sessionsProgrammer() { return [...sessionGodkendte]; }
 ///    browserhistorik eller en postkasse. Derfor er listen bred med vilje,
 ///    og dialogen viser HELE stien, saa mennesket - ikke listen - afgoer det.
 ///
-///    Dansk og engelsk, fordi menulinjen er paa systemets sprog: Gustavs
+///    Dansk og engelsk, fordi menulinjen er paa systemets sprog: ejerens
 ///    Chrome siger "Slet browserdata…", ikke "Clear browsing data…".
 const FARLIGE_MENUORD = [
   'slet', 'delete', 'ryd', 'clear', 'erase', 'fjern', 'remove',
@@ -86,14 +97,136 @@ const FARLIGE_MENUORD = [
   'afinstaller', 'uninstall', 'formater', 'format disk'
 ];
 
-/// Ser stien farlig ud? Sammenlignes i smaa bogstaver, paa HELE stien - saa
-/// "Arkiv > Slet browserdata" fanges, og det goer "Rediger > Slet" ogsaa.
-export function menuSerFarlig(path) {
-  const p = String(path || '').toLowerCase();
+/// ⛔ 0.4.2 (review-team 19/11, F2.2, MAALT mod 12a997f): listen ovenfor kendte ikke de
+///    knapper der koster arbejde uden at «slette» noget: «Discard All Changes» og «Discard
+///    All 3 Files» (VS Code, GitHub Desktop), «Empty Bin» og «Move to Bin» (britisk Finder),
+///    «Forkast ændringer», «Kassér», «Papierkorb entleeren», «Replace», «Erstat», «Revert»,
+///    «Wipe». For en KNAP (computer_press/computer_click) er ordene alt porten har - der er
+///    ingen genvej at falde tilbage paa, som for menuerne. README lovede «Anything that
+///    deletes or clears asks every time», og det holdt ikke for dem.
+///
+///    HELE ord her, ikke delstrenge: «bin» staar i «Combine», «tøm» i «Tømrer», «erstat» i
+///    «Erstatning». Sammenlignes uden accenter og i smaa bogstaver («Kassér» = «kasser»,
+///    «Löschen» = «loschen»), og ’ er '. Engelsk, dansk og tysk.
+///    Valgt med vilje, fordi et spoergsmaal for meget er billigere end tabt arbejde:
+///    - «Replace»/«Erstat»/«Ersetzen» spoerger ogsaa i en soegelinjes «Replace All», og
+///      «Find and Replace…» i en menu - en erstatning i et helt dokument er en skrivning.
+///    - «Don't Save»/«Gem ikke»/«Nicht sichern» i en gem-dialog kasserer ugemt arbejde.
+///    - «Empty» og «Bin» alene, fordi bekraeftelsesboksen kan hedde bare «Empty».
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F1, MAALT i AppKits egne oversaettelser paa macOS 26.4,
+///    Document.loctable og MenuCommands.loctable): macOS' EGNE knapper paa dansk og tysk slap
+///    igennem, mens README lovede dansk og tysk. «Discard Changes» hedder «Annuller ændringer»,
+///    knappen «Revert» hedder «Vend tilbage» og «Letzte Version», og menuen «Revert To» hedder
+///    «Tilbage til». Kun som HELE fraser: «Annuller» alene er Cancel, «Tilbage» alene er Back.
+///    test/farlige-ord.mjs 6 maaler listen mod AppKits tabeller, ogsaa paa den Mac den koerer paa.
+///    «Vend tilbage», «Tilbage til» og «Letzte Version» staar i HELE_NAVNE nedenfor (D1).
+const FARLIGE_HELE_ORD = [
+  'discard', 'revert', 'wipe', 'replace', 'overwrite', 'empty', 'bin', 'purge', 'destroy',
+  "don't save", 'dont save',
+  'forkast', 'kassér', 'erstat', 'overskriv', 'tøm', 'gem ikke',
+  'annuller ændringer',
+  'verwerfen', 'löschen', 'entfernen', 'papierkorb', 'entleeren', 'leeren', 'ersetzen',
+  'überschreiben', 'zurücksetzen', 'beenden', 'abmelden', 'deinstallieren', 'nicht sichern',
+  'nicht speichern', 'schließen'
+];
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F4, MAALT paa 0f4e76e): de engelske ord i boejet form gik
+///    igennem - «Discarding…», «Discarded», «Reverting», «Replacing», «Wiped», «Overwriting», «Purging»,
+///    «Destroying» - og det gjorde «Do Not Save», den lange form af «Don't Save». Hele ord ligesom listen
+///    ovenfor, saa «Replacement», «Purgatory» og «Reversed» gaar fri. Samme normalisering (navneUdgaver).
+///    Dansk og tysk er IKKE boejet (VURDERET): knapperne staar i bydeform/navneform, og de boejede former
+///    rammer almindelige ord («tømmer» = traelast, «kasserer» = kassemedarbejder, «entfernt» = fjern).
+/// ⛔ Delta-review 21/11 (D2, MAALT paa e28a59c): formerne med -s er navneord eller 3. person, aldrig en knaps
+///    bydeform, og de spurgte i «Baby Wipes», «Add Wet Wipes to cart», «Replaces part #123», «Empties return» og
+///    «Discards pile». De er fjernet. «Replaced», «Overwritten» og «Destroyed» spurgte i statustekst og titler
+///    («Replaced 3 occurrences», «Overwritten by sync», «Destroyed (film)») og staar nu i HELE_NAVNE: de spoerger
+///    kun som hele navnet. Resten af boejningen er uaendret.
+const BOEJEDE_FORMER = [
+  'discarding', 'discarded', 'reverting', 'reverted',
+  'wiping', 'wiped', 'replacing',
+  'overwriting', 'overwrote', 'emptying', 'emptied',
+  'purging', 'purged', 'destroying',
+  'do not save'
+];
+/// ⛔ Delta-review 21/11 (D1, MAALT paa 6f2b5c3): «tilbage til», «vend tilbage» og «letzte version» stod i listen
+///    ovenfor og spurgte HVOR SOM HELST i navnet. Saa spurgte almindelig navigation hver gang: «Tilbage til forsiden»,
+///    «Gå tilbage til login», «Vend tilbage til appen», «Letzte Version herunterladen» - og macOS' egne menupunkter
+///    «Flyt vindue tilbage til Mac» og «Skift tilbage til …». AppKits knapper og menupunkt hedder PRAECIS frasen
+///    (Document.loctable og MenuCommands.loctable, test/farlige-ord.mjs 6g), saa disse spoerger nu kun, naar frasen er
+///    HELE navnet eller et helt led i menustien («Arkiv > Tilbage til > Sidst gemte»), med eller uden «…» bagefter.
+///    Samme normalisering som resten (navneUdgaver). En falsk negativ her er en knap der hedder mere end frasen.
+///
+/// ⛔ Release-review 25/11 (R4, MAALT paa cf7b99a mod 5.363 menu- og knaptitler i denne Macs egne oversaettelsestabeller): D1 slap
+///    dermed ogsaa macOS' EGNE «Revert»-kommandoer fri paa dansk, for de hedder MERE end frasen: «Tilbage til gemt» (TextEdit,
+///    Terminal, Grapher, Billedfremviser), «Tilbage til original» (Fotos), «Vend tilbage til snapshot…» (Diskvaerktoej) m.fl. De
+///    spurgte paa 6f2b5c3, og de engelske titler spoerger. Hver titel staar nu her som HELT navn - ogsaa de tyske, som aldrig har
+///    spurgt («Zurück zur letzten Version», «Zurück zum Original»). test/farlige-ord.mjs 6j laeser titlerne fra programmernes egne
+///    tabeller paa den Mac proeven koerer paa, saa en ny titel fra Apple goer proeven roed. Kendt graense: hvor Apple oversaetter
+///    «Revert» til «Tilbage», «Zurück», «Abbrechen» eller «Standard» alene, kan ingen liste skelne det fra Back, Cancel og Default.
+const HELE_NAVNE = [
+  'vend tilbage', 'tilbage til', 'letzte version',
+  'tilbage til gemt', 'tilbage til original', 'tilbage til originalt mærke', 'tilbage til oprindelig lokalitet',
+  'tilbage til standard', 'tilbage til standarder', 'vend tilbage til snapshot', 'vend tilbage til sidst gemte version',
+  'tilbagestil',
+  // Genlaesningen R5 1-B (25/11, MAALT i Noter og AppKits Bindings.loctable): knappen «Discard Change» hedder PRAECIS «Annuller
+  // ændring». Som helt ORD spurgte den ogsaa inde i Noters «Annuller ændring af rækkefølge på kolonne» - det er Cancel reorder column.
+  'annuller ændring',
+  'zurück zur letzten version', 'zurück zum original', 'originalbeschriftung wiederherstellen', 'ursprünglichen ort wiederherstellen',
+  'replaced', 'overwritten', 'destroyed'
+];
+const udenAccenter = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘`´ʼ]/g, "'");
+const somMoenster = (o) => udenAccenter(o).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const HELE_ORD_RE = new RegExp('(^|[^\\p{L}\\p{N}])('
+  + [...FARLIGE_HELE_ORD, ...BOEJEDE_FORMER].map(somMoenster).join('|')
+  + ')(?=[^\\p{L}\\p{N}]|$)', 'u');
+// Hele leddet: frasen, intet andet. Et «…» bagefter (NFKC har gjort det til «...») tager udenKanter nedenfor, foer leddet sammenlignes
+// (genlaesningen R5, 25/11: regexens egen ellipse-del kunne derfor aldrig goere en forskel). «Log <navn> ud» er Apple-menuens Log Out paa dansk
+// («Log %@ ud…», AppKit): 'log ud' i listen ovenfor finder den ikke, fordi navnet staar imellem. Et navn, der begynder med «ind»
+// eller «på» som et helt ord, er et login («Log ind for at tjekke ud» paa en dansk betalingsside; genlaesningen R5 1-C, 25/11).
+// Navnet sammenlignes uden accenter, saa «på» staar her som «pa».
+const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\b|pa\\b).{1,80} ud)$', 'u');
+// Tegn der hverken er bogstaver eller tal i leddets ender taeller ikke med: «Vend tilbage.», «"Vend tilbage"» og «Tilbage til gemt …»
+// er stadig HELE navnet (release-review 25/11, 3b). Det der staar INDE i navnet, goer det til et andet navn («Tilbage til forsiden»).
+const udenKanter = (led) => led.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
+/// Navnet som ordene sammenlignes med - i de udgaver et menneske ville laese som det samme.
+///
+/// ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F2+F3, MAALT paa 0f4e76e): «Gem<U+00A0>ikke»,
+///    «Don’t<U+00A0>Save», «Nicht<U+00A0>sichern» og «Gem  ikke» (to mellemrum) gik igennem, og
+///    det gjorde «Dis<U+200B>card», «Re<U+200D>vert», «ＤＩＳＣＡＲＤ» og fra den gamle liste
+///    «De<U+200B>lete» og «Sl<U+200B>et» ogsaa. AppKit bruger selv U+00A0 i tyske knaptekster
+///    («Alte Versionen löschen<U+00A0>…»), saa formen findes i macOS - resten kraever en side der
+///    navngiver sin knap saadan med vilje. Derfor, foer noget sammenlignes:
+///    1. NFKC: fuld bredde, faste mellemrum og ligaturer bliver til de almindelige tegn.
+///    2. Usynlige tegn (Unicode Default_Ignorable_Code_Point: U+200B-200F, U+00AD, U+2060-206F,
+///       U+FEFF, variantvaelgere …) proeves BAADE fjernet og som mellemrum. Fjernes de kun, kan en
+///       ordgraense forsvinde («Gem<U+200B>ikke» bliver «Gemikke») - laeren fra R22.
+///    3. Alle mellemrum, ogsaa flere i traek og tabulatorer, bliver ét.
+///    Er EN af udgaverne farlig, er navnet farligt: en falsk positiv koster ét spoergsmaal.
+///    Kendt graense (VURDERET): bogstaver fra et andet alfabet der ligner latinske (kyrillisk «с» i
+///    «Disсard») foldes ikke. Det kraever en forvekslingstabel, og ordlisten er stadig en heuristik.
+const USYNLIGE_TEGN = /\p{Default_Ignorable_Code_Point}/gu;
+const MELLEMRUM = /[\s\p{Z}]+/gu;
+function navneUdgaver(navn) {
+  const n = String(navn || '').normalize('NFKC');
+  return [...new Set([n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]
+    .map((u) => u.replace(MELLEMRUM, ' ')))];
+}
+
+function navnErFarligt(udgave) {
+  const p = udgave.toLowerCase();
+  if (HELE_ORD_RE.test(udenAccenter(p))) return true;
+  // Hvert led i en menusti for sig (et knapnavn er ét led): «Arkiv > Tilbage til > Sidst gemte».
+  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;
   return FARLIGE_MENUORD.some(o => p.includes(o)) || LUKKE_ORD.test(p);
 }
 
-/// ⛔ 1/10 (konsulent-panelet, maalt paa Gustavs Mac): Skaks danske menu siger
+/// Ser stien farlig ud? Sammenlignes i smaa bogstaver, paa HELE stien - saa
+/// "Arkiv > Slet browserdata" fanges, og det goer "Rediger > Slet" ogsaa.
+export function menuSerFarlig(path) {
+  return navneUdgaver(path).some(navnErFarligt);
+}
+
+/// ⛔ 1/10 (konsulent-panelet, maalt paa ejerens Mac): Skaks danske menu siger
 ///    «Slut Skak», ikke «Afslut». Ingen ord paa listen matchede, og et ugemt parti
 ///    blev lukket uden at nogen blev spurgt. Det samme gjaldt «Luk» og
 ///    Aktivitetsovervaagnings «Slut proces». Hele ord, saa «Slutdato» og
@@ -132,7 +265,7 @@ const FARLIGE_TASTER = new Set([
 ///    afsendelse spoerger - én gang pr. besked, med modtager og tekst laest fra
 ///    skaermen af serveren, aldrig af modellen. Kun computer-mcp's egne kald:
 ///    browser-mcp og `osascript` gaar uden om (se SECURITY.md).
-// ⛔ Runde 1 30/9 (Astra 1, Fable F3/F7/F8/P3): chat og mail er ikke det samme.
+// ⛔ Runde 1 30/9 (review 1, review F3/F7/F8/P3): chat og mail er ikke det samme.
 //    I en chat SENDER Return og et linjeskift; i mail er de en ny linje, og
 //    cmd+Return / cmd+shift+D sender. Og webchat/webmail i en browser er ogsaa
 //    en afsendelse - genkendt paa vinduets titel. FaceTime er ude: et opkald er
@@ -164,7 +297,7 @@ export const BROWSERE = new Set([
   'com.duckduckgo.macos.browser', 'app.zen-browser.zen', 'org.mozilla.com.zen.browser'
 ]);
 const BROWSERE_LAV = new Set([...BROWSERE].map((b) => b.toLowerCase()));
-// ⛔ Runde 2 30/9 (Astra 4, Fable 7): «Signal processing - Wikipedia» og «Teams of the
+// ⛔ Runde 2 30/9 (review 4, review 7): «Signal processing - Wikipedia» og «Teams of the
 //    year» blev chat, «Google Chat» blev det ikke, og «Gmail - Slack» blev mail. Nu
 //    forankrede navne, chat foerst (dér sender Return), og signal ude (ingen webklient).
 export const WEBCHAT = /(^|[\s|·—–-])(whatsapp|messenger|slack|microsoft teams|telegram( web)?|discord|linkedin|instagram|facebook|google chat|messages \/ x|x\.com)([\s|·—–-]|$)/i;
@@ -182,7 +315,7 @@ export function beskedSlags(bid) {
 
 /// Ord der navngiver en afsendelse, paa en knap eller et menupunkt - paa de
 /// sprog en Mac typisk koerer. JS' \b kender ikke æøå/é, saa graensen er et
-/// bogstav-tjek. «Besvar»/«Afsend» slap igennem i runde 1 (Astra 1).
+/// bogstav-tjek. «Besvar»/«Afsend» slap igennem i runde 1 (review 1).
 export const SENDE_ORD = /(^|[^\p{L}])(send|resend|sende|afsend|indsend|reply|svar|besvar|post|submit|skicka|svara|senden|antworten|absenden|envoyer|r[ée]pondre|enviar|responder|invia|rispondi|verzend|verzenden|beantwoorden)([^\p{L}]|$)/iu;
 
 /// Er en tast en afsendelse? I en chat: Return/Enter med ENHVER modifikator (vi
@@ -199,7 +332,7 @@ export function tastSender(combo, slags = 'chat') {
 }
 
 export function tastSerFarlig(combo) {
-  // ⛔ ASTRA, 25/9 (Critical): vagten sammenlignede en STRENG, hjaelperen
+  // ⛔ REVIEW, 25/9 (Critical): vagten sammenlignede en STRENG, hjaelperen
   //    (Input.swift hotkey) laver et SAET af flag. `cmd+cmd+q` og `fn+cmd+q`
   //    matchede ingen streng paa listen - og hjaelperen sendte Cmd+Q. Nu samme
   //    normalisering som hjaelperen, som et saet, og en farlig kombination er
@@ -220,14 +353,75 @@ export function tastSerFarlig(combo) {
 
 export const MODES = new Set(['readonly', 'ask', 'allow']);
 
+/// Hvilken tilstand koerer serveren i, og var vaerdien til at forstaa?
+///
+/// ⛔ 0.4.2 (review-team 19/11, F2.1, MAALT mod 12a997f): `MODES.has(m) ? m : 'allow'`
+///    uden trim gjorde «read-only», «readonly » og «ask » til `allow` - fuld styring, og
+///    intet sagde det. En bruger der bad om at agenten kun maatte kigge, fik det modsatte.
+///    Nu som CMCP_BACKGROUND: en tastefejl slaar ikke beskyttelsen fra. Tom eller ikke sat =
+///    standarden (`allow`); en ukendt vaerdi fejler LUKKET til `readonly`, og det siges paa
+///    stderr, i computer_permissions og i instruktionerne til modellen (`tilstandAdvarsel`).
+export function tilstandOpslag() {
+  const raa = process.env.CMCP_MODE;
+  const m = String(raa ?? '').trim().toLowerCase();
+  if (m === '') return { mode: 'allow', ugyldig: null };
+  if (MODES.has(m)) return { mode: m, ugyldig: null };
+  return { mode: 'readonly', ugyldig: String(raa) };
+}
+
 export function currentMode() {
-  const m = (process.env.CMCP_MODE || 'allow').toLowerCase();
-  return MODES.has(m) ? m : 'allow';
+  return tilstandOpslag().mode;
+}
+
+/// Én saetning til mennesket og modellen, naar CMCP_MODE ikke kunne forstaas. Ellers null.
+export function tilstandAdvarsel() {
+  const { ugyldig } = tilstandOpslag();
+  if (ugyldig === null) return null;
+  return `CMCP_MODE=${JSON.stringify(ugyldig)} is not a mode, so this server runs read-only: only the tools that look are offered. `
+    + 'Valid values: readonly, ask, allow (allow when unset). Fix the value in the client config and restart the client.';
+}
+
+/// Hjaelperens tidsbudget (CMCP_BUDGET_SEK): standard og loft - de samme tal som
+/// Accessibility.swift `tidsgraense` (test/budget-graense.mjs 3b holder dem i takt).
+/// Loftet er serverens standardfrist for et hjaelperkald (helper.js `callHelper`, 30 s).
+export const BUDGET_STANDARD_SEK = 10;
+export const BUDGET_LOFT_SEK = 30;
+
+/// ⛔ 0.4.2 (GODKENDELSE-0.4.1 F8): vaerdien gik uset videre til hjaelperen. «nan» og «inf»
+///    slog vinduets faldbag i sloeringen fra (`x > nan` er altid falsk), og et kaempetal
+///    gjorde det samme. Renses her ved start, saa ALLE hjaelperkald arver en ren vaerdi
+///    (de arver process.env): et decimaltal fra 0 og op; over loftet bliver det loftet; alt
+///    andet fjernes, saa hjaelperen bruger sin standard. Returnerer en linje til stderr, eller null.
+///    0 er gyldigt: saa svaertes hvert vindue helt - den sikre retning.
+/// ⛔ 0.4.2 r2 (koordinatoren 21/11, MAALT i budget-graense 2b): `trim()` og Swifts `CharacterSet.whitespaces`
+///    er ikke det samme saet - Swift tog U+200B med, JavaScript tog U+FEFF med. «3<U+200B>» gav standarden her og
+///    3 hos hjaelperen. Nu trimmes kun disse tegn, skrevet ud i begge sprog (Budget.swift `mellemrum`), og et
+///    usynligt tegn et hvilket som helst sted goer vaerdien ugyldig: standarden og en linje paa stderr, i begge.
+export const BUDGET_MELLEMRUM = '\t\n\v\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000';
+const BUDGET_TRIM = new RegExp(`^[${BUDGET_MELLEMRUM}]+|[${BUDGET_MELLEMRUM}]+$`, 'g');
+export function rensBudget(env = process.env) {
+  if (env.CMCP_BUDGET_SEK === undefined) return null;
+  const raa = String(env.CMCP_BUDGET_SEK);
+  const t = raa.replace(BUDGET_TRIM, '');
+  if (t === '') { delete env.CMCP_BUDGET_SEK; return null; }
+  const v = /^(\d+(\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN;
+  if (!Number.isFinite(v)) {
+    delete env.CMCP_BUDGET_SEK;
+    return `CMCP_BUDGET_SEK=${JSON.stringify(raa)} is not a number of seconds from 0 up, so the default (${BUDGET_STANDARD_SEK} s) is used.`;
+  }
+  if (v > BUDGET_LOFT_SEK) {
+    env.CMCP_BUDGET_SEK = String(BUDGET_LOFT_SEK);
+    return `CMCP_BUDGET_SEK=${JSON.stringify(raa)} is above the ${BUDGET_LOFT_SEK} s a helper call may take, so ${BUDGET_LOFT_SEK} s is used.`;
+  }
+  // ⛔ 0.4.2 r2 (F10): den TRIMMEDE tekst, ikke String(v). String(0.0000001) er «1e-7», og hjaelperen godtager nu
+  //    praecis dette moenster - en eksponent ville blive til standarden (10 s) i stedet for det strengere tal.
+  env.CMCP_BUDGET_SEK = t;
+  return null;
 }
 
 /// Baggrunds-tilstand: serveren maa ALDRIG tage skaermen.
 ///
-/// ⛔ Gustav, 20/9: "sikre den altid koerer i baggrunden og aldrig tager
+/// ⛔ ejeren, 20/9: "sikre den altid koerer i baggrunden og aldrig tager
 ///    opmaerksomheden paa skaermen". Det er ikke en vane man kan love sig til -
 ///    det er en egenskab der skal kunne naegtes med.
 ///
@@ -250,7 +444,7 @@ export function currentMode() {
 export function baggrund() {
   // ⛔ HISTORIEN, saa ingen vender den tilbage uden at kende den.
   //
-  //    20/9 valgte Gustav baggrund som STANDARD efter 283 dialoger paa to dage.
+  //    20/9 valgte the owner baggrund som STANDARD efter 283 dialoger paa to dage.
   //    Rigtig reflex, forkert mekanisme. MAALT 21/9: de 283 var ikke
   //    samtykke-porten. 81 var `computer_ask_user` - agenten der SELV valgte at
   //    spoerge. 176 kom i mode=allow, som slet ikke skal spoerge. Og memory fra
@@ -261,13 +455,13 @@ export function baggrund() {
   //    vaerktoejer tilbudt, alle fire skrivende afvist, og `computer_ask_user`
   //    spaerret - saa agenten kunne ikke engang raekke ud til mennesket.
   //
-  //    21/9 sagde Gustav retningen tre gange og gav saa ordet: «autonom».
+  //    21/9 sagde ejeren retningen tre gange og gav saa ordet: «autonom».
   //    Standarden er derfor FRA. Den der vil koere uovervaaget slaar den til.
   //    Tilbage staar de to porte der faktisk beskytter noget: adgangskode-
   //    programmer og destruktive handlinger spoerger HVER gang, ogsaa i allow.
   //
   //    21/9 SENT: vendt igen, og denne gang uden at koste noget.
-  //    Gustav har sagt retningen tre gange, sidst ordret: «det skal koere i
+  //    Ejeren har sagt retningen tre gange, sidst ordret: «det skal koere i
   //    baggrunden, kunne det samme som browsermcp bare paa tvaers af
   //    computeren, og ikke disturbe».
   //
@@ -295,7 +489,7 @@ export function baggrund() {
 
 let laanTil = 0;
 /// Laanet gaelder til `til` (ms). 0 = intet laan.
-// Runde 5 (Astra 1): hver aendring af laanet taeller generationen op - saa «intet
+// Runde 5 (review 1): hver aendring af laanet taeller generationen op - saa «intet
 // laan -> laan -> intet laan» under ét kald ikke ligner «uaendret».
 let laanGen = 0;
 export function saetLaan(til) { laanTil = Number(til) || 0; laanGen++; }
@@ -415,15 +609,15 @@ export function askTimeout() {
   return Number.isFinite(v) && v > 0 ? v : 60;
 }
 
-/// ⛔ 1/10 (skaerm-koe-panelet, Astra + Opus 5.5 enige): et skaerm-laan brugte det
-///    almindelige 60 s-spoergsmaals-vindue. MAALT i Gustavs egen chat-historik:
+/// ⛔ 1/10 (skaerm-koe-panelet, review + Opus 5.5 enige): et skaerm-laan brugte det
+///    almindelige 60 s-spoergsmaals-vindue. MAALT i ejerens egen chat-historik:
 ///    11 af 12 udloebne skaerm-anmodninger kom INDEN FOR 3 minutter efter at han
 ///    havde sagt «klar»/«fortsaet» i samme chat - han var der, men naaede ikke
 ///    at svare paa 60 sekunder. Skaerm-anmodninger faar derfor deres eget,
 ///    laengere vindue: 5 minutter som standard, 20 minutter som loft (under
 ///    stdio-graensen paa 30 min for lange MCP-kald i Claude Code - saa kaldet
 ///    aldrig selv afbrydes af klienten mens det venter).
-/// ⛔ 2/11 (Gustav: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
+/// ⛔ 2/11 (ejeren: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
 ///    goere, blive ved med, indtil den har det, hvis det endelig skal»): CMCP_SCREEN_ASK=0 beder ikonet give laanet
 ///    STRAKS, uden boks og uden Touch ID. Alt andet ved laanet er det samme: én agent ad gangen (ikonets koe), hvert
 ///    skridt venter mens mennesket bruger tastatur eller mus, og Esc / ⌃⌥⌘. / «Take the screen back now» tager den
@@ -461,7 +655,7 @@ export function askHuman(title, body, timeoutSec = askTimeout()) {
 
 /// Beder mennesket goere noget selv - og returnerer KUN om det blev gjort.
 ///
-/// ⛔ Den returnerer aldrig tekst. Det er hele pointen. Panelet 19/9 (Fable +
+/// ⛔ Den returnerer aldrig tekst. Det er hele pointen. Panelet 19/9 (review +
 /// sikkerhedsgennemgangen) landede uafhaengigt af hinanden paa samme udgave:
 /// agenten saetter fokus i feltet, mennesket taster paa sit EGET tastatur, og
 /// vi faar en boolean tilbage. Ingen kodesti i produktet holder nogensinde en
@@ -503,7 +697,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
   const mode = currentMode();
 
   // ⛔ FUNDET AF SIKKERHEDSREVIEWET 20/9, og det var en Critical i netop den
-  //    egenskab Gustav bad om. Porten i index.js afviste kun de tretten
+  //    egenskab ejeren bad om. Porten i index.js afviste kun de tretten
   //    vaerktoejer der SELV tager skaermen - men `decide()` kendte slet ikke
   //    baggrunds-tilstanden, saa press, set_value, menu og et usloeret
   //    skaermbillede naaede stadig HERIND og rejste dialogen.
@@ -545,7 +739,8 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
   if (mode === 'readonly') {
     return {
       allow: false, asked: false,
-      reason: 'CMCP_MODE=readonly: only read tools are allowed. Set CMCP_MODE=ask to let the agent drive the machine.'
+      reason: tilstandAdvarsel()
+        || 'CMCP_MODE=readonly: only read tools are allowed. Set CMCP_MODE=ask to let the agent drive the machine.'
     };
   }
 
@@ -577,7 +772,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
   if (tier === TIER.DANGER || dangerousApp || nytSessionsProgram || unknownTarget || alwaysAsk) {
     if (baggrund()) {
       const v = await viaIkonet({
-        // ⛔ FABLE 25/9 (runde 2): grunden stod kun i dialogen. I standardtilstanden
+        // ⛔ REVIEW 25/9 (runde 2): grunden stod kun i dialogen. I standardtilstanden
         //    - den produktet skibes i - saa mennesket aldrig at kodeordsfelter IKKE
         //    sloeres i en film. Samme grund, begge flader.
         omfang: nytSessionsProgram && !alwaysAsk && !dangerousApp
@@ -601,7 +796,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
         scope: nytSessionsProgram && !alwaysAsk
           ? `If you allow it, the agent may work in ${targetBundleId} for the rest of this session.`
           : `${alwaysAsk && hvorfor ? hvorfor + ' ' : ''}If you allow it, this one action only.` }, askTimeout());
-      // ⛔ Runde 1 30/9 (Astra 7 + Fable F1): boksen var faldbag for ALLE «ikke
+      // ⛔ Runde 1 30/9 (review 7 + review F1): boksen var faldbag for ALLE «ikke
       //    spurgt» - ogsaa pausen efter et nej, teksten over loftet og et
       //    spoergsmaal der allerede venter. Under et skaerm-laan er serveren i
       //    forgrund, saa et nej i ikonet kunne omgaas med en boks. Nu KUN naar
@@ -615,7 +810,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
     const ok = await askHuman(
       'Computer MCP',
       alwaysAsk
-        // ⛔ FABLE 25/9: teksten her sagde «This looks like it deletes or clears
+        // ⛔ REVIEW 25/9: teksten her sagde «This looks like it deletes or clears
         //    something» om ALT der spoerger hver gang - ogsaa en skaermoptagelse,
         //    et Space-skift og et usloeret billede. Et samtykke til en grund der
         //    ikke er den rigtige, er ikke et samtykke. Kalderen giver nu grunden.
@@ -628,7 +823,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
     );
     // Et ja til et session-program gaelder resten af sessionen for DET program.
     // Aldrig for et adgangskode-program: de staar paa den anden liste.
-    // ⛔ ASTRA, runde 1 (23/9): `!alwaysAsk` manglede HER, men stod i
+    // ⛔ REVIEW, runde 1 (23/9): `!alwaysAsk` manglede HER, men stod i
     //    baggrunds-grenen. Dialogen sagde «Allow this one action?» om et
     //    farligt menupunkt eller et cmd+w - og et ja aabnede alligevel hele
     //    sessionen i terminalen. Teksten og virkningen sagde ikke det samme,
@@ -662,7 +857,7 @@ export async function decide({ tier, targetBundleId, describe, alwaysAsk = false
     'Computer MCP',
     // ⛔ 24/9: her stod «apps like 1Password and Terminal ask every single time».
     //    Terminaler spoerges EN gang pr. program pr. session siden fd8206e (22/9) -
-    //    Gustavs beslutning, «uden at spoerge 283 gange om det samme program».
+    //    Ejerens beslutning, «uden at spoerge 283 gange om det samme program».
     //    Teksten var ikke fulgt med, og det var den brugeren laeste i samme
     //    oejeblik han sagde ja. Adgangskode-managere spoerges stadig hver gang.
     `An agent wants to control your Mac.\n\nFirst action: ${describe}\n\nIf you say yes, it may click and type for the rest of this session. Password fields are always blacked out. Password managers like 1Password ask every single time; terminals and editors ask once per session.\n\nAllow for this session?`

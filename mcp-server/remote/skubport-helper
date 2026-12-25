@@ -1,0 +1,13 @@
+#!/bin/bash
+# Computer MCP Remote - the push gate («skubporten», B1): a git credential helper for github.com. Reads pass straight on to the
+# login that was there before (gh auth git-credential); a push gets its login only after the owner's yes in the panel (Touch ID,
+# with the full diff). The logic is skubport.js beside this file; see it for what is asked and why.
+#   git config line (your own decision; «The push gate» in docs/remote/index.html says what it guards): helper = !<this file> --panel-key=<the panel's public key>
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+for n in "$(command -v node 2>/dev/null)" /opt/homebrew/bin/node /usr/local/bin/node; do
+  if [ -n "$n" ] && [ -x "$n" ]; then exec "$n" "$HERE/skubport.js" "$@"; fi
+done
+# no node: no login for anything (fail closed), and git stops asking
+echo "skubport: REFUSED: node was not found - no login" >&2
+[ "${*: -1}" = get ] && echo "quit=1"
+exit 0

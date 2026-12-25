@@ -107,7 +107,7 @@ enum Capture {
                 //    noget indhold faar ScreenCaptureKit til at fejle med en
                 //    besked der intet siger om aarsagen.
                 //
-                //    Paa en maskine med én skaerm sker det aldrig. Gustav har
+                //    Paa en maskine med én skaerm sker det aldrig. ejeren har
                 //    tre, og saa er det to ud af tre gange.
                 //
                 //    Naar ingen skaerm er valgt udtrykkeligt, finder vi den
@@ -219,7 +219,7 @@ enum Capture {
                 if plan { box.setPlanKlar(); sem.signal(); return }
 
                 let cfg = SCStreamConfiguration()
-                // ⛔ R28 (Opus, MAALT paa Gustavs skaerm 2, som er 1x): laerredet var altid 2 pixels pr.
+                // ⛔ R28 (Opus, MAALT paa ejerens skaerm 2, som er 1x): laerredet var altid 2 pixels pr.
                 //    punkt, men ScreenCaptureKit lagde kilden ind i sin EGEN oploesning - 1 pixel pr.
                 //    punkt i et laerred der sagde 2. Indholdet laa i den halve stoerrelse, og sloeringen
                 //    (tegnet efter de 2) ved siden af kodeordsfeltet. Nu: skaermens egen skala, og

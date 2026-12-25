@@ -61,7 +61,7 @@ rul_tilbage() {
 }
 trap rul_tilbage EXIT
 
-# ⛔ 25/9 (Fable): ingen vagt mod et urent arbejdstrae. `git tag` maerker HEAD,
+# ⛔ 25/9 (review): ingen vagt mod et urent arbejdstrae. `git tag` maerker HEAD,
 #    men `npm publish` pakker ARBEJDSTRAEET - og kvitteringen laeser filerne paa
 #    disken. Samme klasse som «railway up uploader arbejdstraeet». Et rent trae
 #    er den eneste maade hvorpaa maerke, pakke og kvittering er det samme.
@@ -351,7 +351,7 @@ echo "== 5/7 maerk og skub FOER der udgives =="
 #    var pakken ude i verden mens git ikke engang havde et maerke - og en
 #    udgivelse kan ikke kaldes tilbage. Nu er raekkefoelgen: alt det der kan
 #    fortrydes, foerst.
-npm whoami >/dev/null 2>&1 || { echo "⛔ npm-tokenen er ikke gyldig. Gustav skal lave en ny (2FA)."; exit 1; }
+npm whoami >/dev/null 2>&1 || { echo "⛔ npm-tokenen er ikke gyldig. ejeren skal lave en ny (2FA)."; exit 1; }
 fastholdt "foer maerket"
 git tag -a "v$V" -m "v$V"
 # ⛔ OPUS (2/10): "main" her var meningsløst OG farligt - HEAD er lige verificeret
@@ -359,7 +359,7 @@ git tag -a "v$V" -m "v$V"
 #    og en protected branch afviser alligevel et direkte "push origin main".
 #    Det eneste dette skridt reelt skal skubbe, er maerket.
 git push origin "refs/tags/v$V"
-# ⛔ 25/9 (Astra): her stod `... 2>/dev/null || echo "(fandtes i forvejen)"` - enhver
+# ⛔ 25/9 (review): her stod `... 2>/dev/null || echo "(fandtes i forvejen)"` - enhver
 #    fejl (login, netvaerk, rettigheder) blev meldt som at udgivelsen fandtes.
 if gh release view "v$V" >/dev/null 2>&1; then
   echo "   (GitHub-udgivelsen v$V fandtes i forvejen)"
@@ -428,7 +428,7 @@ npm deprecate "@agent360/computer-mcp@$SAARBAR" "$DEPR_BESKED" \
 # afvaebnet (lige efter publish, se ovenfor).
 TIDLIGERE_UDGIVET="$V"
 echo "   den udgivne version staar paa $V, og forbeholdet er fjernet fra alle flader."
-# ⛔ 25/9 (Fable): her stod «Husk at committe og skubbe». En paamindelse efter en
+# ⛔ 25/9 (review): her stod «Husk at committe og skubbe». En paamindelse efter en
 #    udgivelse bliver glemt, og saa siger sitet at npx serverer den gamle version.
 #    Kun de filer sync-tal aendrede - traeet var rent foer vi startede.
 AENDREDE=$(git status --porcelain | awk '{print $2}')
@@ -458,7 +458,7 @@ if [ -n "$AENDREDE" ]; then
 fi
 
 echo "== 7/7 MCP-registret =="
-# ⛔ ASTRA runde 2 (25/9): `login && publish` under set -e stoppede IKKE naar login
+# ⛔ REVIEW runde 2 (25/9): `login && publish` under set -e stoppede IKKE naar login
 #    fejlede - set -e gaelder ikke inde i en &&-kaede - og scriptet meldte «ude
 #    fire steder». Hvert skridt for sig, og en fejl er en fejl.
 mcp-publisher login github || { echo "⛔ login til MCP-registret fejlede - npm ER udgivet, registret er IKKE"; exit 1; }

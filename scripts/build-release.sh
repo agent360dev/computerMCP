@@ -81,15 +81,15 @@ echo "5/5 npm-README udledes af repoets ..."
 #    hver gang nogen retter den ene. Saa den ene udledes nu af den anden.
 #
 #    EEN ting fjernes undervejs: billedet oeverst, fordi stien `docs/...` ikke
-#    findes i npm-pakken. Og henvisninger til docs/ omskrives til absolutte
-#    GitHub-adresser af samme grund. Alt andet foelger med - ogsaa afsnittet om
+#    findes i npm-pakken. Og alle relative henvisninger (docs/, WISHLIST.md,
+#    CONTRIBUTING.md ...) omskrives til absolutte GitHub-adresser af samme grund. Alt andet foelger med - ogsaa afsnittet om
 #    at bygge fra kilden, som er nyttigt for den der vil laese koden.
 python3 - "$ROOT" <<'PYEOF'
 import io, re, sys
 rod = sys.argv[1]
 s = io.open(rod + '/README.md', encoding='utf-8').read()
 s = re.sub(r'<img src="docs/[^>]*>\n\n', '', s, count=1)
-s = s.replace('](docs/', '](https://github.com/agent360dev/computerMCP/blob/main/docs/')
+s = re.sub(r'\]\((?!https?:|mailto:|#)', '](https://github.com/agent360dev/computerMCP/blob/main/', s)
 io.open(rod + '/mcp-server/README.md', 'w', encoding='utf-8').write(s)
 print('   npm-README: %d linjer, udledt af repoets' % s.count(chr(10)))
 PYEOF

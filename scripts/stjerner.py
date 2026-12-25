@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sætter GitHub-stjernerne ind i forsidens stjerneknap, når siden bygges (.github/workflows/side.yml).
 Siden lover ingen scripts og ingen tredjepartskald i browseren, så tallet kan ikke hentes live dér.
-Tallet vises fra 1 (Gustav 2/10: «Dertil kan jeg bedre lide når den viser stjernerne live», sagt to gange).
+Tallet vises fra 1 (ejeren 2/10: «Dertil kan jeg bedre lide når den viser stjernerne live», sagt to gange).
 Ved 0 står knappen uden tal.
 Kan køres igen og igen: indholdet mellem markørerne erstattes hver gang.
 

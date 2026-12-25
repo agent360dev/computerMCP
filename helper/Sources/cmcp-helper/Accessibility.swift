@@ -143,7 +143,7 @@ enum AX {
         //    Et sidepanel eller en dokket DevTools er sit eget web-indhold og kan vaere bygget foer
         //    siden - saa slap vinduet gennem porten med en ubygget side. Nu skal ALLE web-omraader
         //    paa topniveau have indhold (de indlejrede - iframes - gaar vi ikke ned i).
-        // ⛔ R2 5/11 (Astra, LÆST og efterprøvet): løkken så kun niveau 0-11. Lå et bygget panel i dybde 8 og
+        // ⛔ R2 5/11 (review, LÆST og efterprøvet): løkken så kun niveau 0-11. Lå et bygget panel i dybde 8 og
         //    en TOM hovedside i dybde 12, godkendtes vinduet på panelet alene. Og et opslag der løb tør for tid
         //    (`children` tomt i stilhed) skjulte en gren. Nu kræves en FULDSTÆNDIG søgning: når den ikke til
         //    ende inden for dybden, eller løb et opslag tør undervejs, kan vi ikke stå inde for vinduet.
@@ -163,7 +163,7 @@ enum AX {
             lag = naeste
         }
         guard fuldstaendig, !omraader.isEmpty else { return false }
-        // R3 (Astra): fristen FOER hvert opslag (ingen ventetid efter fristen) og EFTER (intet sent svar godkendes).
+        // R3 (review): fristen FOER hvert opslag (ingen ventetid efter fristen) og EFTER (intet sent svar godkendes).
         let alleHarIndhold = omraader.allSatisfy { Date() <= frist && !children($0).isEmpty }
         return alleHarIndhold && Date() <= frist && uvisseOpslag == uvisseFoer
     }
@@ -182,7 +182,7 @@ enum AX {
                 if string(el, kAXRoleAttribute as String) == "AXWebArea" { return true }
                 naeste.append(contentsOf: children(el))
             }
-            // R3 (Astra): et sent svar efter fristen er ikke et «nej».
+            // R3 (review): et sent svar efter fristen er ikke et «nej».
             if naeste.isEmpty { return uvisseOpslag != uvisseFoer || Date() > frist }
             lag = naeste
         }
@@ -201,7 +201,7 @@ enum AX {
             // R2 (Opus N5): fristen tjekkes ogsaa mellem programmer - et program uden vinduer naaede aldrig et tjek.
             if Date() > frist { return true }
             if let s = scope, !passer(app, s) { continue }
-            // ⛔ R2 5/11 (Astra): `.fejl` blev kasseret - et vinduesopslag der ikke fik svar, gav en tom liste,
+            // ⛔ R2 5/11 (review): `.fejl` blev kasseret - et vinduesopslag der ikke fik svar, gav en tom liste,
             //    fristen blev aldrig tjekket, og svaret var «alt læsbart». Samme regel som porten: ved ingen
             //    svar kan vi ikke stå inde for siden. Og en ulæselig ramme/underrolle er et sidevindue (F2).
             let opslag = windowsMed(of: app)
@@ -210,12 +210,12 @@ enum AX {
                 if Date() > frist { return true }
                 let vf = frame(win), vsub = string(win, kAXSubroleAttribute as String)
                 let sidevindue = vf == nil || vsub == nil
-                    || (vf!.w >= 200 && vf!.h >= 120)     // uanset underrolle (R3, Astra)
+                    || (vf!.w >= 200 && vf!.h >= 120)     // uanset underrolle (R3, review)
                     || harWebOmraade(win, frist: frist)   // ogsaa en lille popup med en side (Opus N3)
                 if sidevindue, !harWebIndhold(win, frist: frist) { return true }
             }
         }
-        // R3 (Astra): et sidste, sent, tomt vinduessvar efter fristen er heller ikke et «alt laesbart».
+        // R3 (review): et sidste, sent, tomt vinduessvar efter fristen er heller ikke et «alt laesbart».
         return Date() > frist
     }
 
@@ -386,7 +386,7 @@ enum AX {
     /// Elementet under punktet i ét bestemt vindue - reserve for macOS' hit-test, der ikke
     /// svarer for vinduer uden for skaermen (R27, maalt -25208).
     ///
-    /// ⛔ R28 (Astra 1, Opus A5): foer valgte den det MINDSTE element i ALLE programmets vinduer
+    /// ⛔ R28 (review 1, Opus A5): foer valgte den det MINDSTE element i ALLE programmets vinduer
     ///    og returnerede det bedste indtil da, naar tiden loeb ud. Saa kunne porten doemme en
     ///    harmloes knap i et andet vindue - eller en gruppe over en «Send»-knap - mens klikket
     ///    landede andetsteds. Maalt i proevemaalet: tekstfeltet ligger oven paa rullemenuen, et
@@ -467,13 +467,13 @@ enum AX {
 
     /// Id'et eller navnet slaaet op efter Navne-reglen - samme regel som serverens port.
     /// `tvetydig`: flere passer kun uden usynlige tegn; saa vaelges intet, og opstarten
-    /// falder heller ikke tilbage paa disken (R16, Astra).
+    /// falder heller ikke tilbage paa disken (R16, review).
     /// Saat ved indgangen naar serverens port bandt maalet (`--app =<id>`): kun det praecise id.
     nonisolated(unsafe) static var kunPraecistId = false
 
     static func appOpslag(_ hvad: String) -> (app: NSRunningApplication?, tvetydig: Bool) {
         let alle = allApps()
-        // Et bundet maal: kun det praecise id - aldrig navne, aldrig store/smaa (R18, Astra).
+        // Et bundet maal: kun det praecise id - aldrig navne, aldrig store/smaa (R18, review).
         if kunPraecistId { return (alle.first { $0.bundleIdentifier == hvad }, false) }
         // Et program uden id, allerede oversat til sin proces: kun den proces.
         if hvad.hasPrefix("pid:") { return (alle.first { Navne.id(bundleId: $0.bundleIdentifier, pid: $0.processIdentifier) == hvad }, false) }
@@ -615,7 +615,7 @@ enum AX {
     /// webfelter er dem folk bruger. Begge skal tjekkes, hver gang.
     static let secureRoles: Set<String> = ["AXSecureTextField"]
 
-    /// ⛔ Runde 3 30/9 (Fable R3): rettet i ÉT sted, ikke syv. `isSecure` tabte en
+    /// ⛔ Runde 3 30/9 (review R3): rettet i ÉT sted, ikke syv. `isSecure` tabte en
     ///    fejl paa underrollen (`string()` -> nil -> «ikke sikkert»), og den bruges af
     ///    set_value, sloeringen, focused og inspect. Nu er ukendt = sikkert (fejl lukket)
     ///    for alle kaldesteder. `role` genbruges, saa sloeringens skanning ikke faar et
@@ -627,17 +627,17 @@ enum AX {
     /// Staar tastaturfokus i et sikkert felt? I programmet `pid`, eller hvor
     /// fokus er paa maskinen, naar intet program er navngivet.
     ///
-    /// ⛔ Findes fordi panelet 29/9 (Astra + Fable) fandt at kun `set_value`
+    /// ⛔ Findes fordi panelet 29/9 (review + review) fandt at kun `set_value`
     ///    naegtede kodeordsfelter. `type` faldt tilbage til tastetryk - og
     ///    tastede i kodeordsfeltet. Et fokus vi ikke kan slaa op, er ikke et
     ///    kendt sikkert felt; svaret siger allerede at tastetryk ikke er
     ///    efterproevet.
     ///
-    /// ⛔ Runde 1 30/9 (Astra 6): her stod `false` naar fokus eller rolle ikke kunne
+    /// ⛔ Runde 1 30/9 (review 6): her stod `false` naar fokus eller rolle ikke kunne
     ///    laeses - «ukendt» blev til «ikke et kodeordsfelt». Nu er ukendt `nil`, og
     ///    skrivningen stopper: vi kan ikke udelukke at teksten lander i et kodeord.
     /// Er elementet et sikkert felt? `nil` = kunne ikke afgoeres: et opslag FEJLEDE.
-    /// ⛔ Runde 2 30/9 (Astra 2): `isSecure` brugte `string()`, som taber fejlen - en
+    /// ⛔ Runde 2 30/9 (review 2): `isSecure` brugte `string()`, som taber fejlen - en
     ///    underrolle der ikke kunne laeses, blev til «ikke sikker». Kun «findes ikke»
     ///    (noValue / attributeUnsupported) betyder ingen underrolle.
     static func sikkerStatus(_ el: AXUIElement, kendtRolle: String? = nil) -> Bool? {
@@ -660,7 +660,7 @@ enum AX {
     }
 
     /// Titlen paa det vindue elementet ligger i - sende-porten kraever at Send-knappen
-    /// hoerer til den samtale mennesket faar vist (runde 2, Astra 3).
+    /// hoerer til den samtale mennesket faar vist (runde 2, review 3).
     static func vinduesTitel(_ el: AXUIElement) -> String? {
         guard let w = attr(el, kAXWindowAttribute as String), CFGetTypeID(w) == AXUIElementGetTypeID() else { return nil }
         // swiftlint:disable:next force_cast
@@ -678,13 +678,20 @@ enum AX {
         return string(raw as! AXUIElement, kAXRoleAttribute as String)
     }
 
+    /// Som sikkerStatus, men for det element der har FOKUS, foer der skrives: er det kun selve programmet, er svaret
+    /// nil (fokusDom i Skrivevagt.swift).
+    static func fokusStatus(_ el: AXUIElement) -> Bool? {
+        let rolle = string(el, kAXRoleAttribute as String)
+        return fokusDom(rolle: rolle, status: sikkerStatus(el, kendtRolle: rolle))
+    }
+
     static func fokusErSikkert(pid: pid_t?) -> Bool? {
         // Vault-porten (5/11): et felt inde i en adgangskode-side behandles som et kodeordsfelt -
         // computer_type og indsaet skriver ikke der.
         guard let pid else {
             guard let f = focused() else { return nil }
             if iVaultSide(f.el) != nil { return true }
-            return sikkerStatus(f.el)
+            return fokusStatus(f.el)
         }
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 1.0)
@@ -694,7 +701,7 @@ enum AX {
         // swiftlint:disable:next force_cast
         let el = raw as! AXUIElement
         if iVaultSide(el) != nil { return true }
-        return sikkerStatus(el)
+        return fokusStatus(el)
     }
 
     /// Hvilket element har tastaturfokus lige nu - paa tvaers af programmer.
@@ -772,7 +779,13 @@ enum AX {
         "com.bitwarden.desktop",
         "com.lastpass.LastPass",
         "com.dashlane.Dashlane",
-        "com.apple.Passwords"
+        "com.apple.Passwords",
+        // 0.4.2 (F2.3): samme tre som serverens ALWAYS_ASK_APPS (test/app-lister.mjs 3 = claims 41).
+        "org.keepassxc.keepassxc",
+        "me.proton.pass.electron",
+        "in.sinew.Enpass-Desktop.App",
+        // 0.4.2 r2 (F5): Enpass fra Mac App Store - et andet id end pakken fra enpass.io.
+        "in.sinew.Enpass-Desktop"
     ]
 
     /// ⛔ FUNDET AF SIKKERHEDSREVIEWET 20/9: et hul i produktets FOERSTE loefte.
@@ -795,9 +808,9 @@ enum AX {
 
     // MARK: - Adgangskode-sider INDE i en browser (vault-porten, 5/11-2026)
     //
-    // ⛔ R1+R2 (Opus Q2.5/Q4, Astra Q4): da Chrome-sider blev laeselige, blev ogsaa 1Password- og Bitwarden-
+    // ⛔ R1+R2 (Opus Q2.5/Q4, review Q4): da Chrome-sider blev laeselige, blev ogsaa 1Password- og Bitwarden-
     //    popups, web-hvaelv og Chromes egen kodeordsside laeselige SOM TEKST. Afvisningslisten ovenfor kender
-    //    kun programmer, og «Chrome» paa den ville slukke alle sider. Gustav 5/11: «kør e2e også password
+    //    kun programmer, og «Chrome» paa den ville slukke alle sider. ejeren 5/11: «kør e2e også password
     //    programmer i chrome». Porten sidder paa WEB-OMRAADET (AXWebArea), ikke vinduet: Bitwardens og
     //    1Passwords forslagsmenuer er indlejrede rammer (chrome-extension://...) inde i almindelige sider.
     //    Adressen er metadata, ikke indhold - vi laeser den for at vide hvad vi IKKE maa laese.
@@ -816,7 +829,7 @@ enum AX {
         "pejdijmoenmkgeppbflobdenhhabjlaj",   // iCloud Passwords
         "admmjipmmciaobhojoghlmleefbicajg",   // Norton Password Manager
         "caljgklbbfbcjjanaijlacgncafpegll",   // Avira Password Manager
-        // R4 (Astra) - hver bekraeftet 5/11: Chrome Web Store-titel / Edge Add-ons (getproductdetailsbycrxid)
+        // R4 (review) - hver bekraeftet 5/11: Chrome Web Store-titel / Edge Add-ons (getproductdetailsbycrxid)
         "eiaeiblijfjekdanodkjadfinkhbfgcd",   // NordPass® Password Manager & Digital Vault (den nye)
         "jbkfoedolllekgbhcbcoahefnbanhhlh",   // Edge: Bitwarden Password Manager
         "dppgmdbiimibapkepcbdbmkaabgiofem",   // Edge: 1Password – Password Manager
@@ -844,7 +857,7 @@ enum AX {
         if vaultInterne.contains(where: { p in lav == p || ["/", "?", "#"].contains(where: { lav.hasPrefix(p + $0) }) }) { return true }
         // R5 (Opus R5-O7): Edge viser udvidelser som extension://<id>; samme id'er.
         for skema in ["chrome-extension://", "extension://"] where lav.hasPrefix(skema) {
-            // R6 (Astra): id'et skal efterfoelges af en graense - «<id>.example» er ikke udvidelsen.
+            // R6 (review): id'et skal efterfoelges af en graense - «<id>.example» er ikke udvidelsen.
             let rest = lav.dropFirst(skema.count)
             let efter = rest.dropFirst(32).first
             return vaultUdvidelser.contains(String(rest.prefix(32))) && (efter == nil || "/?#".contains(efter!))
@@ -853,8 +866,8 @@ enum AX {
         // R9 (Opus R7-O15): «vault.bitwarden.com.» (fuldt navn med punktum) og «lastpass.com//vault/» er samme sider.
         while vaert.hasSuffix(".") { vaert.removeLast() }
         let sti = u.path.lowercased().replacingOccurrences(of: "/{2,}", with: "/", options: .regularExpression)
-        // Googles offentlige velkomstside er ikke et hvaelv (R4, Astra).
-        let paaSti = { (p: String) in sti == p || sti.hasPrefix(p + "/") }   // R6 (Astra): «/intro-private», «/vaulting» er ikke stien
+        // Googles offentlige velkomstside er ikke et hvaelv (R4, review).
+        let paaSti = { (p: String) in sti == p || sti.hasPrefix(p + "/") }   // R6 (review): «/intro-private», «/vaulting» er ikke stien
         if vaert == "passwords.google.com", paaSti("/intro") { return false }
         if vaultVaerter.contains(vaert) { return true }
         let udenWww = vaert.hasPrefix("www.") ? String(vaert.dropFirst(4)) : vaert
@@ -881,14 +894,14 @@ enum AX {
     /// Ligger elementet (eller et af dets forfaedre) i en adgangskode-side? Svarer grunden, ellers nil.
     /// Bruges af alt der skriver eller svarer om FOKUS: computer_type, indsaet, set_value uden maal, focused.
     static func iVaultSide(_ el: AXUIElement) -> String? {
-        // ⛔ R4 (Astra): et fejlet forfaedre-opslag eller 80 niveauer gav «ikke vault». Nu skelnes der: naaede vi
+        // ⛔ R4 (review): et fejlet forfaedre-opslag eller 80 niveauer gav «ikke vault». Nu skelnes der: naaede vi
         //    vinduet (eller programmet) uden et hvaelv, er svaret nej; brast kaeden foer, ved vi det ikke - og i en
         //    BROWSER behandles «ved ikke» som et hvaelv (fail-closed). Uden for browsere findes der ingen web-hvaelv.
         var op: AXUIElement? = el
         var ukendt = true
         for _ in 0..<80 {
             guard let cur = op else { break }
-            // ⛔ R5 (Astra, LAEST): en ulaeselig ROLLE blev til "" - et vault-omraade med ulaeselig rolle blev aldrig
+            // ⛔ R5 (review, LAEST): en ulaeselig ROLLE blev til "" - et vault-omraade med ulaeselig rolle blev aldrig
             //    genkendt, og kaeden naaede vinduet og sagde «nej». Nu er en ulaeselig rolle «ved ikke».
             guard let r = string(cur, kAXRoleAttribute as String) else { break }
             if let g = vaultGrund(cur, rolle: r) { return g }
@@ -897,12 +910,12 @@ enum AX {
             op = (p as! AXUIElement)
         }
         guard ukendt else { return nil }
-        // R5 (Astra): kan programmet ikke slaas op, ved vi heller ikke om det er en browser - lukket.
+        // R5 (review): kan programmet ikke slaas op, ved vi heller ikke om det er en browser - lukket.
         var pid: pid_t = 0
         guard AXUIElementGetPid(el, &pid) == .success, let app = NSRunningApplication(processIdentifier: pid) else {
             return "an element whose app and page could not be checked"
         }
-        // R6 (Astra): et program uden bundle-id kan heller ikke udelukkes som browser.
+        // R6 (review): et program uden bundle-id kan heller ikke udelukkes som browser.
         guard let bid = app.bundleIdentifier else { return "an element whose app could not be identified, so its page could not be checked" }
         return erBrowser(bid) ? "an element in a browser whose page could not be checked" : nil
     }
@@ -915,7 +928,7 @@ enum AX {
     /// Er dette element et web-omraade med en adgangskode-side? Svarer grunden, ellers nil.
     static func vaultGrund(_ el: AXUIElement, rolle: String) -> String? {
         guard rolle == "AXWebArea" else { return nil }
-        // ⛔ R4 (Astra): en ulaeselig adresse sluttede i «ikke vault», og en TOM adresse sprang titlen over.
+        // ⛔ R4 (review): en ulaeselig adresse sluttede i «ikke vault», og en TOM adresse sprang titlen over.
         //    Nu: ulaeselig = kan ikke afgoeres = holdes ude (fail-closed); tom = titlen afgoer.
         guard let u = webAdresse(el) else { return vaultUkendtGrund }
         if !u.isEmpty { return erVaultAdresse(u) ? "a password manager page" : nil }
@@ -924,8 +937,8 @@ enum AX {
     }
     /// Grunden naar adressen ikke kunne laeses: holdes ude af laesningen; i skaermbilledet svaertes OMRAADET, ikke hele vinduet.
     static let vaultUkendtGrund = "a page whose address could not be read, so it could not be ruled out as a password manager"
-    /// R6 (Astra): en ulaeselig ROLLE i en browser har sin egen grund - ikke «adressen».
-    /// R9 (Astra R8-4): grundene gives pr. PROGRAM, og to Chrome-processer hedder begge «Google Chrome». Procesnummeret
+    /// R6 (review): en ulaeselig ROLLE i en browser har sin egen grund - ikke «adressen».
+    /// R9 (review R8-4): grundene gives pr. PROGRAM, og to Chrome-processer hedder begge «Google Chrome». Procesnummeret
     /// binder en grund til sin proces - saa en proeve (og en agent) kan se, HVILKEN Chrome den kom fra.
     static func etiket(_ app: NSRunningApplication, _ bid: String) -> String {
         "\(app.localizedName ?? bid) [pid \(app.processIdentifier)]"
@@ -948,7 +961,7 @@ enum AX {
     ///    Loeber tiden alligevel ud, sloerer vi HELE det program vi ikke naaede
     ///    - aldrig et billede med et ugennemgaaet vindue paa.
     static var sloeringStoppede: [String] = []
-    /// Foer npm (Astra R14-2): hvor mange vinduer sloeringen faktisk naaede (gennemgaaet eller svaertet med en grund) - saa en
+    /// Foer npm (review R14-2): hvor mange vinduer sloeringen faktisk naaede (gennemgaaet eller svaertet med en grund) - saa en
     /// maaler kan skelne «0 felter fundet» fra «0 vinduer set».
     static var sloeringVinduer = 0
     /// Adgangskode-sider som `find` sprang over i dette kald (vault-porten).
@@ -960,6 +973,9 @@ enum AX {
         sloeringStoppede = []
         sloeringVinduer = 0
         let start = Date()
+        // ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F8): vindues-faldbagen, gennemgangens frist og Chromes web-omraade-frister
+        //    bruger ALDRIG mere end 10 s, uanset CMCP_BUDGET_SEK - se Budget.sloeringVindueFrist og rettelsen 24/9 nedenfor.
+        let vindueFrist = Budget.sloeringVindueFrist(tidsgraense)
         let deny = defaultDenyBundles.union(extraDeny)
         let visible = onScreenPIDs()
         let apps = allApps().filter { a in
@@ -1067,12 +1083,15 @@ enum AX {
                 //    der timer ud giver [], alt under dybde 40 naas aldrig).
                 //    Vindues-niveauet er tilbage paa 10, som i foraelderen. 30 bruges
                 //    KUN til programniveauets hele-billedet-faldbag, som er ny.
-                if Date().timeIntervalSince(start) > tidsgraense {
+                // ⛔ 0.4.2 r2 (F8): 0.4.2 gjorde CMCP_BUDGET_SEK=30 lovligt, og tjekket her brugte budgettet direkte -
+                //    det genskabte netop 24/9-svaekkelsen. Nu `vindueFrist` = min(budget, 10): budgettet kan kun goere
+                //    sloeringen strengere (0 svaerter hvert vindue), aldrig slappere end 24/9-tilstanden.
+                if Date().timeIntervalSince(start) > vindueFrist {
                     // ⛔ A4: kunne rammen ikke laeses, blev INTET tilfoejet - mens
                     //    `sloeringStoppede` paastod at vinduet var svaertet.
                     let hele = frame(win).map { [$0] } ?? cgRammer(pid: app.processIdentifier)
                     out.append(contentsOf: hele.isEmpty ? [indenfor ?? heleSkaermen()] : hele)
-                    // R2 (Astra): noten sagde «ran out of time» om ALLE grunde - nu baerer hver post sin egen.
+                    // R2 (review): noten sagde «ran out of time» om ALLE grunde - nu baerer hver post sin egen.
                     sloeringStoppede.append(etiket(app, bid) + " (the scan ran out of time)")
                     continue
                 }
@@ -1086,10 +1105,10 @@ enum AX {
                 //    behandles vinduet som et sidevindue. Og Chromes egne bobler (adresse-forslag, gem-kodeord,
                 //    tilladelser) er ikke AXStandardWindow; de har aldrig et web-omraade og blev svaertet i
                 //    hvert billede med en falsk note. De gennemgaas nu som foer.
-                // ⛔ R2 5/11 (Astra, LÆST og efterprøvet): basislinjen for F5 blev sat EFTER portens egen
+                // ⛔ R2 5/11 (review, LÆST og efterprøvet): basislinjen for F5 blev sat EFTER portens egen
                 //    søgning, så et opslag der løb tør under porten, aldrig talte. Nu før - for hvert vindue.
                 let uvisseFoer = uvisseOpslag
-                // Kun Chromium betaler for ramme- og underrolle-opslaget (R2, Astra: før gjaldt det alle programmer).
+                // Kun Chromium betaler for ramme- og underrolle-opslaget (R2, review: før gjaldt det alle programmer).
                 var sidevindue = false
                 if erChromium {
                     let vf = frame(win), vsub = string(win, kAXSubroleAttribute as String)
@@ -1098,7 +1117,7 @@ enum AX {
                     //    porten over. Nu gaelder porten ogsaa (a) ethvert vindue, naar DETTE kald lige taendte
                     //    Chromes trae (saa er intet bygget endnu), og (b) ethvert vindue der HAR et web-omraade.
                     //    Chromes egne bobler har intet web-omraade og gennemgaas som foer.
-                    // ⛔ R3 5/11 (Astra): et popup med en anden underrolle, hvis web-omraade endnu ikke er OPRETTET,
+                    // ⛔ R3 5/11 (review): et popup med en anden underrolle, hvis web-omraade endnu ikke er OPRETTET,
                     //    slap igennem (harWebOmraade = false). Nu gaar ethvert vindue paa mindst 200x120 gennem
                     //    porten, uanset underrolle - prisen er at Chromes egne store bobler svaertes mens de er
                     //    aabne (med en aerlig note). Valgt bevidst: over-sloering frem for et hul. Smaa vinduer
@@ -1106,9 +1125,9 @@ enum AX {
                     sidevindue = vf == nil || vsub == nil
                         || (vf!.w >= 200 && vf!.h >= 120)
                         || AX.chromeTaendtNu
-                        || AX.harWebOmraade(win, frist: start.addingTimeInterval(tidsgraense))
+                        || AX.harWebOmraade(win, frist: start.addingTimeInterval(vindueFrist))
                 }
-                if erChromium, sidevindue, !AX.harWebIndhold(win, frist: start.addingTimeInterval(tidsgraense)) {
+                if erChromium, sidevindue, !AX.harWebIndhold(win, frist: start.addingTimeInterval(vindueFrist)) {
                     let hele = frame(win).map { [$0] } ?? cgRammer(pid: app.processIdentifier)
                     out.append(contentsOf: hele.isEmpty ? [indenfor ?? heleSkaermen()] : hele)
                     if !chromeNoteSat {
@@ -1137,7 +1156,7 @@ enum AX {
                 //    INTET billede. Maalt alene: ét svigt paa 82 sek, én succes paa 27.
                 //    Nu stopper gennemgangen ved loftet, og vinduet svaertes HELT.
                 //    Det er samme regel som porten ovenfor - bare ogsaa midt i et vindue.
-                gennemgangFrist = start.addingTimeInterval(tidsgraense)
+                gennemgangFrist = start.addingTimeInterval(vindueFrist)
                 gennemgangOverskred = false
                 dybdeRamt = false
                 var vaultHer: String? = nil
@@ -1208,7 +1227,14 @@ enum AX {
     static var stoppedeTidligt = false
     /// R6: stoppede soegningen paa TIDEN (ikke kun fordi en gren ikke kunne laeses)? Styrer noten.
     static var tidSlut = false
-    static let tidsgraense: Double = Double(ProcessInfo.processInfo.environment["CMCP_BUDGET_SEK"] ?? "") ?? 10
+    /// C4 (7/12): hvor mange vinduer passede til `window`-filteret i sidste `find` - nil = intet filter. 0 med et filter
+    ///    betyder, at INTET blev gennemsoegt, og det skal siges som «intet vindue», ikke som «intet fundet».
+    static var vinduerRamt: Int? = nil
+    /// ⛔ 0.4.2 (F8): nan/inf/negativ/kaempetal slog vinduets faldbag fra - se Budget.swift.
+    ///    Loftet 30 = serverens standardfrist for et hjaelperkald (helper.js callHelper): et budget
+    ///    over den naar aldrig at stoppe sig selv, foer serveren draeber kaldet.
+    ///    ⛔ 0.4.2 r2 (F8): 30 gaelder find og inspect. Sloeringen bruger hoejst 10 (Budget.sloeringVindueFrist).
+    static let tidsgraense: Double = Budget.sekunder(ProcessInfo.processInfo.environment["CMCP_BUDGET_SEK"], standard: 10, loft: 30)
 
     /// Sloeringens EGET loft - adskilt fra `tidsgraense` med vilje.
     ///
@@ -1282,9 +1308,9 @@ enum AX {
                     if Date().timeIntervalSince(start) > tidsgraense { stoppedeTidligt = true; tidSlut = true; break outer }
                     guard besoegt.insert(el).inserted else { continue }
                     guard d < maxDepth else { continue }
-                    // R5 (Astra): samme regel som find - en ulaeselig rolle i en browser er «ved ikke».
+                    // R5 (review): samme regel som find - en ulaeselig rolle i en browser er «ved ikke».
                     guard let role = string(el, kAXRoleAttribute as String) ?? (erBrowserApp ? nil : "") else {
-                        stoppedeTidligt = true   // R6 (Astra): svaret er ikke fuldstaendigt
+                        stoppedeTidligt = true   // R6 (review): svaret er ikke fuldstaendigt
                         nodes.append(["app": app.localizedName ?? "", "bundleId": app.bundleIdentifier ?? "", "depth": d, "denied": true,
                                       "note": "This element's role could not be read in a browser, so it could not be ruled out as a password manager page; it was not opened."])
                         continue
@@ -1359,11 +1385,13 @@ extension AX {
     static func find(
         bundleId: String?, role: String?, title: String?, contains: String?,
         subrole: String? = nil,
-        maxDepth: Int, limit: Int, ekstraDeny: Set<String> = []
+        maxDepth: Int, limit: Int, ekstraDeny: Set<String> = [],
+        vindue: String? = nil
     ) -> [Match] {
         var out: [Match] = []
         let start = Date()
         stoppedeTidligt = false; tidSlut = false
+        vinduerRamt = vindue == nil ? nil : 0
         vaultSprunget = []
         let wantRole = role?.lowercased()
         let wantTitle = title?.lowercased()
@@ -1399,6 +1427,13 @@ extension AX {
             //    aendrer intet sig. Har det ingen, gaar vi ned fra programmet
             //    selv i stedet for at returnere tomt.
             wins = roedder(axApp, wins)   // samme rødder i sløring, find og inspect
+            // C4 (7/12, Browser MCP): med `window` gaar soegningen kun ned i vinduer, hvis titel indeholder teksten - FOER
+            //    gennemgangen, saa tidsgraensen bruges i det vindue agenten mener (Vindue.swift). Roedder uden titel (programmet
+            //    selv, statusmenuen) falder fra: et filter paa vinduets titel kan ikke passe paa noget, der ikke er et vindue.
+            if vindue != nil {
+                wins = wins.filter { Vindue.passer(titel: string($0, kAXTitleAttribute as String), oensket: vindue) }
+                vinduerRamt = (vinduerRamt ?? 0) + wins.count
+            }
             // ⛔ MAALT 22/9 i Chrome: fire vinduer (fanelinje, vaerktoejslinje,
             //    oplysningsbjaelke, indhold) peger ind i SAMME trae. `find` gav
             //    10 svar, hvoraf 4 var forskellige - samme fane talt op til fire
@@ -1419,9 +1454,9 @@ extension AX {
                     //    - altsaa det SIDSTE element i laeseretning. En agent der bad
                     //    om «den foerste Gem-knap» trykkede den sidste.
                     //    Det ramte skrivende kald, ikke kun visningen.
-                    // R5 (Astra): i en browser kan en ulaeselig rolle vaere et vault-omraade - saa gaar vi ikke ned i den.
+                    // R5 (review): i en browser kan en ulaeselig rolle vaere et vault-omraade - saa gaar vi ikke ned i den.
                     guard let r = string(el, kAXRoleAttribute as String) ?? (erBrowserApp ? nil : "") else {
-                        // R6 (Astra): en sprunget gren kan rumme et felt med samme navn - saa er svaret ikke fuldstaendigt,
+                        // R6 (review): en sprunget gren kan rumme et felt med samme navn - saa er svaret ikke fuldstaendigt,
                         // og en skrivning maa ikke vaelge «det eneste» fund (Skrivevagt ser stoppedeTidligt).
                         stoppedeTidligt = true
                         vaultSprunget.append("\(etiket(app, app.bundleIdentifier ?? "")): \(vaultRolleGrund)"); continue
@@ -1429,7 +1464,7 @@ extension AX {
                     // Vault-porten (5/11): intet fra en adgangskode-side - hverken den eller noget under den.
                     if let g = vaultGrund(el, rolle: r) {
                         vaultSprunget.append("\(etiket(app, app.bundleIdentifier ?? "")): \(g)")
-                        // R9 (Astra R8-5): en side hvis adresse ikke kunne laeses, er ikke udelukket - svaret er ufuldstaendigt,
+                        // R9 (review R8-5): en side hvis adresse ikke kunne laeses, er ikke udelukket - svaret er ufuldstaendigt,
                         //    saa en skrivning aldrig vaelger det ene traef der er tilbage (samme regel som rollevejen).
                         if g == vaultUkendtGrund { stoppedeTidligt = true }
                         continue
@@ -1487,13 +1522,13 @@ extension AX {
         AXUIElementSetAttributeValue(el, kAXValueAttribute as CFString, text as CFTypeRef) == .success
     }
 
-    /// ⛔ MAALT 14/10 (Gustav: «den burde jo kunne alt uden at skulle laane skaermen»): en rullemenus
+    /// ⛔ MAALT 14/10 (ejeren: «den burde jo kunne alt uden at skulle laane skaermen»): en rullemenus
     ///    vaerdi kan hverken saettes eller traedes op/ned (AXValue ignoreres, AXIncrement findes ikke),
     ///    og lukket har den ingen punkter. Den eneste vej er menneskets: aabn den og vaelg punktet. Menuen
     ///    staar saa ~0,15 s paa skaermen. Derfor KUN naar mennesket ikke har rørt mus eller tastatur i
     ///    2 s (et tastetryk i det oejeblik ville ramme menuen), og menuen lukkes igen, hvis punktet ikke
     ///    findes. Svarer nil ved succes, ellers en fejlkode og en besked.
-    /// R31 (Opus + Astra): svaret baerer menuens lukning som den faktisk gik - aldrig «lukket» uden bevis.
+    /// R31 (Opus + review): svaret baerer menuens lukning som den faktisk gik - aldrig «lukket» uden bevis.
     struct RulleSvar { var kode: String?; var besked: String; var punkter: [String]; var ekstra: [String: Any] }
 
     static func vaelgIRullemenu(_ el: AXUIElement, pid: pid_t, _ punkt: String) -> RulleSvar {
@@ -1599,7 +1634,7 @@ extension AX {
         }
         // R32: et langt punkt-liste-svar afkortes af serveren, og statusfelterne forsvandt (maalt ved 60-80
         // punkter). Hoejst 25 punkter i svaret; antallet staar i items_total.
-        // R33 (Astra, maalt): 25 lange navne skubbede stadig statusfelterne ud - loftet er ogsaa 400 tegn.
+        // R33 (review, maalt): 25 lange navne skubbede stadig statusfelterne ud - loftet er ogsaa 400 tegn.
         if axFoerAaben == false && !punkter.isEmpty { axSaa = true }
         var alle: [String] = [], tegn = 0
         for t in punkter.map(\.t) { if alle.count >= 25 || tegn + t.count > 400 { break }; alle.append(t); tegn += t.count }
@@ -1667,14 +1702,14 @@ extension AX {
             case .some(true): lukketAf = "accessibility cancel"
             case nil: ukendt = true
             case .some(false):
-                // R32 (Astra): et nyt opslag LIGE foer Escape - lukkede menuen i mellemtiden, sendes intet.
+                // R32 (review): et nyt opslag LIGE foer Escape - lukkede menuen i mellemtiden, sendes intet.
                 var escSendt = false
                 if aabenNu() == true {
                     for ned in [true, false] { Input.post(CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: ned), pid); usleep(20_000) }
                     escSendt = true
                 }
                 switch ventLukket(0.6) {
-                // R33 (Astra): «Escape» kun hvis Escape faktisk blev sendt.
+                // R33 (review): «Escape» kun hvis Escape faktisk blev sendt.
                 case .some(true): lukketAf = escSendt ? "Escape" : "accessibility cancel"
                 case nil: ukendt = true
                 case .some(false): break
@@ -1695,7 +1730,7 @@ extension AX {
         ekstra["value_now"] = string(el, kAXValueAttribute as String) ?? NSNull()
         if punkter.count > alle.count { ekstra["items_total"] = punkter.count }
         if let k = kode { return RulleSvar(kode: k, besked: besked + " " + (ekstra["why"] as? String ?? ""), punkter: alle, ekstra: ekstra) }
-        // R33 (Astra): value_now laeses igen ved det verificerede svar - ikke en vaerdi fra foer ventetiden.
+        // R33 (review): value_now laeses igen ved det verificerede svar - ikke en vaerdi fra foer ventetiden.
         for _ in 0..<10 { if string(el, kAXValueAttribute as String) == punkt { ekstra["value_now"] = punkt; return RulleSvar(kode: nil, besked: "", punkter: alle, ekstra: ekstra) }; usleep(50_000) }
         ekstra["value_now"] = string(el, kAXValueAttribute as String) ?? NSNull()
         return RulleSvar(kode: "set-ignored", besked: "'\(punkt)' was pressed in the menu, but the pop-up does not show it afterwards - read value_now for what it shows.", punkter: alle, ekstra: ekstra)
@@ -1735,9 +1770,10 @@ extension AX {
         // swiftlint:disable:next force_cast
         let el = raw as! AXUIElement
         let rolle = string(el, kAXRoleAttribute as String) ?? ""
-        // Runde 2 (Astra 2): ogsaa AX-vejen skriver kun naar feltet VIDES ikke at vaere sikkert.
-        guard sikkerStatus(el) == false else { return nil }
-        // ⛔ R4 (Astra, LAEST): computer_type --app skrev her FOER tastetryks-vagten - uden vault-porten.
+        // Runde 2 (review 2): ogsaa AX-vejen skriver kun naar feltet VIDES ikke at vaere sikkert.
+        // 23/12: og kun naar det ER et felt - peger programmet paa sig selv, naegter tastetryksvejens vagt.
+        guard fokusStatus(el) == false else { return nil }
+        // ⛔ R4 (review, LAEST): computer_type --app skrev her FOER tastetryks-vagten - uden vault-porten.
         //    nil sender kaldet videre til tastetryksvejen, hvis vagt (fokusErSikkert) saa naegter.
         guard iVaultSide(el) == nil else { return nil }
         var kan: DarwinBoolean = false
@@ -1745,7 +1781,7 @@ extension AX {
               kan.boolValue else { return nil }
         let antal = { (s: String) in s.components(separatedBy: text).count - 1 }
         let foer = antal(string(el, kAXValueAttribute as String) ?? "")
-        // R50 (Astra): sidste kontrol lige foer teksten saettes - efter opslagene ovenfor. Et stop her giver nil,
+        // R50 (review): sidste kontrol lige foer teksten saettes - efter opslagene ovenfor. Et stop her giver nil,
         // og tastetryksvejen ser stoppet foer foerste tegn (0 tegn, «screen-taken-back»).
         guard !Input.stopVenter else { return nil }
         guard AXUIElementSetAttributeValue(el, kAXSelectedTextAttribute as CFString, text as CFTypeRef) == .success else { return nil }
@@ -1812,7 +1848,7 @@ extension AX {
     /// ⛔ RETTET 24/9: foerste udgave byggede paa `NSScreen.frame` - Cocoa-rummet,
     ///    hvor y vender OPAD fra hovedskaermens bund. Alt andet her (AX-rammer,
     ///    optagelsens omraade) er CG-rummet, hvor y vender NEDAD fra toppen. Paa
-    ///    Gustavs opsaetning ramte de hinanden ved et tilfaelde (skaermene er
+    ///    Ejerens opsaetning ramte de hinanden ved et tilfaelde (skaermene er
     ///    bund-justeret). En skaerm placeret OVER hovedskaermen ville vaere
     ///    sprunget helt over. CGDisplayBounds svarer i det rigtige rum.
     static func heleSkaermen() -> Rect {
@@ -1844,7 +1880,7 @@ extension AX {
     /// foerste uigennemsigtige almindelige vindue, som et klik ikke kan falde
     /// igennem.
     ///
-    /// ⛔ Fable, runde 2 (24/9): `at` spoerger tilgaengeligheds-laget hvem der
+    /// ⛔ review, runde 2 (24/9): `at` spoerger tilgaengeligheds-laget hvem der
     ///    ejer punktet; klikket rammes af vindues-serveren. Et usynligt vindue
     ///    der lader klik falde igennem kan faa de to til at vaere uenige, og saa
     ///    vurderede porten ét program mens klikket landede i et andet. Nu faar
@@ -1946,6 +1982,18 @@ extension AX {
         }
     }
 
+    /// Dommen over feltet med fokus, naar det sidst valgte menupunkt saetter ind (menuClick).
+    static var menuFokus = SkriveDom.maa
+
+    /// Genvej, maske og handling laest til menuIndsaetter (Skrivevagt.swift).
+    static func punktIndsaetter(_ el: AXUIElement) -> Bool {
+        let foer = uvisseOpslag
+        let tegn = string(el, kAXMenuItemCmdCharAttribute as String)
+        let maske = attr(el, kAXMenuItemCmdModifiersAttribute as String) as? Int
+        let id = string(el, kAXIdentifierAttribute as String)
+        return menuIndsaetter(tegn: tegn, maske: maske, id: id, ulaest: uvisseOpslag != foer)
+    }
+
     /// Vaelg et menupunkt ved dets sti. Returnerer hvad der skete, saa kalderen
     /// kan sige det praecist videre.
     ///
@@ -1985,6 +2033,11 @@ extension AX {
             if i == led.count - 1 {
                 if let enabled = attr(naeste, kAXEnabledAttribute as String) as? Bool, !enabled {
                     return (false, "'\(path)' is greyed out right now - the app does not allow it in this state")
+                }
+                // ⛔ 23/12: et punkt, der saetter ind, skriver i feltet med fokus - samme dom som paste, lige foer valget.
+                if punktIndsaetter(naeste) {
+                    menuFokus = skriveDom(fokusSikkert: fokusErSikkert(pid: app.processIdentifier), sikkerIndtastning: macosSikkerIndtastning())
+                    guard menuFokus == .maa else { return (false, "the focus was refused") }
                 }
                 let r = AXUIElementPerformAction(naeste, kAXPressAction as CFString)
                 return (r == .success, r == .success ? "valgt" : "AXPress fejlede (\(r.rawValue))")
@@ -2072,7 +2125,7 @@ extension AX {
                 : "could not find that window - run 'windows --app \(bundleId)' to see which ones exist", nil, gjort)
         }
         if x != nil || y != nil {
-            // ⛔ ASTRA 23/9: her stod `nu?.x ?? 0`. Kunne vinduets nuvaerende
+            // ⛔ REVIEW 23/9: her stod `nu?.x ?? 0`. Kunne vinduets nuvaerende
             //    ramme ikke laeses, GAETTEDE vi paa 0 for den koordinat der
             //    ikke var opgivet - og 0 er hovedskaermens hjoerne. Et kald med
             //    kun `y` kunne altsaa flytte et vindue fra et sted uden for
@@ -2139,15 +2192,15 @@ extension AX {
 //    udklipsholderen, hvor mennesket saa selv finder den senere.
 extension AX {
 
-    /// Saettes af SIGUSR1 (runde 4, Astra 4): skaerm-laanet sluttede. Et paste der
+    /// Saettes af SIGUSR1 (runde 4, review 4): skaerm-laanet sluttede. Et paste der
     /// endnu ikke har trykket Cmd+V, stopper og laegger personens udklipsholder
     /// tilbage. Et der HAR trykket, bliver faerdigt - saa gendannelsen ikke tabes.
     /// Bloker SIGUSR1 i denne traad, saa et stop bliver liggende som VENTENDE i
     /// stedet for at draebe processen eller forsvinde.
-    /// ⛔ FORUDSAETNING (efterkontrol 30/9, Astra maalte): ingen traad i paste-stien maa
+    /// ⛔ FORUDSAETNING (efterkontrol 30/9, review maalte): ingen traad i paste-stien maa
     ///    have SIGUSR1 ublokeret. Nye traade arver blokeringen, og Dispatch-traade
     ///    blokerer den ogsaa - men en traad der OPHAEVER den, kan faa signalet i stedet,
-    ///    og sigpending() her ser det saa ikke (35/200 i Astras forsoeg). Opret derfor
+    ///    og sigpending() her ser det saa ikke (35/200 i reviewets forsoeg). Opret derfor
     ///    ikke en saadan traad foer Cmd+V - og kald denne FOER alt andet.
     static func blokerPasteStop() {
         var s = sigset_t(); sigemptyset(&s); sigaddset(&s, SIGUSR1)
@@ -2227,7 +2280,8 @@ extension AX {
     ///    OG aktiverede det. Derfor stod den paa listen over vaerktoejer der
     ///    tager skaermen - ikke fordi en start kraever det, men fordi koden
     ///    gjorde begge dele. `NSWorkspace.OpenConfiguration.activates = false`
-    ///    starter det bagved, og `hide()` holder det ude af vejen.
+    ///    starter det bagved. (Det blev foer ogsaa skjult med `hide()`; det goer det
+    ///    ikke laengere - F2, 10/12: et skjult program afviser tastning og skaermbillede.)
     ///
     ///    Og «koerte allerede» maa saa heller ikke hente det frem: det ville
     ///    vaere `computer_activate`, som er et andet vaerktoej med en anden
@@ -2262,7 +2316,7 @@ extension AX {
         return fund[i]
     }
 
-    /// ⛔ FABLE 24/9: `computer_launch` af et LUKKET program blev afvist i
+    /// ⛔ REVIEW 24/9: `computer_launch` af et LUKKET program blev afvist i
     ///    standardtilstanden. Serveren slog navnet op blandt KOERENDE
     ///    programmer, fandt intet, og porten kaldte det «ukendt maal» - som
     ///    ikke kan godkendes fra menulinjen. Vaerktoejet hvis eneste formaal er
@@ -2295,7 +2349,7 @@ extension AX {
         }
         // Allerede i gang? Saa er "start" bare "hent frem", og det siger vi.
         if let k = opslag.app {
-            // ⛔ MAALT 27/9 paa Gustavs Mac: Aktivitetsovervaagning og Spotify koerte,
+            // ⛔ MAALT 27/9 paa ejerens Mac: Aktivitetsovervaagning og Spotify koerte,
             //    men mennesket havde lukket vinduerne - og «left where it was» efterlod
             //    intet at naa. Et menneske klikker paa Dock-ikonet. Vi beder programmet
             //    om det samme («vis dig») uden at aktivere det; maalt paa attrappen:
@@ -2353,7 +2407,8 @@ extension AX {
                 // ⛔ 27/9 (koersel 8): hide() lige efter starten brød kæden - programmet
                 //    hentede sig selv frem, skjulningen sendte forgrunden videre til et
                 //    TREDJE program (Kontakter), og giv-tilbage saa aldrig maalprogrammet.
-                //    Skjulningen sker nu i `launch`, EFTER at forgrunden er givet tilbage.
+                //    Skjulningen blev flyttet til `launch`, EFTER at forgrunden er givet tilbage,
+                //    og er siden F2 (10/12) helt fjernet: programmet startes uskjult.
                 svar.saetPid(app?.processIdentifier)
                 svar.set((true, stille ? "launched in the background" : "launched", app?.bundleIdentifier))
             }
@@ -2383,7 +2438,7 @@ extension AX {
 //
 // ⛔ macOS har INGEN offentlig API til at skifte Space. Den aerlige vej er den
 //    samme som menneskets: systemets egen tastaturgenvej. Men den kan vaere
-//    slaaet fra - MAALT paa Gustavs maskine 19/9: "flyt til Space til venstre"
+//    slaaet fra - MAALT paa ejerens maskine 19/9: "flyt til Space til venstre"
 //    var DEAKTIVERET, mens hoejre var slaaet til.
 //
 //    Et vaerktoej der bare sender tastetrykket, ville fejle TAVST paa hans

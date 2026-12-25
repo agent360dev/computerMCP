@@ -1,7 +1,7 @@
 name: udgiv-npm
 
 # npm-udgivelsen af @agent360/computer-mcp fra GitHub i stedet for fra en Mac-terminal - og UDEN npm-noegle
-# (28/11-2026, Gustav godkendte). GitHub beviser selv over for npm hvem der udgiver («trusted publishing», OIDC).
+# GitHub proves to npm by itself who is publishing («trusted publishing», OIDC).
 # Samme moenster som browser-mcp's udgivelse.yml.
 #
 # Det der IKKE aendres i forhold til den gamle Mac-linje (scripts/release.sh + udgiv-npm-<v>.sh):

@@ -38,11 +38,11 @@ export const TOOLS = [
   {
     name: 'computer_launch',
     tier: TIER.WRITE,
-    description: 'Open an application, by bundle ID or by its plain name ("Notes"). computer_activate can only bring forward something already running; this starts what is closed. If it is already running it just comes forward, and the answer says so. Launching cannot lose anything, so it does not ask for consent - quitting is a different tool for exactly that reason.',
+    description: 'Open an application, by bundle ID or by its plain name ("Notes"). computer_activate can only bring forward something already running; this starts what is closed. If it is already running it just comes forward, and the answer says so (with background: true it is not brought forward). Launching cannot lose anything, so it does not ask for consent - quitting is a different tool for exactly that reason.',
     inputSchema: {
       type: 'object',
       properties: { app: { type: 'string', description: 'Bundle ID, or the app name as it appears in Applications.' },
-                    background: { type: 'boolean', description: 'Start it behind what the person is doing: we do not activate it. Many apps bring themselves forward as they start; when one does, the front is handed straight back and the answer says took_screen and gave_back. Pass true unless they asked to see the app open.' } },
+                    background: { type: 'boolean', description: 'Start it behind what the person is doing: we do not activate it, and we do not hide it - a hidden app refuses computer_type and a screenshot of itself and is slow to read (measured 10 Dec on Calculator), so its window stands behind the person\'s and can be seen where theirs does not cover it. Many apps bring themselves forward as they start; when one does, the front is handed straight back and the answer says took_screen and gave_back. The answer says hidden, which is true only if the person had hidden the app. Pass true unless they asked to see the app open.' } },
       required: ['app']
     }
   },
@@ -75,7 +75,7 @@ export const TOOLS = [
   {
     name: 'computer_drag',
     tier: TIER.WRITE,
-    description: 'Drag from one point to another: a file into a folder, a row into a new position in a list, a slider to a value. Coordinates are in POINTS, the same as computer_click - take them from computer_find, which gives you a center for every element it returns. Like clicking, this moves the real cursor, so it is not the quiet route; where an app publishes an accessibility tree, computer_press and computer_set_value do more without touching the pointer. It reports that the drag was sent, never that it was accepted - only a screenshot or a fresh look at the tree can tell you that. Its start point is judged exactly like a click there (a Send button, a dangerous button, a password manager page), since the mouse goes down on it; a drag with an end in a password manager page is refused.',
+    description: 'Drag from one point to another: a file into a folder, a row into a new position in a list, a slider to a value. Coordinates are in POINTS, the same as computer_click - take them from computer_find, which gives you a center for every element it returns. Like clicking, this moves the real cursor, so it is not the quiet route; where an app publishes an accessibility tree, computer_press and computer_set_value do more without touching the pointer. It reports that the drag was sent, never that it was accepted - only a screenshot or a fresh look at the tree can tell you that. Its start point is judged exactly like a click there (a Send button, a dangerous button, a password manager page), since the mouse goes down on it, so a drag that starts on an element that has no name of its own and could be a button (a button, an image, or an element of unknown kind) asks the person every time, also in allow mode - plan it for when they are there. A drag with an end in a password manager page is refused.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -245,6 +245,7 @@ export const TOOLS = [
         title: { type: 'string', description: 'Exact title, label or value.' },
         subrole: { type: 'string', description: 'The element\'s subrole, e.g. AXSearchField. Picks out a field that has no name: in Finder the search field and a file name are both AXTextField, only the subrole tells them apart.' },
         contains: { type: 'string', description: 'Substring of the title, label or value.' },
+        window: { type: 'string', description: 'Only search the windows whose title contains this text (case does not matter) - the same title computer_windows lists. Use it when the app has several windows: the search then spends its time in the one you mean instead of stopping early in another. In a browser the title carries the tab group name. If no window matches, nothing is searched and the answer says window_not_found.' },
         depth: { type: 'number', description: 'Default 24.' },
         limit: { type: 'number', description: 'Max matches, default 25.' }
       }
@@ -262,6 +263,7 @@ export const TOOLS = [
         title: { type: 'string', description: 'Exact title, label or value.' },
         subrole: { type: 'string', description: 'The element\'s subrole, e.g. AXSearchField. Picks out a field that has no name: in Finder the search field and a file name are both AXTextField, only the subrole tells them apart.' },
         contains: { type: 'string', description: 'Substring of the title, label or value.' },
+        window: { type: 'string', description: 'Only search the windows whose title contains this text (case does not matter) - the same title computer_windows lists. Use it when the app has several windows: the search then spends its time in the one you mean instead of stopping early in another. In a browser the title carries the tab group name. If no window matches, nothing is searched and the answer says window_not_found.' },
         timeout: { type: 'number', description: 'Seconds to keep looking. Default 15.' },
         poll: { type: 'number', description: 'Milliseconds between looks. Default 400, minimum 100.' }
       }
@@ -288,6 +290,7 @@ export const TOOLS = [
         subrole: { type: 'string', description: 'The element\'s subrole, e.g. AXSearchField. Picks out a field that has no name: in Finder the search field and a file name are both AXTextField, only the subrole tells them apart.' },
         index: { type: 'integer', minimum: 0, description: 'Pick match number N (0-based) from the list computer_find or an ambiguous refusal returned.' },
         contains: { type: 'string' },
+        window: { type: 'string', description: 'Only search the windows whose title contains this text (case does not matter) - the same title computer_windows lists. Use it when the app has several windows: the search then spends its time in the one you mean instead of stopping early in another. In a browser the title carries the tab group name. If no window matches, nothing is searched and the answer says window_not_found.' },
         first: { type: 'boolean', description: 'Only used when ONE field matches. With several, set_value refuses to guess, because it overwrites text: pick one with index or narrow with subrole.' }
       }
     }
@@ -306,6 +309,7 @@ export const TOOLS = [
         subrole: { type: 'string', description: 'The element\'s subrole, e.g. AXSearchField. Picks out a field that has no name: in Finder the search field and a file name are both AXTextField, only the subrole tells them apart.' },
         index: { type: 'integer', minimum: 0, description: 'Pick match number N (0-based) from the list computer_find or an ambiguous refusal returned.' },
         contains: { type: 'string' },
+        window: { type: 'string', description: 'Only search the windows whose title contains this text (case does not matter) - the same title computer_windows lists. Use it when the app has several windows: the search then spends its time in the one you mean instead of stopping early in another. In a browser the title carries the tab group name. If no window matches, nothing is searched and the answer says window_not_found.' },
         first: { type: 'boolean', description: 'Accept the first match when several fit. Default false, which refuses instead.' }
       }
     }
@@ -347,7 +351,7 @@ export const TOOLS = [
       properties: {
         x: { type: 'number' }, y: { type: 'number' },
         button: { type: 'string', enum: ['left', 'right', 'middle'] },
-        count: { type: 'number', description: '2 for double-click.' }, app: { type: 'string', description: 'Bundle ID or name of the app to deliver this to. With it, the click goes to that app\'s own window at the point - also when that window is behind another one - the pointer stays where the person left it and nothing comes to the front (measured 10 Oct in AppKit apps such as Calculator; Chromium not measured). The gate judges the element under the point IN that app, and the click is bound to that window. Anything that opens a menu - a right or middle click, or a click on a pop-up, menu button or combo box - is refused in the background, because a menu from an app behind is drawn over the person\'s screen and holds their mouse and keyboard; ask for the screen with computer_request_screen first. If a click opens a menu anyway, it is closed again with Escape and the answer says so. To choose in a pop-up, use computer_set_value with the item\'s name. Delivery is not proof the app acted - check the effect with computer_find or a screenshot.' } }}
+        count: { type: 'number', description: '2 for double-click.' }, app: { type: 'string', description: 'Bundle ID or name of the app to deliver this to. With it, the click goes to that app\'s own window at the point - also when that window is behind another one - the pointer stays where the person left it and nothing comes to the front (measured 10 Oct in AppKit apps such as Calculator; Chromium not measured). The gate judges the element under the point IN that app, and the click is bound to that window. Anything that opens a menu - a right or middle click, or a click on a pop-up, menu button or combo box - is refused in the background, because a menu from an app behind is drawn over the person\'s screen and holds their mouse and keyboard; ask for the screen with computer_request_screen first. If a click opens a menu anyway, it tries to close it with Escape, and the answer says what happened: closed, still open, or that it could not be checked. To choose in a pop-up, use computer_set_value with the item\'s name. Delivery is not proof the app acted - check the effect with computer_find or a screenshot.' } }}
   },
   {
     name: 'computer_move',
@@ -373,7 +377,7 @@ export const TOOLS = [
   {
     name: 'computer_key',
     tier: TIER.WRITE,
-    description: 'Press a key combination, e.g. "cmd+s", "escape", "cmd+shift+4".',
+    description: 'Press a key combination, e.g. "cmd+s", "escape", "cmd+shift+4". A file open/save panel (such as an upload dialog in a browser) is its own process: keys sent to the app that opened it do not reach the panel - send escape, arrows or return with app "com.apple.appkit.xpc.openAndSavePanelService" (return asks first), and set text through the app with computer_set_value.',
     inputSchema: { type: 'object', required: ['combo'], properties: { combo: { type: 'string' }, app: { type: 'string', description: 'Bundle ID or name of the app to deliver this to. With it, the event goes into that app\'s own queue: the pointer stays where the person left it, nothing comes to the front, and it works on a window behind the one they are in. Without it the event goes to the global input stream and lands in whatever window they are using. Pass it whenever you know the target.' } } }
   },
   {
@@ -399,7 +403,7 @@ export function describe(name, args = {}) {
     case 'computer_record': {
       // Samme loft som koden klipper til - ellers kan dialogen love 16667 minutter.
       const s = Math.min(3600, Math.max(1, Math.round(args.maxSeconds ?? 600)));
-      // Rundet OP: mennesket maa aldrig godkende kortere tid end der optages (Astra 25/9).
+      // Rundet OP: mennesket maa aldrig godkende kortere tid end der optages (review 25/9).
       const tid = s < 90 ? `${s} second${s === 1 ? '' : 's'}` : `${Math.ceil(s / 60)} minutes`;
       const skaerm = Number.isInteger(args.displayId) ? `display ${args.displayId}` : 'the main display';
       return `Record ${skaerm} to a video file for up to ${tid}`;

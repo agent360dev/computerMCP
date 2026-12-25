@@ -1,0 +1,2423 @@
+[
+  {
+    "navn": "G1",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (!auth?.scopes?.includes(scope)) {",
+    "til": "if (false) {",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G1 read-only call refuses execution before starting a job"
+  },
+  {
+    "navn": "G2",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (own?.terminal && !control.terminalOnFor(auth?.clientId)) {",
+    "til": "if (false) {",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G2 Terminal off refuses execute before starting a job"
+  },
+  {
+    "navn": "G3",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "if (p.remoteEnabled === false && this.remoteEnabled) {",
+    "til": "if (false) {",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G3 unsigned Remote off disables calls and emits remote-off"
+  },
+  {
+    "navn": "G4",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "this.terminalUntil = Math.min(tu, Date.now() + this.maxTerminalMs, TERMINAL_UNTIL_OFF);",
+    "til": "this.terminalUntil = Number.MAX_SAFE_INTEGER;",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G4 signed Terminal deadline expires even without a new control file"
+  },
+  {
+    "navn": "G5",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "if (Number(p.stopEpoch) > this.stopEpoch) {",
+    "til": "if (false) {",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G5 new unsigned STOP epoch emits stop exactly once"
+  },
+  {
+    "navn": "G6",
+    "fil": "remote-panel/Sources/ApprovalLogic.swift",
+    "fra": "case .readOnly: [\"read\"]; case .withExecute:",
+    "til": "case .readOnly: [\"read\", \"execute\"]; case .withExecute:",
+    "proeve": "test/remote-panel-godkend.mjs",
+    "forventet": "G1 «Godkend - kun læse» sends exactly [read]"
+  },
+  {
+    "navn": "G7",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (job && (!auth?.clientId || job.clientId !== auth.clientId)) throw new RefusedError('this job belongs to another client');",
+    "til": "if (false) throw new RefusedError('this job belongs to another client');",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 other client cannot read a job with the same display name",
+    "ogsaa": [
+      "G7 other client cannot cancel a job with the same display name",
+      "G7 missing client ID cannot read a job"
+    ]
+  },
+  {
+    "navn": "G7-liste",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "this.rt.jobs.statusList(j => auth?.clientId && j.clientId === auth.clientId)",
+    "til": "this.rt.jobs.statusList()",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 job list contains only this clients jobs"
+  },
+  {
+    "navn": "G7-ejer",
+    "fil": "mcp-server/remote/jobs.js",
+    "fra": "summary: clip(summary, 120), client, clientId, cwd, child,",
+    "til": "summary: clip(summary, 120), client, cwd, child,",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 job creation binds the authenticated client ID"
+  },
+  {
+    "navn": "G7-terminal",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const job = this.rt.jobs.start({ kind: 'terminal', summary: cmd, cmd: '/bin/zsh', args: ['-lc', cmd], cwd, env: jobEnv(),\n      timeoutMs: minutes * 60_000, client: auth?.extra?.clientName, clientId: auth?.clientId });",
+    "til": "    const job = this.rt.jobs.start({ kind: 'terminal', summary: cmd, cmd: '/bin/zsh', args: ['-lc', cmd], cwd, env: jobEnv(),\n      timeoutMs: minutes * 60_000, client: auth?.extra?.clientName });",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 job creation binds the authenticated client ID"
+  },
+  {
+    "navn": "G7-claude",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const job = this.rt.jobs.start({ kind: 'claude', summary: `Claude Code in ${p.name}: ${String(a.prompt).slice(0, 60)}`,\n      cmd: gate.tungt || bin, args: gate.tungt ? [bin, ...args] : args, cwd: p.path, env, timeoutMs: 30 * 60_000, client: auth?.extra?.clientName, clientId: auth?.clientId });",
+    "til": "    const job = this.rt.jobs.start({ kind: 'claude', summary: `Claude Code in ${p.name}: ${String(a.prompt).slice(0, 60)}`,\n      cmd: gate.tungt || bin, args: gate.tungt ? [bin, ...args] : args, cwd: p.path, env, timeoutMs: 30 * 60_000, client: auth?.extra?.clientName });",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 claude_code_run binds the authenticated client ID"
+  },
+  {
+    "navn": "G7-codex",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const job = this.rt.jobs.start({ kind: 'codex', summary: `Codex in ${p.name}: ${String(a.prompt).slice(0, 60)}`,\n      cmd: gate.tungt || bin, args: gate.tungt ? [bin, ...args] : args, cwd: p.path, env, timeoutMs: 30 * 60_000, client: auth?.extra?.clientName, clientId: auth?.clientId });",
+    "til": "    const job = this.rt.jobs.start({ kind: 'codex', summary: `Codex in ${p.name}: ${String(a.prompt).slice(0, 60)}`,\n      cmd: gate.tungt || bin, args: gate.tungt ? [bin, ...args] : args, cwd: p.path, env, timeoutMs: 30 * 60_000, client: auth?.extra?.clientName });",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G7 codex_run binds the authenticated client ID"
+  },
+  {
+    "navn": "G8",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "{ name: 'bridge_send', scope: 'execute', terminal: true,",
+    "til": "{ name: 'bridge_send', scope: 'read', terminal: true,",
+    "proeve": "test/remote-gateway.mjs",
+    "args": [
+      "--gates-only"
+    ],
+    "forventet": "G8 bridge_send without execute refuses before writing a delivery"
+  },
+  {
+    "navn": "I1-ejer",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const job = this.rt.jobs.start({ kind: 'codex', summary: `Codex (bridge) ${s.label || s.session_id.slice(0, 8)}`, cmd: bin, args, cwd: s.cwd || homedir(), env, timeoutMs: 30 * 60_000, client: auth?.extra?.clientName, clientId: auth?.clientId });",
+    "til": "    const job = this.rt.jobs.start({ kind: 'codex', summary: `Codex (bridge) ${s.label || s.session_id.slice(0, 8)}`, cmd: bin, args, cwd: s.cwd || homedir(), env, timeoutMs: 30 * 60_000 });",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 bridge_send: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ],
+    "ogsaa": [
+      "I1 bridge_send retry: real Codex bridge job belongs to caller",
+      "I1 bridge_decide: real Codex bridge job belongs to caller",
+      "I1 bridge_decide request: real Codex bridge job belongs to caller",
+      "I1 task_send: real Codex bridge job belongs to caller"
+    ]
+  },
+  {
+    "navn": "I1-send",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const r = await this.reportDelivery(d, s, auth);\n    // 8/11 (#152",
+    "til": "    const r = await this.reportDelivery(d, s);\n    // 8/11 (#152",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 bridge_send: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I1-decide",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const r = await this.reportDelivery(d, s, auth);              // may refuse",
+    "til": "    const r = await this.reportDelivery(d, s);              // may refuse",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 bridge_decide: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I1-approval",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "this.reportDelivery(d, b.session(it.session_id), auth)",
+    "til": "this.reportDelivery(d, b.session(it.session_id))",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 bridge_decide request: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I1-task",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const r = await this.reportDelivery(d, s, auth);\n    void this.taskSweep()",
+    "til": "    const r = await this.reportDelivery(d, s);\n    void this.taskSweep()",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 task_send: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I1-retry",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (d.duplicate && s.agent === 'codex' && b.delivery(d.id)?.status === 'pending') return this.codexDeliver(d, s, auth);",
+    "til": "if (d.duplicate && s.agent === 'codex' && b.delivery(d.id)?.status === 'pending') return this.codexDeliver(d, s);",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I1 bridge_send retry: real Codex bridge job belongs to caller",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I3-fremmed",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    if (!auth?.clientId || job.clientId !== auth.clientId) throw new RefusedError('this job belongs to another client');",
+    "til": "    // mutant: TV owner guard removed",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I3 TV refuses foreign and anonymous access before pushing output",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I3-nyeste",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "[...jobs.map.values()].filter(j => auth?.clientId && j.clientId === auth.clientId).sort",
+    "til": "[...jobs.map.values()].sort",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I3 TV without id selects callers newest job",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I6-afkortning",
+    "fil": "mcp-server/remote/jobs.js",
+    "fra": "[...this.map.values()].filter(owns).slice(-20)",
+    "til": "[...this.map.values()].slice(-20).filter(owns)",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "I6 jobs_list returns owners last 20 before global truncation",
+    "args": [
+      "--gates-only"
+    ]
+  },
+  {
+    "navn": "I2-delmaaling",
+    "fil": "test/run-all.sh",
+    "fra": "    udfald=\"BESTAAET (se proevens UMAALT)\"",
+    "til": "    udfald=\"BESTAAET (se proevens UMAALT)\"\n    [ \"$rc\" -eq 0 ] && rc=2",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H5 spring: proevens delmaaling bevares synlig med exit 0 og kvittering",
+    "ogsaa": [
+      "H5 umaalt: proevens delmaaling bevares synlig med exit 0 og kvittering",
+      "H5 umaalt-dk: proevens delmaaling bevares synlig med exit 0 og kvittering"
+    ]
+  },
+  {
+    "navn": "I2-overspring",
+    "fil": "test/run-all.sh",
+    "fra": "    [ \"$rc\" -eq 0 ] && rc=2",
+    "til": "    : # mutant: runner skip does not change exit",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H1 mangler: exit 2 og ingen kvittering",
+    "ogsaa": [
+      "H7 alle ikonproever har egen UMAALT-grund; oevrige helperproever koerer"
+    ]
+  },
+  {
+    "navn": "I2-bygfejl",
+    "fil": "test/run-all.sh",
+    "fra": "attrapperne - paastand 3 og 10 springer over\"; rc=1;",
+    "til": "attrapperne - paastand 3 og 10 springer over\"; rc=2;",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H5 fixturebygning fejler: exit 1 uden kvittering"
+  },
+  {
+    "navn": "I5-attrap-faste-opslag-helper",
+    "fil": "test/run-all.sh",
+    "fra": "run \"faste opslag\"      \"node test/attrap-faste-opslag.mjs\" helper",
+    "til": "run \"faste opslag\"      \"node test/attrap-faste-opslag.mjs\"",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H2 mangler: een praecis UMAALT-linje, ingen helperproever/bygning, resten koerer"
+  },
+  {
+    "navn": "I5-usynlige-navne-helper",
+    "fil": "test/run-all.sh",
+    "fra": "run \"usynlige navne\"     \"node test/usynlige-navne.mjs\" helper",
+    "til": "run \"usynlige navne\"     \"node test/usynlige-navne.mjs\"",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H2 mangler: een praecis UMAALT-linje, ingen helperproever/bygning, resten koerer"
+  },
+  {
+    "navn": "I5-paste-stop-helper",
+    "fil": "test/run-all.sh",
+    "fra": "run \"paste stopper\"       \"node test/paste-stop.mjs\" helper",
+    "til": "run \"paste stopper\"       \"node test/paste-stop.mjs\"",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H2 mangler: een praecis UMAALT-linje, ingen helperproever/bygning, resten koerer"
+  },
+  {
+    "navn": "I5-ikon-boks-ikon",
+    "fil": "test/run-all.sh",
+    "fra": "run \"boksen i hjoernet\"   \"node test/ikon-boks.mjs\" ikon",
+    "til": "run \"boksen i hjoernet\"   \"node test/ikon-boks.mjs\"",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H7 alle ikonproever har egen UMAALT-grund; oevrige helperproever koerer"
+  },
+  {
+    "navn": "I5-release-fejlmatrix-helper",
+    "fil": "test/run-all.sh",
+    "fra": "run \"udgivelsens fejlveje\" \"node test/release-fejlmatrix.mjs\" helper ikon",
+    "til": "run \"udgivelsens fejlveje\" \"node test/release-fejlmatrix.mjs\" ikon",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H2 mangler: een praecis UMAALT-linje, ingen helperproever/bygning, resten koerer"
+  },
+  {
+    "navn": "I5-release-fejlmatrix-ikon",
+    "fil": "test/run-all.sh",
+    "fra": "run \"udgivelsens fejlveje\" \"node test/release-fejlmatrix.mjs\" helper ikon",
+    "til": "run \"udgivelsens fejlveje\" \"node test/release-fejlmatrix.mjs\" helper",
+    "proeve": "test/run-all-helper.mjs",
+    "forventet": "H7 alle ikonproever har egen UMAALT-grund; oevrige helperproever koerer"
+  },
+  {
+    "navn": "I4-kvitteringer",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "d.completed_at ? 'completed' : d.status === 'superseded' ? (d.started_at ? 'started' : 'withdrawn')",
+    "til": "d.status === 'superseded' ? 'withdrawn' : d.completed_at ? 'completed'",
+    "proeve": "test/remote-koe-http.mjs",
+    "forventet": "I4 HTTP replacement preserves started receipt after stale handoff",
+    "ogsaa": [
+      "I4 HTTP replacement preserves completed receipt after stale handoff",
+      "I4 dependency on replaced completed delivery uses preserved receipt"
+    ]
+  },
+  {
+    "navn": "QT1-proeve-koerer-rigtigt",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "dry = flag('--dry-run'), verb",
+    "til": "dry = false, verb",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q6 tidy --dry-run changes nothing: every row of every table is the same"
+  },
+  {
+    "navn": "QT2-proeve-gemmes",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "this.db.exec(dryRun ? 'ROLLBACK' : 'COMMIT');",
+    "til": "this.db.exec('COMMIT');",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q6 tidy --dry-run changes nothing: every row of every table is the same"
+  },
+  {
+    "navn": "QT3-aeldste-bliver-staaende",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "SELECT session_id, MAX(id) AS newest, COUNT(*) AS n FROM items",
+    "til": "SELECT session_id, MIN(id) AS newest, COUNT(*) AS n FROM items",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q7 tidy: per chat only the newest is left open - plus the item whose approval request is pending or approved"
+  },
+  {
+    "navn": "QT4-lukker-ventende-godkendelse",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "\n      AND id NOT IN (SELECT item_id FROM approvals WHERE status IN ('pending', 'approved') AND item_id IS NOT NULL) ORDER BY id`).all(item.session_id, item.id);",
+    "til": "\n      ORDER BY id`).all(item.session_id, item.id);",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q7 tidy: per chat only the newest is left open - plus the item whose approval request is pending or approved"
+  },
+  {
+    "navn": "QT5-foerer-ikke-videre",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "    for (const o of older) this.closeItem(o.id, `erstattet af #${item.id}`);\n    this.carry(item.id);\n",
+    "til": "    for (const o of older) this.closeItem(o.id, `erstattet af #${item.id}`);\n",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q7 tidy: the questions are carried onto the newest (both, newest first), and it is a question now"
+  },
+  {
+    "navn": "QT6-sletter",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const it = this.item(c.newest), closed = this.replaceOlder(it), carried",
+    "til": "const it = this.item(c.newest), closed = this.replaceOlder(it).filter(id => this.db.prepare('DELETE FROM items WHERE id = ?').run(id)), carried",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q7 tidy: nothing deleted - the same rows in every table, every item still there"
+  },
+  {
+    "navn": "QT7-tier-om-tabte-spoergsmaal",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const dropped = closed.filter(id => !carried.has(id) && asksOwner(this.item(id)?.body));",
+    "til": "const dropped = [];",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q8 tidy --dry-run names the question it would close without carrying it: in its chat's line and in the last line - and not the carried one"
+  },
+  {
+    "navn": "QQ1-vaerktoejet-skriver",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "  bridge_questions(a = {}) {\n    const b = this.bridge(), t = Date.now(),",
+    "til": "  bridge_questions(a = {}) {\n    this.bridge().expireApprovals();\n    const b = this.bridge(), t = Date.now(),",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q5 reads-only: it runs with every write to the database refused"
+  },
+  {
+    "navn": "QQ2-hint-bliver-tilladelse",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "answer_word: x.answer_word, ...age(Number(q.created_at)),",
+    "til": "answer_word: x.answer_word, owner: x.flags.length > 0, ...age(Number(q.created_at)),",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q4 no verdict anywhere: no entry has owner, owner_because or carried_reasons - nor (review 7) answer_with or why; every entry has flags - known names, sorted, each once - and answer_word, never a bare answer"
+  },
+  {
+    "navn": "QQ3-side-springes-over",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "qs.filter(e => e.at > cur.at || (e.at === cur.at && e.k > cur.k))",
+    "til": "qs.filter(e => e.at > cur.at)",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q10 pages: two pages of 500 of a still queue together are the whole list - the same entries, in the same order, as seven pages of 100 and 86 pages of 7, the last page included"
+  },
+  {
+    "navn": "QQ4-haster-for-sent",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "urgent: t - at > 20 * 60_000",
+    "til": "urgent: t - at > 30 * 60_000",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q4 urgent at 21 min, not at 19"
+  },
+  {
+    "navn": "QQ5-svar-paa-aeldre-post",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "cand != null && cand > Math.max(...ids) ? cand : null",
+    "til": "cand != null ? cand : null",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q12 D carried_on is never older than a question it carries: #A is older than #Q, so carried_on null, and the question says why"
+  },
+  {
+    "navn": "QQ6-udloebet-ses-som-gyldig",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "return past && r.status === 'pending' ? 'expired' : past && r.status === 'approved' ? 'lapsed' : r.status; };",
+    "til": "return r.status; };",
+    "proeve": "test/remote-questions.mjs",
+    "forventet": "Q15 approval is the newest request's state as stored - pending, approved, expired, denied - a pending one past expires_at reads expired and an approved one past it lapsed, and an item without one has null"
+  },
+  {
+    "navn": "A43-postbud-som-aaben-chat",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "const postbud = open.filter(c => byId.has(c.session) && isPostbud(byId.get(c.session)));",
+    "til": "const postbud = [];",
+    "proeve": "test/remote-overview-a43.mjs",
+    "forventet": "A12 ...ChatGPT names the SAME open chats outside the bridge as the panel: `not_registered.chats` = «Ikke i køen» (2), never a postbud session, no «computer-mcp-postbud» in the answer",
+    "ogsaa": [
+      "A12 ...the sentence says the same as without the postbud: «…; 2 åbne er ikke registreret i broen, heraf 1 kræver dig.»"
+    ]
+  },
+  {
+    "navn": "A43-postbud-navn-uden-kind",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "|| ((!x.kind || x.kind === 'background') && isPostbudName(String(x.name || ''), x.sessionId));",
+    "til": "|| isPostbudName(String(x.name || ''), x.sessionId);",
+    "proeve": "test/remote-overview-a43.mjs",
+    "forventet": "A13 ...the panel's «Ikke i køen» SHOWS the two chats - the name alone hides nothing - and still hides the background session",
+    "ogsaa": [
+      "A13 ...ChatGPT names the SAME open chats as the panel (4, the two among them), counts only the background session as the postbud's (`postbud_sessions` 1), and `chats` + `count` is the board's 10 cards"
+    ]
+  },
+  {
+    "navn": "QH1-http-sidste-post-tabes",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const next = after.length > page.length ? ",
+    "til": "const next = after.length > page.length + 1 ? ",
+    "proeve": "test/remote-questions-http.mjs",
+    "forventet": "H2 the WHOLE list over HTTP on a read-only connection: by next_cursor with the default page, 7 pages, 601 entries - the 600 rows in their order, then the carried question - each page the fenced JSON with its own cursor, the whole count and one fingerprint"
+  },
+  {
+    "navn": "QH2-http-kraever-udfoerelse",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "{ name: 'bridge_questions', scope: 'read',",
+    "til": "{ name: 'bridge_questions', scope: 'execute',",
+    "proeve": "test/remote-questions-http.mjs",
+    "forventet": "H2 the WHOLE list over HTTP on a read-only connection: by next_cursor with the default page, 7 pages, 601 entries - the 600 rows in their order, then the carried question - each page the fenced JSON with its own cursor, the whole count and one fingerprint",
+    "ogsaa": [
+      "H1 a read-only connection is offered bridge_questions over HTTP, with the read-only annotation and `cursor` and `limit` in its schema"
+    ]
+  },
+  {
+    "navn": "NEXT1-send-uden-next",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "return this.withNext({ ...r, content: [...(r.content || [])",
+    "til": "return ({ ...r, content: [...(r.content || [])",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N1 the answer of bridge_send ends with next, fenced as data: the oldest question - chat, type, text, age - the queue ACTIVE, and how many wait after it",
+    "ogsaa": [
+      "N3 an item that is being discussed comes back as next with being_discussed true, under the SAME presentation - none is made"
+    ]
+  },
+  {
+    "navn": "NEXT2-decide-uden-next",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "async bridge_decide(a, auth) { return this.withNext(await this.decideNow(a, auth)); }",
+    "til": "async bridge_decide(a, auth) { return await this.decideNow(a, auth); }",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N4 the answer of bridge_decide ends with next: chat B (not chat A again, though A waits with the older question), three wait after it, and nothing of it is marked",
+    "ogsaa": [
+      "N5 after «later» the view is the oldest question of another chat (A's second), three wait after it - B went to the back"
+    ]
+  },
+  {
+    "navn": "NEXT3-close-uden-next",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "return this.withNext(text(`Item #${it.id} closed.`));",
+    "til": "return text(`Item #${it.id} closed.`);",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N6 the answer of bridge_close ends with next too: the item still being discussed, with two waiting after it",
+    "ogsaa": [
+      "N9 a report is type «report»; the question before it is closed; nothing waits after it"
+    ]
+  },
+  {
+    "navn": "NEXT4-udsigten-flytter-koen",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const undo = nested ? 'ROLLBACK TO peek; RELEASE peek' : 'ROLLBACK';",
+    "til": "const undo = nested ? 'RELEASE peek' : 'COMMIT';",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N2 next is only a view: no item taken, no presentation made, no decision recorded - items, approvals, decisions and the queue's mode are row for row the same, and the one new row is the instruction itself",
+    "ogsaa": [
+      "N2 Bridge#peek on its own writes nothing: every row of items, approvals and decisions, and the mode of the queue, is the same after two peeks - and it hands out no presentation_id"
+    ]
+  },
+  {
+    "navn": "NEXT5-remaining-regner-forkert",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "remaining: p.waiting, awaiting_delivery: p.awaiting, next: {",
+    "til": "remaining: p.waiting + 1, awaiting_delivery: p.awaiting, next: {",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N1 the answer of bridge_send ends with next, fenced as data: the oldest question - chat, type, text, age - the queue ACTIVE, and how many wait after it",
+    "ogsaa": [
+      "N1b it is the item bridge_next then presents - the same chat and item, «3 more wait after it» - and only now is a presentation made"
+    ]
+  },
+  {
+    "navn": "NEXT6-egen-raekkefoelge-i-stedet-for-present",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const p = this.present(), awaiting = this.awaitingDelivery().length;",
+    "til": "const p = this.queueOrder().length ? { item: this.queueOrder()[0], again: false, waiting: this.queueOrder().length - 1 } : { empty: true }, awaiting = this.awaitingDelivery().length;",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N7 while the queue is PAUSED the view says so - next null, the queue's count, and bridge_next's own sentence word for word - and marks nothing",
+    "ogsaa": [
+      "N3 an item that is being discussed comes back as next with being_discussed true, under the SAME presentation - none is made",
+      "N6 the answer of bridge_close ends with next too: the item still being discussed, with two waiting after it"
+    ]
+  },
+  {
+    "navn": "NEXT7-godkendelsens-handling-vises",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "text: approval ? NEXT_APPROVAL_TEXT : clip(redactMarked(String(it.summary || '')), NEXT_TEXT),",
+    "til": "text: clip(redactMarked(String(it.summary || '')), NEXT_TEXT),",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N8 an approval request is named as one and its action is not in the view (its summary holds it - positive control: the item's summary does)"
+  },
+  {
+    "navn": "NEXT8-close-uden-taint",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "'bridge_pause', 'bridge_resume', 'bridge_register', 'job_cancel']);",
+    "til": "'bridge_pause', 'bridge_resume', 'bridge_close', 'bridge_register', 'job_cancel']);",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N13 bridge_close now returns a chat's words, as bridge_send and bridge_decide do, so all three are Mac-data tools (taint); the tools that return none still are not"
+  },
+  {
+    "navn": "NEXT9-ulaeselig-udsigt-ses-som-tom-ko",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "catch { return 'Next in the queue: it could not be read just now - call bridge_next.'; }",
+    "til": "catch { return untrusted(label, JSON.stringify({ queue: 'ACTIVE', next: null, remaining: 0 })); }",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N14 a view that cannot be read says so and names no path - the answer itself stays whole, and it never reads as an empty queue"
+  },
+  {
+    "navn": "NEXT10-teksten-uden-graense",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "text: approval ? NEXT_APPROVAL_TEXT : clip(redactMarked(String(it.summary || '')), NEXT_TEXT),",
+    "til": "text: approval ? NEXT_APPROVAL_TEXT : String(it.summary || ''),",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N11b a long message is cut to 140 characters in the view - and bridge_next still gives it whole"
+  },
+  {
+    "navn": "NEXT11-beskrivelsen-siger-det-er-svaret",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "it is not an answer or an approval, and only the person decides it. Say what happened, then put `next` to the person",
+    "til": "it is the answer. Say what happened, then put `next` to the person",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N12 the descriptions of bridge_send, bridge_decide and bridge_close say: the answer ends with next, it is only a view, not an answer or an approval, the person decides it"
+  },
+  {
+    "navn": "NEXT12-samme-chat-to-gange-i-traek",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "if (items.length > 1 && items[0].session_id === last) {",
+    "til": "if (false && items.length > 1 && items[0].session_id === last) {",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N4 the answer of bridge_decide ends with next: chat B (not chat A again, though A waits with the older question), three wait after it, and nothing of it is marked"
+  },
+  {
+    "navn": "NEXT13-besvaret-vises-igen",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const ON_ITS_WAY = \"d.status IN ('pending', 'handed_over', 'confirmed', 'delivered') AND d.completed_at IS NULL",
+    "til": "const ON_ITS_WAY = \"d.status IN ('none') AND d.completed_at IS NULL",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N15 an item the owner has answered, whose instruction is still on its way to the chat, is not offered again - not as next in the view, not by bridge_next - and the view counts it as awaiting_delivery",
+    "ogsaa": [
+      "N16 when the delivery fails, is withdrawn, its chat cannot be reached or it goes stale (the queue's own marks), the item is back in the order at once - bridge_next names it again, awaiting_delivery no longer counts it",
+      "N18 an item being discussed is not offered again once the owner's answer to it is on its way: the view has no next, counts it as awaiting_delivery, and bridge_next says the same - no new presentation is made"
+    ]
+  },
+  {
+    "navn": "NEXT14-tilbagetrukket-levering-skjuler-stadig",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "d.status IN ('pending', 'handed_over', 'confirmed', 'delivered') AND d.completed_at IS NULL",
+    "til": "d.status IN ('pending', 'handed_over', 'confirmed', 'delivered', 'failed', 'superseded') AND d.completed_at IS NULL",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N16 when the delivery fails, is withdrawn, its chat cannot be reached or it goes stale (the queue's own marks), the item is back in the order at once - bridge_next names it again, awaiting_delivery no longer counts it"
+  },
+  {
+    "navn": "NEXT15-uden-for-raekkevidde-levering-skjuler-stadig",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "(d.started_at IS NOT NULL OR COALESCE(d.blocked_kind, '') NOT IN ('delivery', 'unreachable', 'stale'))",
+    "til": "(1 = 1)",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N16 when the delivery fails, is withdrawn, its chat cannot be reached or it goes stale (the queue's own marks), the item is back in the order at once - bridge_next names it again, awaiting_delivery no longer counts it"
+  },
+  {
+    "navn": "NEXT16-godkendelse-skjules-af-fri-instruktion",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "      AND NOT EXISTS (SELECT 1 FROM approvals a WHERE a.item_id = i.id AND a.status = 'pending')",
+    "til": "      AND 1 = 1",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N19 an approval request is not taken out of the order by a free instruction to its chat - it always waits, and it is not counted as awaiting_delivery"
+  },
+  {
+    "navn": "NEXT17-tallet-i-visningen-mangler",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "awaiting = this.awaitingDelivery().length;",
+    "til": "awaiting = 0;",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N15 an item the owner has answered, whose instruction is still on its way to the chat, is not offered again - not as next in the view, not by bridge_next - and the view counts it as awaiting_delivery",
+    "ogsaa": [
+      "N15c ...with the last other item closed, next is null and remaining 0 - but awaiting_delivery still says 1, and bridge_next says so in words: the answered item is neither offered again nor lost from sight"
+    ]
+  },
+  {
+    "navn": "NEXT18-svar-til-et-aeldre-punkt-skjuler",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "AND (d.item_id IS NULL OR d.item_id >= i.id)';",
+    "til": "AND (1 = 1)';",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N4 the answer of bridge_decide ends with next: chat B (not chat A again, though A waits with the older question), three wait after it, and nothing of it is marked"
+  },
+  {
+    "navn": "NEXT19-instruktion-foer-punktet-skjuler",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "' AND d.created_at > i.created_at AND d.created_at > ?",
+    "til": "' AND d.created_at > ?",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N17 what does not answer an item does not hide it: an instruction to another chat, one made before the item, and one tied to an older item of the same chat"
+  },
+  {
+    "navn": "NEXT20-den-diskuterede-vises-igen",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "open = this.discussed().filter(i => !onItsWay.has(i.id));",
+    "til": "open = this.discussed();",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N18 an item being discussed is not offered again once the owner's answer to it is on its way: the view has no next, counts it as awaiting_delivery, and bridge_next says the same - no new presentation is made"
+  },
+  {
+    "navn": "NEXT21-bekraeftet-svar-viser-punktet-igen",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "d.status IN ('pending', 'handed_over', 'confirmed', 'delivered') AND d.completed_at IS NULL",
+    "til": "d.status IN ('pending', 'handed_over') AND d.completed_at IS NULL",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N20 an item answered by a free instruction the mod has confirmed is not offered again while the chat works on it - not in the order, not as next in the view - and is back once the instruction has an outcome"
+  },
+  {
+    "navn": "NEXT22-svaret-skjuler-uden-tidsgraense",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": ".all(Date.now() - STALE_MS).map(r => r.id));",
+    "til": ".all(0).map(r => r.id));",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N21 an answer that has had no outcome for 6 hours no longer hides its item: pending or handed over 7 h ago, the item is back in the order (made 5 h ago, it is still hidden)"
+  },
+  {
+    "navn": "L32-spoergsmaalet-foer-vaerktoejskaldet",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "else if (!appr && proc === 'busy' && stale &&",
+    "til": "else if (!appr && !needs && proc === 'busy' && stale &&",
+    "proeve": "test/remote-overview.mjs",
+    "forventet": "L32 a chat that asked and then went on into a long tool call is ARBEJDER, not «kræver dig» - the call is its reason, and the mark says its last message waited for the owner",
+    "ogsaa": [
+      "L32 ...and the voice says it among «kører», not «venter på dig»",
+      "L32 ...never silent for good: the question is back as KRÆVER DIG, under the key `i:<item>`, once the turn has ended"
+    ]
+  },
+  {
+    "navn": "L32-godkendelse-skjules-af-vaerktoejskald",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "else if (!appr && proc === 'busy'",
+    "til": "else if (proc === 'busy'",
+    "proeve": "test/remote-overview.mjs",
+    "forventet": "L32 a pending approval in a chat busy in a long tool call still needs the owner: KRÆVER DIG, «Venter på dig», and a notification for the approval itself"
+  },
+  {
+    "navn": "NEXT23-codex-svar-uden-udfald",
+    "fil": "mcp-server/remote/bridge-hook.js",
+    "fra": "if (turn?.item) { try { b.markOutcome(id, turn.item, { stopped: true }); }",
+    "til": "if (false) { try { b.markOutcome(id, turn.item, { stopped: true }); }",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N22 a Codex chat's answer is the outcome of the instruction it was given (its notify, as a Claude turn's Stop hook): the item the owner answered is back in the order at once, not after 6 h"
+  },
+  {
+    "navn": "NEXT24-codex-fejl-uden-udfald",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "this.rt.jobs.onEnd?.(job, () => this.codexEnded(d.id, job));",
+    "til": "void job;",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N22 a Codex run that fails after its delivery was confirmed is that instruction's outcome: blocked with why («codex exited 3»), and the item is back in the order at once - not hidden for 6 h"
+  },
+  {
+    "navn": "NEXT25-historik-minus-en",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "supersededOpen() { const line = this.lineOf().length;",
+    "til": "supersededOpen() { const line = new Set([...this.queueOrder().map(i => i.id), ...this.awaitingDelivery()]).size;",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N18b (R19 F5) ...and `history_open` in bridge_status stays what it was: the item being discussed is not history, and it is never below 0"
+  },
+  {
+    "navn": "NEXT26-kun-den-nyeste-diskuterede-taelles",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "return [...line, ...this.discussed()].filter(i => onItsWay.has(i.id)).map(i => i.id);",
+    "til": "return [...line, ...this.discussed().slice(0, 1)].filter(i => onItsWay.has(i.id)).map(i => i.id);",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N23 (R19 F6) ...while R is discussed, P is still counted as awaiting_delivery - not lost from sight"
+  },
+  {
+    "navn": "NEXT27-kun-den-nyeste-diskuterede-tilbydes",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "open = this.discussed().filter(i => !onItsWay.has(i.id));",
+    "til": "open = this.discussed().slice(0, 1).filter(i => !onItsWay.has(i.id));",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N23b ...its delivery fails: R is still being discussed, and P is counted among those that wait after it"
+  },
+  {
+    "navn": "NEXT28-visningen-venter-5-s",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "this.db.exec(`PRAGMA busy_timeout=${PEEK_WAIT_MS}`);",
+    "til": "this.db.exec('PRAGMA busy_timeout=5000');",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N24 a view that meets another writer holding the queue's lock waits a moment (under 2.5 s, not busy_timeout's 5 s) and says it could not be read"
+  },
+  {
+    "navn": "NEXT29-visningen-skriver-udloeb",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "approval = !!b.db.prepare('SELECT 1 FROM approvals WHERE item_id = ? LIMIT 1').get(Number(it.id))",
+    "til": "approval = !!b.approvalForItem(it.id)",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N24b the view writes nothing, not even an approval request that has run out (its marking was outside the rollback): approvals row for row the same - and the item is still named as an approval request"
+  },
+  {
+    "navn": "NEXT30-svaret-foer-udloebet",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "const line = this.lineOf(), onItsWay = this.answeredOnItsWay();",
+    "til": "const onItsWay = this.answeredOnItsWay(), line = this.lineOf();",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N24c an approval request that has run out does not hold its item out of the answered ones for one read: with a free instruction on its way, the first read of the order already leaves it out"
+  },
+  {
+    "navn": "NEXT31-teksten-siger-allerede-besvaret",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "counted as their answer, whatever it says: they are not offered again, and come back by themselves",
+    "til": "counted as already answered: they are not offered again, and come back by themselves",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N12d the texts the AI reads never say the person «has already answered» a skipped item: they say an instruction to its chat made after it is counted as its answer, whatever it says"
+  },
+  {
+    "navn": "NEXT32-modulets-hold-maerkes-efter-3-min",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (d.via === 'mod' && d.status === 'handed_over' && !d.entered_at && l?.status === 'busy') continue;",
+    "til": "void l;",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N25 a hand-over the chat's mod holds while the chat is working is not marked stuck after 3 min - the item it answers stays out of the order (control: the same to an idle chat is marked, and its item is back)"
+  },
+  {
+    "navn": "NEXT33-blokeret-foer-start-skjuler-ikke-efter-start",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "(d.started_at IS NOT NULL OR COALESCE(d.blocked_kind, '') NOT IN ('delivery', 'unreachable', 'stale'))",
+    "til": "(COALESCE(d.blocked_kind, '') NOT IN ('delivery', 'unreachable', 'stale'))",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N16c a «blocked» receipt from before the start no longer brings the item back once the chat has started on the instruction: it is hidden again, and counted"
+  },
+  {
+    "navn": "NEXT34-alderen-regnes-forkert",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "age_minutes: Math.max(0, Math.round((Date.now() - it.created_at) / 60_000))",
+    "til": "age_minutes: Math.max(0, Math.round((Date.now() - it.created_at) / 20_000))",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N1 the answer of bridge_send ends with next, fenced as data: the oldest question - chat, type, text, age - the queue ACTIVE, and how many wait after it",
+    "ogsaa": [
+      "N9 a report is type «report»; the question before it is closed; nothing waits after it"
+    ]
+  },
+  {
+    "navn": "NEXT35-graensen-er-4-timer",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": ".all(Date.now() - STALE_MS).map(r => r.id));",
+    "til": ".all(Date.now() - 4 * 3600_000).map(r => r.id));",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "forventet": "N21 an answer that has had no outcome for 6 hours no longer hides its item: pending or handed over 7 h ago, the item is back in the order (made 5 h ago, it is still hidden)"
+  },
+  {
+    "navn": "K1-status-taeller-kun-ordenen",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "      waiting: waits.length, questions: waits.filter(i => i.kind === 'question').length,\n",
+    "til": "      waiting: order.length, questions: order.filter(i => i.kind === 'question').length,\n",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "args": [],
+    "forventet": "N23b (review K1) ...and bridge_status counts it the same way: P waits (waiting 1, the question and its time), none awaits delivery, R is being discussed"
+  },
+  {
+    "navn": "K1-nyeste-diskuterede",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    const cur = open[0] || null, waits",
+    "til": "    const cur = b.current(), waits",
+    "proeve": "test/remote-next-in-reply.mjs",
+    "args": [],
+    "forventet": "N23d (review K1) the newest discussed item's answer is on its way and the older one's failed: bridge_status names the older one as being discussed - the one bridge_next offers again"
+  },
+  {
+    "navn": "A43-saetningen-med-andet-ur",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const sp = queueSpeech({ ...m, chats }, { outside });",
+    "til": "const sp = queueSpeech({ ...m, chats }, { outside, now: m.at + 60_000 });",
+    "proeve": "test/remote-overview-a43.mjs",
+    "forventet": "A5 the ONE sentence to read aloud ends «…; 2 åbne er ikke registreret i broen, heraf 1 kræver dig.» - the queue's own sentence comes first, unchanged",
+    "ogsaa": [
+      "A9 the conversations cannot be read: the tool still answers with the whole queue, `not_registered.known` is false with why (no count), and the sentence says it - never a silent 0"
+    ]
+  },
+  {
+    "navn": "PANEL-KOE-stemmen-med-andet-ur",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const sp = queueSpeech({ ...m, chats }, { outside });",
+    "til": "const sp = queueSpeech({ ...m, chats }, { outside, now: m.at + 60_000 });",
+    "proeve": "test/remote-panel-koe.mjs",
+    "forventet": "Q4 the first line inside the fence is ONE sentence to read aloud: who waits (in order, with what and how long), how many run (and how many stall), how many are inactive",
+    "ogsaa": [
+      "Q5 (F3) an approval from the board waits from its own request, in the panel and the voice (its chat's newest item is 3 h old)"
+    ]
+  },
+  {
+    "navn": "PANEL-KOE-svarets-tid-passer-ikke",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "queue: sp.queue, at: new Date(m.at).toISOString()",
+    "til": "queue: sp.queue, at: new Date(m.at - 60_000).toISOString()",
+    "proeve": "test/remote-panel-koe.mjs",
+    "forventet": "Q10 the panel and the voice say the same line, row for row - word for word, its clock words too, at the same moment",
+    "ogsaa": [
+      "Q4 the first line inside the fence is ONE sentence to read aloud: who waits (in order, with what and how long), how many run (and how many stall), how many are inactive"
+    ]
+  },
+  {
+    "navn": "C-STOP-postbuddet-starter-aldrig",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "const need = tools.wakeNeeded();",
+    "til": "const need = [];",
+    "proeve": "test/remote-c-stop.mjs",
+    "forventet": "gateway stdin stops only recorded postbud",
+    "ogsaa": [
+      "gateway SIGTERM stops only recorded postbud",
+      "gateway STOP stops only recorded postbud",
+      "gateway stdin-during-launch stops only recorded postbud"
+    ]
+  },
+  {
+    "navn": "OR-svar",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    const r = this.repeats.get(k);",
+    "til": "    const r = undefined;",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F1 within the window the same client gets the same answer again: the same new access and refresh token, scope and type",
+    "ogsaa": [
+      "F1 two requests at once with the same refresh token (several sessions renewing together) both get the same answer, and the connection stays"
+    ]
+  },
+  {
+    "navn": "OR-frist",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (now - r.at > REFRESH_REPEAT_MS || !this.tok.grants[r.grantId])",
+    "til": "if (!this.tok.grants[r.grantId])",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F2 after the window (61 s after the first use) the same refresh token revokes the whole grant, as before 0.5.5",
+    "ogsaa": [
+      "F2 the boundary is exact: at 60.000 s after the first use the same answer, at 60.001 s revoked"
+    ]
+  },
+  {
+    "navn": "OR-graense",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (now - r.at > REFRESH_REPEAT_MS ||",
+    "til": "if (now - r.at >= REFRESH_REPEAT_MS ||",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F2 the boundary is exact: at 60.000 s after the first use the same answer, at 60.001 s revoked"
+  },
+  {
+    "navn": "OR-flyt",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    r.n++;\n",
+    "til": "    r.n++; r.at = now;\n",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F4 ...a repeat never moves the window: 60.5 s after the first use (1.5 s after the last repeat) the same token revokes the grant"
+  },
+  {
+    "navn": "OR-klient",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (!e || !g || g.clientId !== client.client_id) {",
+    "til": "if (!e || !g) {",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F3 another client with the same refresh token - unused, or used and inside the window - gets «Invalid refresh token» as before, never the kept answer"
+  },
+  {
+    "navn": "OR-kaede",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (this.tok.refresh[r.refreshKey]?.used !== false) return",
+    "til": "if (false) return",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F5 ...once it is used, the first refresh token (5 s after its first use, inside its window) is not answered again: the grant is revoked, as for any reuse"
+  },
+  {
+    "navn": "OR-ny",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "return { answer: { ...r.answer, expires_in: Math.max(0, r.accessExp - Math.floor(now / 1000)) }, n: r.n };",
+    "til": "return { answer: this.issue(r.grantId), n: r.n };",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F5 the answer's new refresh token (the answer was given 3 times) renews ONCE: one new pair, and sending it again gives that same pair, never a third",
+    "ogsaa": [
+      "F1 within the window the same client gets the same answer again: the same new access and refresh token, scope and type"
+    ]
+  },
+  {
+    "navn": "OR-slut",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (this.grantEnd(g) < now) return { why: 'the connection has ended' };",
+    "til": "if (false) return { why: 'the connection has ended' };",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F6 a grant that ended inside the window (and was not yet swept): the kept answer is not given - revoked"
+  },
+  {
+    "navn": "OR-tilbagekaldt",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (this.o.control?.revokedClients?.has?.(g.clientId)) return { why:",
+    "til": "if (false) return { why:",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F6 ...its client on the Mac's revoked list before the gateway acted on it: not answered, the grant is revoked"
+  },
+  {
+    "navn": "OR-ryd",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": " || !this.tok.grants[r.grantId]) this.repeats.delete(k);",
+    "til": ") this.repeats.delete(k);",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F6 Revoke on the Mac inside the window: the same refresh token gets «Invalid refresh token» - no kept answer, no token - and the answer's access token is dead",
+    "ogsaa": [
+      "F6 ...ended and swept (deleted) inside the window: «Invalid refresh token», and the memory had already let its answer go"
+    ]
+  },
+  {
+    "navn": "OR-stop",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "this.pending.clear(); this.codes.clear(); this.repeats.clear();",
+    "til": "this.pending.clear(); this.codes.clear();",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F6 an Emergency STOP inside the window: the memory holds no answer at all, and the same refresh token gets «Invalid refresh token» - no token"
+  },
+  {
+    "navn": "OR-scope",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "if (scopes?.length && scopes.some(s => !g.scopes.includes(s))) return { why:",
+    "til": "if (false) return { why:",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F7 a repeat that asks for a wider scope (read + execute on a read grant) is not answered: the grant is revoked, as any reuse"
+  },
+  {
+    "navn": "OR-ressource",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    try { this.checkResource(resource?.href); } catch { return { why: 'it names another resource' }; }\n",
+    "til": "",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F7 a repeat that names another resource is not answered: the grant is revoked"
+  },
+  {
+    "navn": "OR-genstart",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    if (!r) return {};",
+    "til": "    if (!r) return { answer: this.issue(Object.keys(this.tok.grants).find(id => this.tok.grants[id] === g)), n: 0 };",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F8 after a restart no answer is kept: the same refresh token 2 s after its first use is a reuse - the grant is revoked (the safe side)",
+    "ogsaa": [
+      "F2 after the window (61 s after the first use) the same refresh token revokes the whole grant, as before 0.5.5"
+    ]
+  },
+  {
+    "navn": "OR-disk",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    this.keepRepeat(k, e.grantId, e.usedAt, answer);",
+    "til": "    this.keepRepeat(k, e.grantId, e.usedAt, answer); e.answer = answer; this.saveTokens();",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F8 the store on disk (sealed, and opened with its key) holds no token in clear and no kept answer - only hashes, and for the used token when it was used"
+  },
+  {
+    "navn": "OR-loft",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    while (this.repeats.size >= MAX_REPEATS) this.repeats.delete(this.repeats.keys().next().value);\n",
+    "til": "",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F9 at most 64 answers are kept at once: after 65 refreshes inside one window, 64"
+  },
+  {
+    "navn": "OR-timer",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    setTimeout(() => { if (this.repeats.get(k) === kept) this.repeats.delete(k); }, REFRESH_REPEAT_MS).unref?.();\n",
+    "til": "",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F9 a kept answer gets one timer for exactly its window (60 s)",
+    "ogsaa": [
+      "F9 ...and when it fires, the answer (its tokens in clear) is gone from memory - with no further request"
+    ]
+  },
+  {
+    "navn": "OR-log-gentaget",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "this.refreshLine(client, e.grantId, 'ok', `repeated within",
+    "til": "(() => {})(client, e.grantId, 'ok', `repeated within",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10 every refresh is exactly one line in the activity log (tool «token»)",
+    "ogsaa": [
+      "F10 ...repeated: which repeat, how long after the first use, the window, and that nothing new was issued"
+    ]
+  },
+  {
+    "navn": "OR-log-token",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    this.refreshLine(client, e.grantId, 'ok', 'renewed');",
+    "til": "    this.refreshLine(client, e.grantId, 'ok', `renewed ${refreshToken.slice(6, 18)}`);",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10 no token reaches the activity log, status.json or the store files - not whole, not 8 characters of one, not 12 of its HMAC or SHA-256"
+  },
+  {
+    "navn": "OR-konstant",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "export const REFRESH_REPEAT_MS = 60_000;",
+    "til": "export const REFRESH_REPEAT_MS = 3_600_000;",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F0 the window is one named constant, REFRESH_REPEAT_MS = 60 s (set by the security review R21)",
+    "ogsaa": [
+      "F2 after the window (61 s after the first use) the same refresh token revokes the whole grant, as before 0.5.5"
+    ]
+  },
+  {
+    "navn": "OR-fejlet-gemning",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "      e.used = false; delete e.usedAt;\n",
+    "til": "      delete e.usedAt;\n",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10 ...a failed save leaves the refresh token unused (no usedAt), since nothing was handed out, and the connection stands",
+    "ogsaa": [
+      "F10 ...a retry that fails again is an error again, never a revocation: the token is still unused and the connection stands",
+      "F10 ...and the same refresh token again once the disk is free is a FIRST use (R21 yellow 1): a new pair, the connection stays and its access token opens it - not a reuse that revokes",
+      "F10 ...and the log says it: failed, failed, renewed - none of them a revocation, and the failed ones that the refresh token stays unused"
+    ]
+  },
+  {
+    "navn": "OR-O2-ugemt-par",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    try { this.saveTokens(); } catch (err) { delete this.tok.access[ak]; delete this.tok.refresh[rk]; throw err; }\n",
+    "til": "    this.saveTokens();\n",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10b (review O2) the pairs that could not be saved are not kept: after two failed saves the connection still holds one access and one refresh token, its first pair"
+  },
+  {
+    "navn": "OR-O1-fejl-efter-gem",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    if (g) this.o.status?.error('auth', `connection ${this.clients[g.clientId]?.client_name || g.clientId} revoked: ${why}`);\n    if (g) this.endTerminal(g.clientId, why);\n    this.saveTokens();\n",
+    "til": "    this.saveTokens();\n    if (g) this.o.status?.error('auth', `connection ${this.clients[g.clientId]?.client_name || g.clientId} revoked: ${why}`);\n    if (g) this.endTerminal(g.clientId, why);\n",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10c a reuse after the window while the revocation cannot be saved: one «revoked» line, the error line «refresh token reused», and the monitor raises HIGH"
+  },
+  {
+    "navn": "OR-O1-linje-uden-finally",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "      try { this.revokeGrant(e.grantId, 'refresh token reused'); }\n      finally { this.refreshLine(",
+    "til": "      this.revokeGrant(e.grantId, 'refresh token reused');\n      { this.refreshLine(",
+    "proeve": "test/remote-oauth-refresh.mjs",
+    "args": [
+      "--unit"
+    ],
+    "forventet": "F10c a reuse after the window while the revocation cannot be saved: one «revoked» line, the error line «refresh token reused», and the monitor raises HIGH",
+    "ogsaa": [
+      "F10 every refresh is exactly one line in the activity log (tool «token»)"
+    ]
+  },
+  {
+    "navn": "G15",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "    listener.close();\n    // EOF/SIGTERM",
+    "til": "    // EOF/SIGTERM",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "G15 (review 2/12 of the panel, fund 15) a closing gateway lets go of its port right after it has said it is off: a new listener binds it while the cleanup still waits (before: EADDRINUSE until the cleanup was done)"
+  },
+  {
+    "navn": "G15b",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "    process.exit(48);",
+    "til": "    process.exit(1);",
+    "proeve": "test/remote-panel-port.mjs",
+    "forventet": "P1 (review 2/12 of the panel, fund 15) the port is held: the gateway ends with «port in use» (cli.js exit 48) and the panel says it at once - «Remote kunne ikke starte: porten er optaget …», not an empty top"
+  },
+  {
+    "navn": "SLOW1-laesningen-er-synkron-igen",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "if (agents) return agents;",
+    "til": "return null;",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K2 for 25 s from the moment the instruction is sent, /healthz answers within 1.5 s in at least 80 % of the probes and never twice slow in a row (healthz/control ms, z = a read asleep)",
+    "ogsaa": [
+      "K3 a new AI's request to connect, made 2 s after the instruction was sent, is in status.json (the panel's «Venter på dig») within 5 s",
+      "K4 the connected AI's next call (tools/list), 4 s after the instruction was sent, is answered within 3 s",
+      "K5 another connected AI renews its token, 6 s after the instruction was sent, within 3 s"
+    ]
+  },
+  {
+    "navn": "SLOW2-sendekaldet-laeser-synkront",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "  if (!agents) return liveClaudeSessions(maxAgeMs == null ? { fresh: true } : { maxAgeMs });",
+    "til": "  { let v = null; try { v = JSON.parse(execFileSync(agentsBin(), ['agents', '--json'], { cwd: tmpdir(), encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'ignore'] })); } catch { v = null; } return Array.isArray(v) ? v : null; }",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K2 for 25 s from the moment the instruction is sent, /healthz answers within 1.5 s in at least 80 % of the probes and never twice slow in a row (healthz/control ms, z = a read asleep)",
+    "ogsaa": [
+      "K3 a new AI's request to connect, made 2 s after the instruction was sent, is in status.json (the panel's «Venter på dig») within 5 s",
+      "K4 the connected AI's next call (tools/list), 4 s after the instruction was sent, is answered within 3 s",
+      "K5 another connected AI renews its token, 6 s after the instruction was sent, within 3 s"
+    ]
+  },
+  {
+    "navn": "SLOW3-kvitteringen-venter-15-s-paa-listen",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const RECEIPT_LIST_MS = 3000;",
+    "til": "const RECEIPT_LIST_MS = 15_000;",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K1 bridge_send answers with its receipt - the delivery's number and its state - within 10 s while every read of the list sleeps 20 s"
+  },
+  {
+    "navn": "SLOW4-ukendt-liste-laeses-som-lukket",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    if (!all) return text(",
+    "til": "    if (false) return text(",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K1c the receipt says the list of sessions is not known yet - it does not call the chat closed, open or working, and does not say that nothing can start it"
+  },
+  {
+    "navn": "SLOW5-postbud-paa-ukendt-liste",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const kicked = list && !busy && !mod",
+    "til": "const kicked = !busy && !mod",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K6 no postbud is asked for on a list that is not known: none when the receipt comes, and none before a read that started after the send has ended"
+  },
+  {
+    "navn": "SLOW6-beslutningen-tabes",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (!list) whenClaudeSessions(since,",
+    "til": "if (false) whenClaudeSessions(since,",
+    "proeve": "test/remote-send-receipt-slow-list.mjs",
+    "forventet": "K7 ...and once that list is read, the postbud IS asked for (within 90 s of the send): the decision was postponed, not dropped"
+  },
+  {
+    "navn": "MAPPE1-hjemmemappen-igen",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "abs : terminalCwd();",
+    "til": "abs : homedir();",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "M1 without a project the command does NOT start in the home folder",
+    "ogsaa": [
+      "M2 it starts in an empty folder of its own, inside the temp folder (computer-mcp-terminal-*)"
+    ]
+  },
+  {
+    "navn": "MAPPE2-beskrivelsen-tier",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "it starts in an empty folder of its own, not in the home folder",
+    "til": "it starts in the home folder",
+    "proeve": "test/remote-gateway.mjs",
+    "forventet": "M6 the tool description tells the AI it starts in an empty folder, and why a search of the home folder stops"
+  },
+  {
+    "navn": "TAKEOVER1-takeover-laeser-den-synkrone-liste",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "const { readClaudeSessionsNow } = await import('./bridge.js');",
+    "til": "const { liveClaudeSessions } = await import('./bridge.js'); const readClaudeSessionsNow = () => liveClaudeSessions({ fresh: true });",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T1 `takeover --dry-run` while every read of the list sleeps 20 s waits for it and says what it would do - exit 0, «would:», not «cannot see which chats are running»"
+  },
+  {
+    "navn": "TAKEOVER2-standardfrist-15-sekunder",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "agents ? agents.timeoutMs : testMs('CMCP_AGENTS_TIMEOUT_MS', 60_000)",
+    "til": "agents ? agents.timeoutMs : testMs('CMCP_AGENTS_TIMEOUT_MS', 15_000)",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T1 `takeover --dry-run` while every read of the list sleeps 20 s waits for it and says what it would do - exit 0, «would:», not «cannot see which chats are running»"
+  },
+  {
+    "navn": "TAKEOVER3-fristen-draeber-ikke-laeseren",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch { /* gone */ } finish(null); }, agents ? agents.timeoutMs",
+    "til": "timer = setTimeout(() => { finish(null); }, agents ? agents.timeoutMs",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T3 the read never answers (3-s limit in a test run): fail closed - the line, exit 3 - after at least 3 s, nothing moved, and the read's own process is gone afterwards"
+  },
+  {
+    "navn": "TAKEOVER4-fail-closed-faldt-bort",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "if (!live) { console.log('cannot see which chats are running right now",
+    "til": "if (false) { console.log('cannot see which chats are running right now",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T3 the read never answers (3-s limit in a test run): fail closed - the line, exit 3 - after at least 3 s, nothing moved, and the read's own process is gone afterwards"
+  },
+  {
+    "navn": "TAKEOVER5-listen-ignoreres",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "const live = old.agent === 'claude' ? await readClaudeSessionsNow() : [];",
+    "til": "const live = old.agent === 'claude' ? ((await readClaudeSessionsNow()) && []) : [];",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T2 the slow list names the old chat as running: a real takeover is refused as «still running», exit 3, and nothing moved (the old chat stays registered, the new one is not)"
+  },
+  {
+    "navn": "TAKEOVER6-ingen-ventelinje",
+    "fil": "mcp-server/remote/cli.js",
+    "fra": "setTimeout(() => console.error('still reading which chats are running (claude agents --json is slow) - waiting up to 60 s'), 5000)",
+    "til": "setTimeout(() => {}, 5000)",
+    "proeve": "test/remote-takeover-slow-list.mjs",
+    "forventet": "T5 the slow read is said on stderr after about 5 s - while the CLI waits for it - and never on stdout"
+  },
+  {
+    "navn": "TOS1-serve-uden-vaern",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "guardTypeOfService();\n  ensureDir();",
+    "til": "ensureDir();",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "C2 the real gateway meets real EINVALs from setTypeOfService (its agents POST to a whiteboard that resets) and lives on: /healthz 200",
+    "ogsaa": [
+      "C1 the guard is on in the real serve process before its first outgoing connection"
+    ]
+  },
+  {
+    "navn": "TOS2-tavle-uden-vaern",
+    "fil": "mcp-server/remote/tavle-mcp.js",
+    "fra": "guardTypeOfService();\n  const actor = actorFrom(",
+    "til": "const actor = actorFrom(",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "T2 the board adapter meets a real EINVAL on its fetch to the board, answers tools/list and lives on",
+    "ogsaa": [
+      "T1 the guard is on in the board adapter (tavle-mcp.js) before its first outgoing connection"
+    ]
+  },
+  {
+    "navn": "TOS3-intet-sluges",
+    "fil": "mcp-server/remote/tos-vaern.js",
+    "fra": "if (e?.code === 'EINVAL' && e?.syscall === 'setTypeOfService') return this; throw e;",
+    "til": "throw e;",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "A1 EINVAL from setTypeOfService is swallowed: the call returns the socket, as a call that worked does",
+    "ogsaa": [
+      "R1 the same fetch with the guard: the real handle gave EINVAL, the process lives, and the fetch fails the ordinary way (ECONNRESET/EPIPE/UND_ERR_SOCKET)",
+      "C2 the real gateway meets real EINVALs from setTypeOfService (its agents POST to a whiteboard that resets) and lives on: /healthz 200",
+      "T2 the board adapter meets a real EINVAL on its fetch to the board, answers tools/list and lives on"
+    ]
+  },
+  {
+    "navn": "TOS4-alt-sluges",
+    "fil": "mcp-server/remote/tos-vaern.js",
+    "fra": "if (e?.code === 'EINVAL' && e?.syscall === 'setTypeOfService') return this; throw e;",
+    "til": "return this;",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "B1 EPERM from setTypeOfService is still thrown",
+    "ogsaa": [
+      "B2 a wrong argument is still thrown (ERR_OUT_OF_RANGE, before the handle)",
+      "B3 an EINVAL from another syscall is still thrown"
+    ]
+  },
+  {
+    "navn": "TOS5-kun-koden",
+    "fil": "mcp-server/remote/tos-vaern.js",
+    "fra": "if (e?.code === 'EINVAL' && e?.syscall === 'setTypeOfService') return this; throw e;",
+    "til": "if (e?.code === 'EINVAL') return this; throw e;",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "B3 an EINVAL from another syscall is still thrown"
+  },
+  {
+    "navn": "TOS6-glemt-return",
+    "fil": "mcp-server/remote/tos-vaern.js",
+    "fra": "try { return original.apply(this, args); }",
+    "til": "try { original.apply(this, args); }",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "A3 a successful call returns the original socket and passes its argument (32) unchanged"
+  },
+  {
+    "navn": "TOS7-staging-uden-vaern",
+    "fil": "mcp-server/remote/staging-run.mjs",
+    "fra": "guardTypeOfService();\nif (cmd === 'suite')",
+    "til": "if (cmd === 'suite')",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "S1 staging-run.mjs enables the guard before getJSON makes its first outgoing connection",
+    "ogsaa": [
+      "S2 staging getJSON meets a real EINVAL, rejects the fetch normally and exits successfully"
+    ]
+  },
+  {
+    "navn": "STG1-editor-uden-oversaettelse",
+    "fil": "remote-panel/Sources/Whiteboard.swift",
+    "fra": "notice = NSWorkspace.shared.open(url) ? nil : L(\"macOS åbnede ikke editoren. Åbn \\(u) i Chrome.\")",
+    "til": "notice = NSWorkspace.shared.open(url) ? nil : \"macOS åbnede ikke editoren. Åbn \\(u) i Chrome.\"",
+    "proeve": "test/remote-panel-guards.mjs",
+    "forventet": "openEditor: a failed open sets a visible notice, a good one clears it"
+  },
+  {
+    "navn": "STG2-editor-fejl-tavs",
+    "fil": "remote-panel/Sources/Whiteboard.swift",
+    "fra": "notice = NSWorkspace.shared.open(url) ? nil : L(\"macOS åbnede ikke editoren. Åbn \\(u) i Chrome.\")",
+    "til": "notice = NSWorkspace.shared.open(url) ? nil : nil",
+    "proeve": "test/remote-panel-guards.mjs",
+    "forventet": "openEditor: a failed open sets a visible notice, a good one clears it"
+  },
+  {
+    "navn": "STG3-automatisk-remoteWanted",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "    func refresh() {",
+    "til": "    func refresh() {\n        remoteWanted = true",
+    "proeve": "test/remote-robust.mjs",
+    "forventet": "remote access starts only by the switch or an explicit --start-remote"
+  },
+  {
+    "navn": "STG4-stop-glemmer-remoteWanted",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        remoteWanted = false   // review 2/12 (fund 15): no retry after STOP",
+    "til": "        // mutation: STOP leaves a pending retry authorised",
+    "proeve": "test/remote-robust.mjs",
+    "forventet": "remote access starts only by the switch or an explicit --start-remote"
+  },
+  {
+    "navn": "STG5-lukning-glemmer-remoteWanted",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        remoteWanted = false   // review 2/12 (fund 15): no retry after the owner's own close",
+    "til": "        // mutation: closing leaves a pending retry authorised",
+    "proeve": "test/remote-robust.mjs",
+    "forventet": "remote access starts only by the switch or an explicit --start-remote"
+  },
+  {
+    "navn": "STG6-genforsoeg-uden-vagt",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "guard let self, self.remoteWanted, !self.childRunning else { return }\n            self.notice = nil",
+    "til": "guard let self, !self.childRunning else { return }\n            self.notice = nil",
+    "proeve": "test/remote-robust.mjs",
+    "forventet": "remote access starts only by the switch or an explicit --start-remote"
+  },
+  {
+    "navn": "STG7-ekstra-setRemote-kalder",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "    func refresh() {",
+    "til": "    func refresh() {\n        if snap.pid == 0 && remoteOn { setRemote(true) }",
+    "proeve": "test/remote-robust.mjs",
+    "forventet": "remote access starts only by the switch or an explicit --start-remote"
+  },
+  {
+    "navn": "BRO1-ukendt-liste-sletter-maalingen",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "seen = (await list(Math.max(0, end - Date.now()))) ?? seen;",
+    "til": "seen = await list(Math.max(0, end - Date.now()));",
+    "proeve": "test/remote-bridge-start-deadline.mjs",
+    "forventet": "K1B-start seneste observerede live-session bevares ved frist"
+  },
+  {
+    "navn": "TOS8-staging-kopi-uden-vaern-doer",
+    "fil": "mcp-server/remote/staging-run.mjs",
+    "fra": "const guardTypeOfService = await import('./tos-vaern.js').then(m => m.guardTypeOfService, e => {\n  if (e?.code !== 'ERR_MODULE_NOT_FOUND') throw e;\n  return () => { console.error('staging-run: tos-vaern.js is not beside this copy - running without the EINVAL guard (undici#5547)'); return false; };\n});",
+    "til": "import { guardTypeOfService } from './tos-vaern.js';",
+    "proeve": "test/remote-tos-vaern.mjs",
+    "forventet": "S3 a lone copy of staging-run.mjs (no tos-vaern.js beside it) loads, says it runs without the guard, and exits 0"
+  },
+  {
+    "navn": "INDEKS1-ingen-indeks-paa-items",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "CREATE INDEX IF NOT EXISTS items_session ON items(session_id, id);",
+    "til": "SELECT 1;",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I2 the three session indexes exist on a new queue",
+    "ogsaa": [
+      "I6 no per-chat statement costs more for a chat with a long history"
+    ]
+  },
+  {
+    "navn": "INDEKS2-laast-koe-kaster",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "if (!/locked|busy/i.test(String(e?.message))) throw e;",
+    "til": "throw e;",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I5 the queue opens while another process holds its write lock past the wait"
+  },
+  {
+    "navn": "INDEKS3-stille-uden-log",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "process.stderr.write('[computer-mcp-remote] the queue indexes were not built (write lock busy) - the next open builds them\\n');",
+    "til": "void 0;",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I5 the queue opens while another process holds its write lock past the wait"
+  },
+  {
+    "navn": "INDEKS4-ingen-ventetid-efter-log",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "process.stderr.write('[computer-mcp-remote] the queue indexes were not built (write lock busy) - the next open builds them\\n');",
+    "til": "process.stderr.write('[computer-mcp-remote] the queue indexes were not built (write lock busy) - the next open builds them\\n'); this.db.exec('PRAGMA busy_timeout=0');",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I5 the queue opens while another process holds its write lock past the wait"
+  },
+  {
+    "navn": "AFSENDER1-instruks-kun-chatgpt-claude",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "every queue tool; Cursor / Grok Bot has bridge_send and bridge_decide for an ordinary item, never for an approval request;",
+    "til": "every queue tool - other platforms do not get them; Cursor / Grok Bot is not one of them;",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A7 ...and the instructions every platform reads say so: Cursor / Grok Bot has the two answer tools, never for an approval request"
+  },
+  {
+    "navn": "INDEKS5-ingen-statusindeks-paa-items",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "CREATE INDEX IF NOT EXISTS items_session_status ON items(session_id, status, id);",
+    "til": "SELECT 1;",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I6 no per-chat statement costs more for a chat with a long history",
+    "ogsaa": [
+      "I2b the five history indexes exist on a new queue"
+    ]
+  },
+  {
+    "navn": "INDEKS6-ingen-tidsindeks-paa-items",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "CREATE INDEX IF NOT EXISTS items_session_created ON items(session_id, created_at);",
+    "til": "SELECT 1;",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I6 no per-chat statement costs more for a chat with a long history",
+    "ogsaa": [
+      "I2b the five history indexes exist on a new queue"
+    ]
+  },
+  {
+    "navn": "INDEKS7-ingen-indeks-til-leveringer-paa-vej",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "CREATE INDEX IF NOT EXISTS deliveries_in_flight ON deliveries(session_id, status, completed_at, blocked_at, id)",
+    "til": "SELECT 1",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I6 no per-chat statement costs more for a chat with a long history",
+    "ogsaa": [
+      "I2b the five history indexes exist on a new queue"
+    ]
+  },
+  {
+    "navn": "INDEKS8-nyeste-aabne-glemmer-taget",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "(SELECT MAX(id) FROM items WHERE session_id = ?1 AND status = 'taken'), 0))",
+    "til": "(SELECT MAX(id) FROM items WHERE session_id = ?1 AND status = 'open'), 0))",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I7 the rewritten questions give the same row as the forms they replace"
+  },
+  {
+    "navn": "INDEKS9-holdt-levering-ikke-foerst",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "WHERE session_id = ?1 AND ${heldQ}), `",
+    "til": "WHERE session_id = ?1 AND ${heldQ} AND 0), `",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I7 the rewritten questions give the same row as the forms they replace"
+  },
+  {
+    "navn": "INDEKS10-paa-vej-uden-bekraeftede",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "AND started_at > ?2), 0))",
+    "til": "AND started_at > ?2 AND 0), 0))",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I7 the rewritten questions give the same row as the forms they replace"
+  },
+  {
+    "navn": "INDEKS11-gammel-gennemgang-i-bridge-take",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "const cur = b.db.prepare(`SELECT id FROM items WHERE ${NEWEST_OPEN_ITEM}`).get(cand.session_id);",
+    "til": "const cur = b.db.prepare(\"SELECT id FROM items WHERE session_id = ? AND status IN ('open', 'taken') ORDER BY id DESC LIMIT 1\").get(cand.session_id);",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I8 no file asks for the newest open item by walking back"
+  },
+  {
+    "navn": "OVERBLIK-DATO1-tavlen-viser-aldrig-datoen",
+    "fil": "mcp-server/remote/overview.js",
+    "fra": "return today ? L`kl. ${hm}` : L`${d.getDate()}.${d.getMonth() + 1}. kl. ${hm}`;",
+    "til": "return L`kl. ${hm}`;",
+    "proeve": "test/i18n-overview.mjs",
+    "forventet": "english: hung, absolute, two days later (the board shows the date)",
+    "ogsaa": [
+      "danish: hung, absolute, two days later (the board shows the date)"
+    ]
+  },
+  {
+    "navn": "PS-SCAN1-uden-forfilter",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": " 2>/dev/null | CMCP_PANEL_EXE=\"$EXE\" LC_ALL=C /usr/bin/awk '{ s = $0; sub(/^[ \\t]*[^ \\t]+[ \\t]+/, \"\", s) } index(s, ENVIRON[\"CMCP_PANEL_EXE\"]) == 1')",
+    "til": " 2>/dev/null)",
+    "proeve": "test/remote-update-ps-scan.mjs",
+    "forventet": "P4 the scan of the 2 MB listing is fast: the scanning shell's own CPU time is under 0.25 s"
+  },
+  {
+    "navn": "PS-SCAN2-loesere-match",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "case \"$args\" in \"$EXE\"|\"$EXE \"*)",
+    "til": "case \"$args\" in \"$EXE\"*)",
+    "proeve": "test/remote-update-ps-scan.mjs",
+    "forventet": "P2 the near misses stay out: a longer path that begins with the executable, the path inside another process's argument (also in a 77 KB line), the app copy in another folder, open -a of the app",
+    "ogsaa": [
+      "P1 the scan finds exactly the panels of the app in Applications: the exact path, with arguments, after a tab, with blanks at the end, after several blanks, one pid listed twice counted once, under UTF-8 and under LC_ALL=C"
+    ]
+  },
+  {
+    "navn": "PS-SCAN3-forfilter-uden-tab",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "sub(/^[ \\t]*[^ \\t]+[ \\t]+/, \"\", s)",
+    "til": "sub(/^ *[^ ]+ +/, \"\", s)",
+    "proeve": "test/remote-update-ps-scan.mjs",
+    "forventet": "P1 the scan finds exactly the panels of the app in Applications: the exact path, with arguments, after a tab, with blanks at the end, after several blanks, one pid listed twice counted once, under UTF-8 and under LC_ALL=C"
+  },
+  {
+    "navn": "PS-SCAN4-ps-uden-locale",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "done < <(LC_ALL=en_US.UTF-8 /bin/ps -axww -o pid=,args=",
+    "til": "done < <(/bin/ps -axww -o pid=,args=",
+    "proeve": "test/remote-update-ps-scan.mjs",
+    "forventet": "P3 ps is asked once per scan, with -axww -o pid=,args= and LC_ALL=en_US.UTF-8"
+  },
+  {
+    "navn": "PROBE1-et-spoergsmaal",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "  if remote_on \"$ASK\"; then",
+    "til": "  if remote_on; then",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W1 a gateway that answers /healthz only 40 s after the first question (stalled longer than the 32 s measured): Remote counts as on before the update"
+  },
+  {
+    "navn": "PROBE2-tavs-gateway-gaettes-slukket",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "  elif [ -n \"$SILENT\" ]; then",
+    "til": "  elif false; then",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W2 a gateway that runs and never answers, while status.json says Remote on: STOP before anything is done (exit 2), deploy-local.sh not called, nothing opened"
+  },
+  {
+    "navn": "PROBE3-slukket-svar-laeses-taendt",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "[ \"$(jf \"$TMPD/hz\" remoteEnabled)\" = true ]; return; fi",
+    "til": "[ -n \"$(jf \"$TMPD/hz\" remoteEnabled)\" ]; return; fi",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W3 really off stays off, and without waiting: status.json names a pid that is gone (nothing is asked), and a gateway answers at once with remoteEnabled false (asked once)"
+  },
+  {
+    "navn": "PROBE4-statusfil-taeller-som-taendt",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "if [ $SECONDS -ge $end ]; then SILENT=\"$p\"; return 1; fi",
+    "til": "if [ $SECONDS -ge $end ]; then [ \"$(jf \"$STATUS\" remoteEnabled)\" = true ]; return; fi",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W2 a gateway that runs and never answers, while status.json says Remote on: STOP before anything is done (exit 2), deploy-local.sh not called, nothing opened"
+  },
+  {
+    "navn": "PROBE5-spoerger-uden-gateway",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "while p=\"$(gateway_pid)\"; [ -n \"$p\" ]; do",
+    "til": "while p=\"$(gateway_pid)\"; true; do",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W3 really off stays off, and without waiting: status.json names a pid that is gone (nothing is asked), and a gateway answers at once with remoteEnabled false (asked once)"
+  },
+  {
+    "navn": "PROBE6-vindue-30-s",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "  ASK=\"${CMCP_UPDATE_ASK_S:-90}\"",
+    "til": "  ASK=\"${CMCP_UPDATE_ASK_S:-30}\"",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W1 a gateway that answers /healthz only 40 s after the first question (stalled longer than the 32 s measured): Remote counts as on before the update",
+    "ogsaa": [
+      "W2 a gateway that runs and never answers, while status.json says Remote on: STOP before anything is done (exit 2), deploy-local.sh not called, nothing opened"
+    ]
+  },
+  {
+    "navn": "PROBE7-dansk-stop-uden-vejen-igennem",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "intet gjort - prøv igen om lidt, eller slå Remote fra i panelet, kør opdateringen, og slå den til igen\"",
+    "til": "intet gjort, prøv igen om lidt\"",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W7 the same STOP in Danish, word for word, and the window is CMCP_UPDATE_ASK_S (5 s here)"
+  },
+  {
+    "navn": "PROBE8-lukkende-gateway-ventes-paa",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "      [[ \"$(jf \"$STATUS\" shuttingDownAt)\" =~ ^[1-9][0-9]*$ ]] && return 1\n",
+    "til": "",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W5 a gateway that is closing (status.json says shuttingDownAt, its port is closed, the process lives on): off at once, as before, and the update goes on"
+  },
+  {
+    "navn": "PROBE9-gateway-pid-laeses-en-gang",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "    local p end=$((SECONDS + ${1:-0})); SILENT=\"\"\n    while p=\"$(gateway_pid)\"; [ -n \"$p\" ]; do",
+    "til": "    local p end=$((SECONDS + ${1:-0})); SILENT=\"\"; p=\"$(gateway_pid)\"\n    while [ -n \"$p\" ]; do",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W6 a gateway that never answers and dies 12 s into the wait: off once it is gone, and the update goes on"
+  },
+  {
+    "navn": "INDEKS12-ingen-sessionsindekser-overhovedet",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "CREATE INDEX IF NOT EXISTS items_session ON items(session_id, id);",
+    "til": "SELECT 1; /*",
+    "proeve": "test/remote-bridge-indeks.mjs",
+    "forventet": "I1 no per-chat statement reads a whole table",
+    "ogsaa": [
+      "I2 the three session indexes exist on a new queue",
+      "I2b the five history indexes exist on a new queue"
+    ]
+  },
+  {
+    "navn": "PROBE10-statusfilens-slukket-afgoer",
+    "fil": "mcp-server/remote/update.sh",
+    "fra": "      [[ \"$(jf \"$STATUS\" shuttingDownAt)\" =~ ^[1-9][0-9]*$ ]] && return 1\n",
+    "til": "      [ \"$(jf \"$STATUS\" remoteEnabled)\" != true ] && return 1\n",
+    "proeve": "test/remote-update-slow-healthz.mjs",
+    "forventet": "W1 a gateway that answers /healthz only 40 s after the first question (stalled longer than the 32 s measured): Remote counts as on before the update"
+  },
+  {
+    "navn": "VAERN1-bridge-start-uden-genkontrol",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    recheck();   // R2 F3 (8/12): STOP, Remote off or Terminal off while the list was read - no chat registered, no window opened",
+    "til": "    void 0;",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "S1 bridge_start: STOP while it waits for Claude Code's list",
+    "ogsaa": [
+      "S3 bridge_start: Remote off while it waits for Claude Code's list",
+      "S4 bridge_start: Terminal off for this platform (another keeps it) while it waits for Claude Code's list"
+    ]
+  },
+  {
+    "navn": "VAERN2-claude-run-uden-genkontrol",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    recheck();   // R2 F3 (8/12): a resume waited for the list - STOP, Remote off or Terminal off meanwhile starts no job",
+    "til": "    void 0;",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "R1 claude_code_run (resume): STOP while it waits for Claude Code's list",
+    "ogsaa": [
+      "R3 claude_code_run (resume): Remote off while it waits for Claude Code's list",
+      "R4 claude_code_run (resume): Terminal off for this platform (another keeps it) while it waits for Claude Code's list"
+    ]
+  },
+  {
+    "navn": "VAERN3-synlig-fane-uden-genkontrol",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    recheck();   // R2 F3 (8/12): STOP, Remote off or Terminal off while the list was read - no tab is opened",
+    "til": "    void 0;",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "V1 bridge_open_visible: STOP while it waits for Claude Code's list"
+  },
+  {
+    "navn": "VAERN4-task-send-uden-genkontrol",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "      recheck();   // R2 F3 (8/12): no request and no delivery after a STOP, Remote off or Terminal off while the board answered",
+    "til": "      void 0;",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "T1 task_send: Terminal off for this platform while the board answers"
+  },
+  {
+    "navn": "VAERN5-projekttavle-uden-genkontrol",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "    recheck();   // R2 F3 (8/12): the board was read over HTTP - a STOP or Remote off meanwhile writes nothing",
+    "til": "    void 0;",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "W1 a project chat's board write: STOP while the board is read (displayGuard)"
+  },
+  {
+    "navn": "VAERN6-stop-epoke-ignoreres",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "|| c?.stopEpoch !== epoch) throw",
+    "til": "|| false) throw",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "R1 claude_code_run (resume): STOP while it waits for Claude Code's list",
+    "ogsaa": [
+      "S1 bridge_start: STOP while it waits for Claude Code's list",
+      "V1 bridge_open_visible: STOP while it waits for Claude Code's list",
+      "W1 a project chat's board write: STOP while the board is read (displayGuard)"
+    ]
+  },
+  {
+    "navn": "VAERN7-lukning-ignoreres",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (this.rt.jobs?.closed || c?.stopEpoch",
+    "til": "if (c?.stopEpoch",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "S2 bridge_start: the gateway closing (shutdown closes the job runner) while it waits for Claude Code's list"
+  },
+  {
+    "navn": "VAERN8-remote-fra-ignoreres",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "      if (!c?.remoteEnabled) throw new RefusedError('remote access was switched off on the Mac while this call waited",
+    "til": "      if (false) throw new RefusedError('remote access was switched off on the Mac while this call waited",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "R3 claude_code_run (resume): Remote off while it waits for Claude Code's list",
+    "ogsaa": [
+      "S3 bridge_start: Remote off while it waits for Claude Code's list"
+    ]
+  },
+  {
+    "navn": "VAERN9-terminal-fra-ignoreres",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "      if (terminal && !c.terminalOnFor(auth?.clientId)) throw",
+    "til": "      if (false) throw",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "R4 claude_code_run (resume): Terminal off for this platform (another keeps it) while it waits for Claude Code's list",
+    "ogsaa": [
+      "S4 bridge_start: Terminal off for this platform (another keeps it) while it waits for Claude Code's list",
+      "T1 task_send: Terminal off for this platform while the board answers"
+    ]
+  },
+  {
+    "navn": "VAERN10-terminal-for-enhver-platform",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "!c.terminalOnFor(auth?.clientId)) throw",
+    "til": "!c.terminalOn()) throw",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "R4 claude_code_run (resume): Terminal off for this platform (another keeps it) while it waits for Claude Code's list",
+    "ogsaa": [
+      "S4 bridge_start: Terminal off for this platform (another keeps it) while it waits for Claude Code's list"
+    ]
+  },
+  {
+    "navn": "VAERN11-jobs-start-efter-lukning",
+    "fil": "mcp-server/remote/jobs.js",
+    "fra": "    if (this.closed) throw new RefusedError(",
+    "til": "    if (false) throw new RefusedError(",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "J1 Jobs.close() (STOP and shutdown): start() refuses and starts no process"
+  },
+  {
+    "navn": "VAERN12-close-lukker-ikke",
+    "fil": "mcp-server/remote/jobs.js",
+    "fra": "close() { this.closed = true; this.killAll('SIGKILL'); }",
+    "til": "close() { this.killAll('SIGKILL'); }",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "J1 Jobs.close() (STOP and shutdown): start() refuses and starts no process",
+    "ogsaa": [
+      "S2 bridge_start: the gateway closing (shutdown closes the job runner) while it waits for Claude Code's list",
+      "R2 claude_code_run (resume): the gateway closing (shutdown closes the job runner) while it waits for Claude Code's list"
+    ]
+  },
+  {
+    "navn": "VAERN13-gateway-lukker-ikke-runneren",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "    jobs.close();   // R2 F3",
+    "til": "    jobs.killAll('SIGKILL');   // R2 F3",
+    "proeve": "test/remote-stop-ventende-kald.mjs",
+    "forventet": "J2 the gateway's shutdown closes the job runner (gateway.js, read as text)"
+  },
+  {
+    "navn": "HOEST1-stop-uden-genkontrol",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "    if (still && !still(live)) return false;",
+    "til": "    if (false) return false;",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "B1 the chat turned busy while the round waited for its list: no `claude stop`",
+    "ogsaa": [
+      "D1 a delivery was queued while the round waited for its list: no `claude stop`"
+    ]
+  },
+  {
+    "navn": "HOEST2-runden-giver-ingen-genkontrol",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "const still = byIdle ? now =>",
+    "til": "const still = false ? now =>",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "B1 the chat turned busy while the round waited for its list: no `claude stop`",
+    "ogsaa": [
+      "D1 a delivery was queued while the round waited for its list: no `claude stop`"
+    ]
+  },
+  {
+    "navn": "HOEST3-ikke-stoppet-glemmes",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "waitMs, still }) === false) continue;",
+    "til": "waitMs, still }) === false) {}",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "B2 the record is kept for the next round (not forgotten), the chat not marked stopped",
+    "ogsaa": [
+      "D2 the record is kept, no error"
+    ]
+  },
+  {
+    "navn": "HOEST4-stop-goer-forskel-paa-travl",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "const byIdle = !all && !include?.has(r.sessionId);",
+    "til": "const byIdle = !include?.has(r.sessionId);",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "A1 a close or STOP (all): the chat that turned busy is stopped anyway and forgotten"
+  },
+  {
+    "navn": "PBLAAS1-stopliste-uden-kort-ventetid",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "try { return b.quick(() => b.stopList({ live: now })); }",
+    "til": "try { return b.stopList({ live: now }); }",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "L0 another connection holds the queue's write lock for the whole round: nothing stopped, the record kept, no error, back within 3 s (the short wait, not 5 s)",
+    "ogsaa": [
+      "L2 ...and the round is back within 3 s of the stop's list - the re-check waits the queue's short wait, not its 5 s"
+    ]
+  },
+  {
+    "navn": "PBLAAS2-optaget-laas-kaster",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "catch (e) { if (Bridge.isBusy(e)) return null; throw e; } };",
+    "til": "catch (e) { throw e; } };",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "L0 another connection holds the queue's write lock for the whole round: nothing stopped, the record kept, no error, back within 3 s (the short wait, not 5 s)",
+    "ogsaa": [
+      "L1 another connection holds the queue's write lock while the round asks again: the chat is not stopped and its record kept, no error"
+    ]
+  },
+  {
+    "navn": "PBLAAS3-foerste-liste-uden-vaern",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "(stopList(live) || []).map(",
+    "til": "b.stopList({ live }).map(",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "L0 another connection holds the queue's write lock for the whole round: nothing stopped, the record kept, no error, back within 3 s (the short wait, not 5 s)"
+  },
+  {
+    "navn": "PBLAAS4-genkontrol-uden-vaern",
+    "fil": "mcp-server/remote/postbud.js",
+    "fra": "(stopList(now) || []).some(",
+    "til": "b.stopList({ live: now }).some(",
+    "proeve": "test/remote-postbud-genkontrol.mjs",
+    "forventet": "L1 another connection holds the queue's write lock while the round asks again: the chat is not stopped and its record kept, no error",
+    "ogsaa": [
+      "L2 ...and the round is back within 3 s of the stop's list - the re-check waits the queue's short wait, not its 5 s"
+    ]
+  },
+  {
+    "navn": "LAAST1-stop-registrering-kaster",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "      if (!/locked|busy/i.test(String(e?.message ?? e))) throw e;",
+    "til": "      throw e;",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "C1 the queue opens while another connection holds the write lock past both waits (no «database is locked» thrown)",
+    "ogsaa": [
+      "C2 ...and says in the log that STOP's record was not checked at this open"
+    ]
+  },
+  {
+    "navn": "LAAST2-stille-uden-stop-log",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "      process.stderr.write(\"[computer-mcp-remote] the queue's STOP record was not checked at open (write lock busy) - every claim and the next open check it\\n\");",
+    "til": "      void 0;",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "C2 ...and says in the log that STOP's record was not checked at this open"
+  },
+  {
+    "navn": "LAAST3-tur-tabes-ved-fejl",
+    "fil": "mcp-server/remote/bridge-hook.js",
+    "fra": "  if (unreported && bridgeChat(unreported.sid)) keepFailedTurn(unreported.sid, e, unreported.body);",
+    "til": "  void 0;",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "H1 the lock held past every wait: the hook ends (exit 0) and keeps the report beside the queue",
+    "ogsaa": [
+      "H3 the queue cannot be opened (a disk error at open): a bridge chat keeps its report beside the queue"
+    ]
+  },
+  {
+    "navn": "LAAST4-fremmed-chat-gemmes",
+    "fil": "mcp-server/remote/bridge-hook.js",
+    "fra": "if (unreported && bridgeChat(unreported.sid))",
+    "til": "if (unreported)",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "H4 ...a chat that is not a bridge chat leaves nothing"
+  },
+  {
+    "navn": "LAAST5-rapport-ikke-husket",
+    "fil": "mcp-server/remote/bridge-hook.js",
+    "fra": "  if (mode === 'claude-stop') unreported = { sid, body: input.last_assistant_message || '' };",
+    "til": "  void 0;",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "H1 the lock held past every wait: the hook ends (exit 0) and keeps the report beside the queue",
+    "ogsaa": [
+      "H3 the queue cannot be opened (a disk error at open): a bridge chat keeps its report beside the queue"
+    ]
+  },
+  {
+    "navn": "LAAST6-broen-spoerges-ikke",
+    "fil": "mcp-server/remote/bridge-hook.js",
+    "fra": "return !!db.prepare('SELECT 1 FROM sessions WHERE session_id = ?').get(String(sid)); }",
+    "til": "return false; }",
+    "proeve": "test/remote-bridge-laast-stop.mjs",
+    "forventet": "H3 the queue cannot be opened (a disk error at open): a bridge chat keeps its report beside the queue",
+    "ogsaa": [
+      "H1 the lock held past every wait: the hook ends (exit 0) and keeps the report beside the queue"
+    ]
+  },
+  {
+    "navn": "GWLAAST1-start-kaster-ved-laas",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "      if (!/locked|busy/i.test(String(e?.message ?? e))) throw e;",
+    "til": "      throw e;",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G1 the gateway starts while another process holds the queue's write lock past every wait (serve() does not reject)"
+  },
+  {
+    "navn": "GWLAAST2-ingen-genforsoeg",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "if (stopUnrecorded) try {",
+    "til": "if (false) try {",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G5 the lock free: the same gateway records the STOP that came while it was off, and says so in its log (no new start)",
+    "ogsaa": [
+      "G4 ...tries again each tick without waiting: the tries end at once (median under 75 ms; the queue's own wait is 150 ms here)"
+    ]
+  },
+  {
+    "navn": "GWLAAST3-forsoeg-venter",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "    this.db.exec('PRAGMA busy_timeout=0');",
+    "til": "    /* mutant: the try waits */",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G4 ...tries again each tick without waiting: the tries end at once (median under 75 ms; the queue's own wait is 150 ms here)"
+  },
+  {
+    "navn": "GWLAAST4-tick-venter",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "try { recordStop(false); }",
+    "til": "try { recordStop(true); }",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G4 ...tries again each tick without waiting: the tries end at once (median under 75 ms; the queue's own wait is 150 ms here)"
+  },
+  {
+    "navn": "GWLAAST5-ventetid-genskabes-ikke",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "finally { this.db.exec(`PRAGMA busy_timeout=${Number(timeout) || 0}`); }",
+    "til": "finally { /* mutant */ }",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "N1 a no-wait try with the lock held ends with «locked», and the queue's own wait (5000 ms) is set back afterwards"
+  },
+  {
+    "navn": "GWLAAST6-anden-fejl-sluges",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "if (!/locked|busy/i.test(String(e?.message ?? e))) throw e;",
+    "til": "if (false) throw e;",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "F1 a disk error in the start's STOP record still ends the start (only a busy lock is passed over)"
+  },
+  {
+    "navn": "GWLAAST7-intet-vente-log",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "if (!stopUnrecorded) status.error('STOP',",
+    "til": "if (false) status.error('STOP',",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G3 ...says in its log that the STOP record waits for the lock"
+  },
+  {
+    "navn": "GWLAAST8-intet-registreret-log",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "if (stopUnrecorded) status.activity({ tool: 'start'",
+    "til": "if (false) status.activity({ tool: 'start'",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G5 the lock free: the same gateway records the STOP that came while it was off, and says so in its log (no new start)"
+  },
+  {
+    "navn": "GWLAAST9-ventende-glemmes",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "      stopUnrecorded = true;",
+    "til": "      /* mutant */",
+    "proeve": "test/remote-gateway-laast-stop.mjs",
+    "forventet": "G5 the lock free: the same gateway records the STOP that came while it was off, and says so in its log (no new start)",
+    "ogsaa": [
+      "G4 ...tries again each tick without waiting: the tries end at once (median under 75 ms; the queue's own wait is 150 ms here)"
+    ]
+  },
+  {
+    "navn": "AFS1-luk-godkendelse-aaben",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "['approve', 'deny', 'close'].includes(a.decision) && !OWNER_VOICE_KINDS",
+    "til": "['approve', 'deny'].includes(a.decision) && !OWNER_VOICE_KINDS",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 close-approval: «close» on an APPROVAL REQUEST is refused for Grok Bot too, and the request stays pending in the discussion"
+  },
+  {
+    "navn": "AFS2-ingen-stemmeport",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "if (apr && ['approve', 'deny', 'close'].includes(a.decision) && !OWNER_VOICE_KINDS.has(clientOf(auth).kind)) throw",
+    "til": "if (false) throw",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A7 ...and bridge_decide on an APPROVAL REQUEST is refused for Grok Bot (the owner decides an action themselves), and the request stays pending",
+    "ogsaa": [
+      "A11 close-approval: «close» on an APPROVAL REQUEST is refused for Grok Bot too, and the request stays pending in the discussion"
+    ]
+  },
+  {
+    "navn": "AFS3-senere-afvist",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "['approve', 'deny', 'close'].includes(a.decision) && !OWNER_VOICE_KINDS",
+    "til": "['approve', 'deny', 'close', 'later'].includes(a.decision) && !OWNER_VOICE_KINDS",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...«later» still leaves it for the owner: back in their queue, the request pending"
+  },
+  {
+    "navn": "AFS4-afsender-ikke-givet",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "decision: a.decision, by: clientOf(auth).kind, note: a.note",
+    "til": "decision: a.decision, note: a.note",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...an ORDINARY item Grok Bot may still close, and the item names it: «closed by Cursor / Grok Bot», not the owner",
+    "ogsaa": [
+      "A11 ...the owner's own close goes through, and the item says «closed by the owner in ChatGPT»"
+    ]
+  },
+  {
+    "navn": "AFS5-afslag-uden-afsender",
+    "fil": "mcp-server/remote/tools.js",
+    "fra": "decision: 'close', by: clientOf(auth).kind, note:",
+    "til": "decision: 'close', note:",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...a denial in Claude closes the item as «closed by the owner in Claude», never ChatGPT"
+  },
+  {
+    "navn": "AFS6-fast-ejertekst",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "this.closeItem(it.id, `closed by ${who}",
+    "til": "this.closeItem(it.id, `closed by the owner in ChatGPT",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...an ORDINARY item Grok Bot may still close, and the item names it: «closed by Cursor / Grok Bot», not the owner",
+    "ogsaa": [
+      "A11 ...a denial in Claude closes the item as «closed by the owner in Claude», never ChatGPT",
+      "A11 ...a close recorded without a sender says «closed by another platform», never the owner"
+    ]
+  },
+  {
+    "navn": "AFS7-claude-som-chatgpt",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "by === 'claude' ? 'the owner in Claude'",
+    "til": "by === 'claude' ? 'the owner in ChatGPT'",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...a denial in Claude closes the item as «closed by the owner in Claude», never ChatGPT"
+  },
+  {
+    "navn": "AFS8-ukendt-som-ejer",
+    "fil": "mcp-server/remote/bridge.js",
+    "fra": "SENDER_NAMES[by] || 'another platform';",
+    "til": "SENDER_NAMES[by] || 'the owner in ChatGPT';",
+    "proeve": "test/remote-afsender.mjs",
+    "forventet": "A11 ...a close recorded without a sender says «closed by another platform», never the owner"
+  },
+  {
+    "navn": "TERMSLUT1-control-sletter-intet",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "endTerminalFor(clientId) { return this.terminalByClient.delete(String(clientId)); }",
+    "til": "endTerminalFor(clientId) { return false; }",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T1 a reused refresh token revokes X, and X's Terminal access ends with it",
+    "ogsaa": [
+      "T4 a grant that ran out and was not swept yet: approved again, the platform starts with Terminal off",
+      "T6 after a STOP wiped every credential: approved again, Terminal off"
+    ]
+  },
+  {
+    "navn": "TERMSLUT2-signeret-slettes",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "endTerminalFor(clientId) { return this.terminalByClient.delete(String(clientId)); }",
+    "til": "endTerminalFor(clientId) { this.signedTerminalByClient.delete(String(clientId)); return this.terminalByClient.delete(String(clientId)); }",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T2 ...the panel writing the same file again switches nothing on (the signed end is kept: no new switch-on)"
+  },
+  {
+    "navn": "TERMSLUT3-tilbagekald-glemmer",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    if (g) this.endTerminal(g.clientId, why);\n",
+    "til": "",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T1 a reused refresh token revokes X, and X's Terminal access ends with it",
+    "ogsaa": [
+      "T1 ...with a line in the log that says why"
+    ]
+  },
+  {
+    "navn": "TERMSLUT4-sweep-glemmer",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    for (const id of ended) this.endTerminal(id, 'its connection ran out', now);\n",
+    "til": "",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T3 a grant that ran out: the next sweep ends that platform's Terminal access, with a line in the log"
+  },
+  {
+    "navn": "TERMSLUT5-ny-godkendelse-arver",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    this.endTerminal(client.client_id, 'approved again after its connection had ended');",
+    "til": "    /* mutant */",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T4 a grant that ran out and was not swept yet: approved again, the platform starts with Terminal off",
+    "ogsaa": [
+      "T6 after a STOP wiped every credential: approved again, Terminal off"
+    ]
+  },
+  {
+    "navn": "TERMSLUT6-levende-ignoreres",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    if (Object.values(this.tok.grants).some(g => g.clientId === clientId && this.grantEnd(g) >= now)) return;",
+    "til": "    /* mutant */",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T5 a platform whose connection is alive keeps its Terminal access when it is approved again (a second grant)"
+  },
+  {
+    "navn": "TERMSLUT7-udloebet-som-levende",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "g.clientId === clientId && this.grantEnd(g) >= now)) return;",
+    "til": "g.clientId === clientId)) return;",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T4 a grant that ran out and was not swept yet: approved again, the platform starts with Terminal off"
+  },
+  {
+    "navn": "TERMSLUT8-log-uden-grund",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "detail: `terminal access ended for ${this.clientLabel(clientId)}: ${why}` });",
+    "til": "detail: `terminal access ended for ${this.clientLabel(clientId)}` });",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T1 ...with a line in the log that says why",
+    "ogsaa": [
+      "T3 a grant that ran out: the next sweep ends that platform's Terminal access, with a line in the log"
+    ]
+  },
+  {
+    "navn": "TERMSLUT9-signeret-slut-bliver",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "    if (trusted) for (const [id, s] of this.signedTerminalByClient) if (!this.terminalByClient.has(id) && wantFor(id) < s) this.signedTerminalByClient.set(id, wantFor(id));\n",
+    "til": "",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T2b ...the panel writes «off» for U, and «until I switch it off» chosen again switches it on (Touch ID did nothing before)",
+    "ogsaa": [
+      "T6b ...V had «until I switch it off»: off with the same file again; the panel writes «off» for it, and the same choice again switches it on"
+    ]
+  },
+  {
+    "navn": "TERMSLUT10-usigneret-saenker",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "    if (trusted) for (const [id, s] of this.signedTerminalByClient)",
+    "til": "    for (const [id, s] of this.signedTerminalByClient)",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T2b ...the same file again, a write for another platform, an unsigned write without U and then the panel's file again: still off"
+  },
+  {
+    "navn": "TERMSLUT11-saenk-foer-taend",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "    // #1289: one platform at a time, by the same rules: a NEW signed end, never for a revoked platform, cut at the owner's ceiling.\n    if (byClient) for (const id0 of Object.keys(byClient)) {\n      const id = String(id0), want = wantFor(id0);\n      if (!(want > (this.terminalByClient.get(id) || 0)) || want === (this.signedTerminalByClient.get(id) || 0)) continue;\n      if (!trusted) { ignored.push('terminal on'); continue; }\n      if (this.revokedClients.has(id)) continue;\n      // While Remote is off nothing is switched on - and the signed end is used up, so Remote on later does not bring it back:\n      // after Remote on the owner picks the period again (R8 F1, here for every platform).\n      if (!this.remoteEnabled) { this.signedTerminalByClient.set(id, want); continue; }\n      this.signedTerminalByClient.set(id, want);\n      const until = Math.min(want, Date.now() + this.maxTerminalMs, TERMINAL_UNTIL_OFF);\n      this.terminalByClient.set(id, until);\n      events.push({ type: 'terminal-on', clientId: id, until });\n    }\n    // R8 (9/12) BØR 1: a platform whose applied end was ended HERE (endTerminalFor: its connection ended; Remote off) still has the\n    //    end the panel signed, so the loop over the applied ends never saw it, and «until I switch it off» chosen again - always the\n    //    same number - was want === signed above: Touch ID, and nothing. The panel's own signed write with a lower end for it that\n    //    switched nothing on (its «off») uses the signed end up, so the next new end is a switch-on again. After the switch-on loop:\n    //    a lower end that IS new switches on there first. Only a signed write: an unsigned one must not make the panel's next\n    //    routine write (the old end still in it) a switch-on without Touch ID. The same file again, or one for another platform,\n    //    has want === signed for it: nothing changes.\n    if (trusted) for (const [id, s] of this.signedTerminalByClient) if (!this.terminalByClient.has(id) && wantFor(id) < s) this.signedTerminalByClient.set(id, wantFor(id));\n",
+    "til": "    // R8 (9/12) BØR 1: a platform whose applied end was ended HERE (endTerminalFor: its connection ended; Remote off) still has the\n    //    end the panel signed, so the loop over the applied ends never saw it, and «until I switch it off» chosen again - always the\n    //    same number - was want === signed above: Touch ID, and nothing. The panel's own signed write with a lower end for it that\n    //    switched nothing on (its «off») uses the signed end up, so the next new end is a switch-on again. After the switch-on loop:\n    //    a lower end that IS new switches on there first. Only a signed write: an unsigned one must not make the panel's next\n    //    routine write (the old end still in it) a switch-on without Touch ID. The same file again, or one for another platform,\n    //    has want === signed for it: nothing changes.\n    if (trusted) for (const [id, s] of this.signedTerminalByClient) if (!this.terminalByClient.has(id) && wantFor(id) < s) this.signedTerminalByClient.set(id, wantFor(id));\n    // #1289: one platform at a time, by the same rules: a NEW signed end, never for a revoked platform, cut at the owner's ceiling.\n    if (byClient) for (const id0 of Object.keys(byClient)) {\n      const id = String(id0), want = wantFor(id0);\n      if (!(want > (this.terminalByClient.get(id) || 0)) || want === (this.signedTerminalByClient.get(id) || 0)) continue;\n      if (!trusted) { ignored.push('terminal on'); continue; }\n      if (this.revokedClients.has(id)) continue;\n      // While Remote is off nothing is switched on - and the signed end is used up, so Remote on later does not bring it back:\n      // after Remote on the owner picks the period again (R8 F1, here for every platform).\n      if (!this.remoteEnabled) { this.signedTerminalByClient.set(id, want); continue; }\n      this.signedTerminalByClient.set(id, want);\n      const until = Math.min(want, Date.now() + this.maxTerminalMs, TERMINAL_UNTIL_OFF);\n      this.terminalByClient.set(id, until);\n      events.push({ type: 'terminal-on', clientId: id, until });\n    }\n",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T2 ...a new end from the panel does switch it on (positive control)"
+  },
+  {
+    "navn": "TERMSLUT12-panel-foer-gatewayen-har-laest",
+    "fil": "remote-panel/Sources/TerminalLogic.swift",
+    "fra": "    guard gatewayFresh && gatewaySeq >= ownSeq else { return [] }",
+    "til": "    guard gatewayFresh else { return [] }",
+    "proeve": "test/remote-terminaltid.mjs",
+    "forventet": "T5 R8 BØR 1: the panel clears its own end for a platform the gateway shows off (none, or one that has passed) while its own lies ahead - only once the gateway has read the panel's latest write, never one the gateway shows on"
+  },
+  {
+    "navn": "TERMSLUT13-panel-rydder-udloebet-egen",
+    "fil": "remote-panel/Sources/TerminalLogic.swift",
+    "fra": "own.filter { $0.value > now && (gateway[$0.key] ?? 0) <= now }",
+    "til": "own.filter { (gateway[$0.key] ?? 0) <= now }",
+    "proeve": "test/remote-terminaltid.mjs",
+    "forventet": "T5 R8 BØR 1: the panel clears its own end for a platform the gateway shows off (none, or one that has passed) while its own lies ahead - only once the gateway has read the panel's latest write, never one the gateway shows on"
+  },
+  {
+    "navn": "TERMSLUT14-panel-kun-manglende",
+    "fil": "remote-panel/Sources/TerminalLogic.swift",
+    "fra": "(gateway[$0.key] ?? 0) <= now }",
+    "til": "gateway[$0.key] == nil }",
+    "proeve": "test/remote-terminaltid.mjs",
+    "forventet": "T5 R8 BØR 1: the panel clears its own end for a platform the gateway shows off (none, or one that has passed) while its own lies ahead - only once the gateway has read the panel's latest write, never one the gateway shows on"
+  },
+  {
+    "navn": "TERMSLUT15-panel-kalder-ikke",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        clearEndedTerminal()   // R8 (9/12) BØR 1: a platform the gateway shows off has no end left here either\n",
+    "til": "",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "C1 P's connection ran out at the gateway (Q and R still on): on its next read of the status the panel writes «off» for P - signed, P out of the file and out of its own ends",
+    "ogsaa": [
+      "C1 ...and «until I switch it off» chosen again switches P on (before R8 BØR 1 Touch ID for it did nothing)",
+      "F1 a foreign unsigned write without P switches P off at the gateway; on its next read the panel writes its own signed «off» for P (the file already lacked P)"
+    ]
+  },
+  {
+    "navn": "TERMSLUT16-panel-uden-noegle",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        guard hasKey else { return }\n        let ids = terminalEndsToClear(",
+    "til": "        let ids = terminalEndsToClear(",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "K a gateway this panel did not start shows the platforms off while the panel's own ends lie ahead: without the key the panel writes nothing - control.json unchanged"
+  },
+  {
+    "navn": "TERMSLUT17-usigneret-bruger-signeret-op",
+    "fil": "mcp-server/remote/state.js",
+    "fra": "        if (trusted) this.signedTerminalByClient.set(id, Math.min(this.signedTerminalByClient.get(id) || 0, w));",
+    "til": "        this.signedTerminalByClient.set(id, Math.min(this.signedTerminalByClient.get(id) || 0, w));",
+    "proeve": "test/remote-terminal-adgang-slut.mjs",
+    "forventet": "T7 S6 A is on; an unsigned write without A switches it off; the panel's next file (A's old end still in it) does not switch it on again",
+    "ogsaa": [
+      "T7 S6b B is on; a replayed older signed file without B switches it off; the panel's next file (B's old end still in it) does not switch it on again",
+      "T7 C2b C is on; an unsigned write without C, the panel's last file put back, then the panel's next file: C stays off"
+    ]
+  },
+  {
+    "navn": "PANELRYD1-skrivning-venter-paa-laasen",
+    "fil": "remote-panel/Sources/Control.swift",
+    "fra": "sqlite3_busy_timeout(db, !waitForLock ? 0 : tightens ? 1000 : 5000)",
+    "til": "sqlite3_busy_timeout(db, tightens ? 1000 : 5000)",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "L1 a foreign writer took P out of the file and another process holds the queue's write lock: the panel's automatic «off» does not wait for the lock - back at once, no «control.json kunne ikke skrives», nothing written, P kept in its own ends for the next read",
+    "ogsaa": [
+      "L3 R's connection ran out at the gateway while another process holds the queue's lock, the file still has R (the «off» tightens): it does not go out without the lock either - back at once, no notice, control.json untouched, R kept in the panel's own ends for the next read"
+    ]
+  },
+  {
+    "navn": "PANELRYD2-rydning-venter",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "mutate(waitForLock: false) { for id in ids",
+    "til": "mutate { for id in ids",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "L1 a foreign writer took P out of the file and another process holds the queue's write lock: the panel's automatic «off» does not wait for the lock - back at once, no «control.json kunne ikke skrives», nothing written, P kept in its own ends for the next read",
+    "ogsaa": [
+      "L2 ...when the lock is let go, the next read writes the «off» (signed, P out of the file), and the owner's same choice switches P on again",
+      "L3 R's connection ran out at the gateway while another process holds the queue's lock, the file still has R (the «off» tightens): it does not go out without the lock either - back at once, no notice, control.json untouched, R kept in the panel's own ends for the next read"
+    ]
+  },
+  {
+    "navn": "PANELRYD3-optaget-glemmer-platformen",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "where e.code == .EBUSY && !waitForLock { control = before }",
+    "til": "where e.code == .EBUSY && !waitForLock { }",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "L1 a foreign writer took P out of the file and another process holds the queue's write lock: the panel's automatic «off» does not wait for the lock - back at once, no «control.json kunne ikke skrives», nothing written, P kept in its own ends for the next read",
+    "ogsaa": [
+      "L2 ...when the lock is let go, the next read writes the «off» (signed, P out of the file), and the owner's same choice switches P on again"
+    ]
+  },
+  {
+    "navn": "PANELRYD4-optaget-som-fejl",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        catch let e as POSIXError where e.code == .EBUSY && !waitForLock { control = before }\n",
+    "til": "",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "L1 a foreign writer took P out of the file and another process holds the queue's write lock: the panel's automatic «off» does not wait for the lock - back at once, no «control.json kunne ikke skrives», nothing written, P kept in its own ends for the next read",
+    "ogsaa": [
+      "L2 ...when the lock is let go, the next read writes the «off» (signed, P out of the file), and the owner's same choice switches P on again"
+    ]
+  },
+  {
+    "navn": "PANELRYD5-flet-foer-rydning-R9-forslag",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        guard hasKey else { return }\n        let ids = terminalEndsToClear(",
+    "til": "        guard hasKey else { return }\n        if let f = ControlFile.read() { control.mergeTightening(from: f) }\n        let ids = terminalEndsToClear(",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "F1 a foreign unsigned write without P switches P off at the gateway; on its next read the panel writes its own signed «off» for P (the file already lacked P)",
+    "ogsaa": [
+      "F2 ...and «until I switch it off» chosen again switches P on - BØR 1 still holds after a foreign «off» (the gateway keeps the signed end, the panel's «off» uses it up)"
+    ]
+  },
+  {
+    "navn": "PANELRYD6-andre-fejl-glemmer-platformen",
+    "fil": "remote-panel/Sources/Panel.swift",
+    "fra": "        catch { if !waitForLock { control = before }; notice = L(",
+    "til": "        catch { notice = L(",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "E1 the automatic «off» for P fails for another reason than a held lock (a folder in the way of the panel's temporary file): the notice is shown, nothing is written, and the panel keeps P in its own ends for the next read",
+    "ogsaa": [
+      "E2 ...when the write works again the next read writes the «off» (signed, P out of the file and out of the panel's own ends), and the owner's same choice switches P on at once - the first Touch ID is not lost"
+    ]
+  },
+  {
+    "navn": "PANELRYD7-automatisk-skriver-uden-laas",
+    "fil": "remote-panel/Sources/Control.swift",
+    "fra": "        guard locked || (tightens && waitForLock) else { throw POSIXError(.EBUSY) }\n",
+    "til": "        guard locked || tightens else { throw POSIXError(.EBUSY) }\n",
+    "proeve": "test/remote-panel-terminal-ryd.mjs",
+    "forventet": "L3 R's connection ran out at the gateway while another process holds the queue's lock, the file still has R (the «off» tightens): it does not go out without the lock either - back at once, no notice, control.json untouched, R kept in the panel's own ends for the next read"
+  },
+  {
+    "navn": "UDLOEB1-ingen-fejning-i-minuttet",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "closeSessions(s => Date.now() - s.lastSeen > SESSION_IDLE_MS); sweepGrants(); }",
+    "til": "closeSessions(s => Date.now() - s.lastSeen > SESSION_IDLE_MS); }",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "U2 the grant ran out, nobody asked for a token: within the sweep's round P is no longer on in status.json, with the line that says why",
+    "ogsaa": [
+      "U3 ...and the grant is gone from tokens.json too (the sweep that ended it saved)"
+    ]
+  },
+  {
+    "navn": "UDLOEB2-fejning-gemmer-ikke",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "try { if (oauth.sweep()) oauth.saveTokens(); }",
+    "til": "try { oauth.sweep(); }",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "U3 ...and the grant is gone from tokens.json too (the sweep that ended it saved)"
+  },
+  {
+    "navn": "UDLOEB3-sweep-svarer-intet",
+    "fil": "mcp-server/remote/oauth.js",
+    "fra": "    return ended.size;   // R8 KAN 3: the gateway's minute round saves tokens.json only when a connection ended\n",
+    "til": "",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "U3 ...and the grant is gone from tokens.json too (the sweep that ended it saved)"
+  },
+  {
+    "navn": "UDLOEB4-altid-udloebet",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "detail: terminalLastUntil <= now ? 'terminal access expired' : 'terminal access ended' }",
+    "til": "detail: 'terminal access expired' }",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "L1 the tick's line for the last platform's end says «terminal access ended», not «expired» - it had not run out"
+  },
+  {
+    "navn": "UDLOEB5-altid-sluttet",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "detail: terminalLastUntil <= now ? 'terminal access expired' : 'terminal access ended' }",
+    "til": "detail: 'terminal access ended' }",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "L2 ...and an end that does run out (Q, 10 s) still says «terminal access expired»"
+  },
+  {
+    "navn": "UDLOEB6-slut-ikke-husket",
+    "fil": "mcp-server/remote/gateway.js",
+    "fra": "    if (on) terminalLastUntil = control.terminalUntilFor();\n",
+    "til": "",
+    "proeve": "test/remote-terminal-udloeb-timer.mjs",
+    "forventet": "L1 the tick's line for the last platform's end says «terminal access ended», not «expired» - it had not run out"
+  }
+]

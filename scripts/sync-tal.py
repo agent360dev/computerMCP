@@ -41,6 +41,47 @@ for _sti in sorted(glob.glob(ROD + '/docs/**/*', recursive=True)):
     if _sti.rsplit('.', 1)[-1] in ('html', 'md', 'txt'):
         FLADER.append(_sti[len(ROD)+1:])
 
+# ⛔ MAALT 22/12-2026: scriptet skriver «N tools» om til KILDENS tal paa hver flade, ogsaa paa best-macos-mcp-servers, som
+#    navngiver ANDRE produkters tal (10, 5, 19 og 2). En koersel - og release.sh koerer den to gange - skrev «32 tools» ved dem
+#    alle: fire sande tal om andre, overskrevet med et tal om os, paa den side hvis pointe er at tallene kan efterproeves.
+#
+#    Retten er et usynligt markoerpar, `<!-- andres-tal -->` ... `<!-- /andres-tal -->`, om hvert andet produkts tal. Alt
+#    mellem dem springes over: ingen af tal-reglerne nedenfor ser det. (Et JSON-LD-skript kan ikke baere en kommentar indeni,
+#    saa dér staar parret om hele <script>-elementet.) Proeven er test/sync-tal-andres-tal.mjs.
+#
+#    En markoer uden make er en tastefejl, og den ville give falske tal tilbage uden et ord. Derfor stopper scriptet FOER det
+#    skriver noget, hvis en flade har en aabning uden lukning, en lukning uden aabning eller en indlejring.
+ANDRES_AABN = '<!-- andres-tal -->'
+ANDRES_LUK = '<!-- /andres-tal -->'
+_ANDRES = re.compile(re.escape(ANDRES_AABN) + r'.*?' + re.escape(ANDRES_LUK), re.S)
+
+def skjul_andres(t):
+    """Erstat hvert markoerpar (med indhold) af en pladsholder. Returnerer (tekst, gemte) - eller (None, None), hvis
+    markoererne er misdannede."""
+    gemt = []
+    def _gem(m):
+        gemt.append(m.group(0))
+        return '\x00ANDRES%d\x00' % (len(gemt) - 1)
+    skjult = _ANDRES.sub(_gem, t)
+    if ANDRES_AABN in skjult or ANDRES_LUK in skjult or '\x00' in t:
+        return None, None
+    return skjult, gemt
+
+def vis_andres(t, gemt):
+    return re.sub(r'\x00ANDRES(\d+)\x00', lambda m: gemt[int(m.group(1))], t)
+
+def _tjek_andres():
+    daarlige = []
+    for f in FLADER:
+        p = os.path.join(ROD, f)
+        if os.path.exists(p) and skjul_andres(io.open(p, encoding="utf-8").read())[0] is None:
+            daarlige.append(f)
+    if daarlige:
+        print('⛔ misdannet markoer %s / %s i: %s' % (ANDRES_AABN, ANDRES_LUK, ', '.join(daarlige)))
+        print('   Hvert par skal have en aabning og en lukning, uden indlejring. Intet er skrevet.')
+        sys.exit(1)
+_tjek_andres()
+
 
 # ⛔ MAALT 20/9: erstatningen tabte store bogstaver. "Twelve tools" i begyndelsen
 #    af en saetning blev til "twenty-seven tools" - rigtigt tal, forkert sprog,
@@ -177,6 +218,7 @@ for f in FLADER:
     p = os.path.join(ROD, f)
     if not os.path.exists(p): continue
     t = io.open(p, encoding='utf-8').read(); foer = t
+    t, andres = skjul_andres(t)   # andre produkters tal er ikke vores at rette
 
     def tal(m):
         return m.group(0) if (int(m.group(1)) == N or er_versionsforbehold(t, m.start())) \
@@ -218,6 +260,7 @@ for f in FLADER:
         t = _erstat(t, r'(?<!-)\b(%s) that touch\b' % w, ORD[S], ' that touch')
         t = _erstat(t, r'(?<!-)\b(%s) touch\b' % w, ORD[S], ' touch')
 
+    t = vis_andres(t, andres)
     if t != foer:
         io.open(p,'w',encoding='utf-8').write(t); i_alt += 1
         print('  ✓', f)
@@ -360,7 +403,7 @@ if re.fullmatch(r'\d+\.\d+\.\d+', UDGIVET):
 
 _rep = io.open(os.path.join(ROD, 'README.md'), encoding='utf-8').read()
 _npm = re.sub(r'<img src="docs/[^>]*>\n\n', '', _rep, count=1)
-_npm = _npm.replace('](docs/', '](https://github.com/agent360dev/computerMCP/blob/main/docs/')
+_npm = re.sub(r'\]\((?!https?:|mailto:|#)', '](https://github.com/agent360dev/computerMCP/blob/main/', _npm)
 _npmsti = os.path.join(ROD, 'mcp-server/README.md')
 if io.open(_npmsti, encoding='utf-8').read() != _npm:
     io.open(_npmsti, 'w', encoding='utf-8').write(_npm)

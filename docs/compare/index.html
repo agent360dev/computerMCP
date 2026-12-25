@@ -9,38 +9,23 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#EDEEF0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14161A" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line, and how to pick one on purpose.">
+<meta name="description" content="Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line.">
 <link rel="canonical" href="https://computermcp.dev/compare/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Ways to let an AI agent use your Mac, compared">
-<meta property="og:description" content="Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line, and how to pick one on purpose.">
+<meta property="og:description" content="Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line.">
 <meta property="og:url" content="https://computermcp.dev/compare/">
 <meta property="og:image" content="https://computermcp.dev/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Computer MCP", "item": "https://computermcp.dev/"}, {"@type": "ListItem", "position": 2, "name": "Compare", "item": "https://computermcp.dev/"}, {"@type": "ListItem", "position": 3, "name": "Ways to let an AI agent use your Mac, compared", "item": "https://computermcp.dev/compare/"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ways to let an AI agent use your Mac, compared", "description": "Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line, and how to pick one on purpose.", "url": "https://computermcp.dev/compare/", "inLanguage": "en", "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}, "publisher": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the safest way to let an AI agent use my Mac?", "acceptedAnswer": {"@type": "Answer", "text": "If you need a hard boundary, a virtual machine or container: the agent can only reach what is inside it. If the work has to happen on your own Mac, choose a tool that keeps passwords out of screenshots, asks before destructive actions and keeps a log you can read back. Computer MCP does those three, and its own README says plainly that consent is not containment."}}, {"@type": "Question", "name": "How is Computer MCP different from Anthropic's computer use demo?", "acceptedAnswer": {"@type": "Answer", "text": "The demo runs a Linux desktop in Docker and drives it with screenshots, clicks and typing. Computer MCP runs on your own Mac, works through the accessibility tree in windows behind yours, and blacks out password fields before a screenshot is written. The demo gives you isolation; Computer MCP gives you your real apps with consent and an audit log."}}, {"@type": "Question", "name": "Does Computer MCP work on Windows or Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. It is macOS 14+ today. Linux and Windows are on a public roadmap (GitHub issue #42), and nothing will be claimed for them until CI proves it. Contributions are welcome, and several tasks are marked good first issue."}}, {"@type": "Question", "name": "Is Computer MCP free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is MIT licensed, runs locally, and needs no account or API key. Install it with npx @agent360/computer-mcp in any MCP client, such as Claude Code, Cursor, VS Code or Codex."}}, {"@type": "Question", "name": "Can I use it together with a browser automation MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and that is the recommended setup for web work: the browser tool works inside pages, and Computer MCP takes over where the browser tool is refused, for example native dialogs and other apps."}}]}]</script>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Computer MCP: your agent uses your Mac like you do. Free and local; password fields blacked out, risky steps wait for you in the menu bar, every call logged.">
+<meta name="twitter:image" content="https://computermcp.dev/og-image.jpg">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Computer MCP", "item": "https://computermcp.dev/"}, {"@type": "ListItem", "position": 2, "name": "Compare", "item": "https://computermcp.dev/compare/"}]}, {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ways to let an AI agent use your Mac, compared", "name": "Ways to let an AI agent use your Mac, compared", "description": "Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line, and how to pick one on purpose.", "url": "https://computermcp.dev/compare/", "mainEntityOfPage": "https://computermcp.dev/compare/", "inLanguage": "en", "datePublished": "2026-11-28", "dateModified": "2026-12-21", "about": {"@type": "SoftwareApplication", "@id": "https://computermcp.dev/#software", "name": "Computer MCP", "url": "https://computermcp.dev/"}, "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}, "publisher": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the safest way to let an AI agent use my Mac?", "acceptedAnswer": {"@type": "Answer", "text": "If you need a hard boundary, a virtual machine or container: the agent can only reach what is inside it. If the work has to happen on your own Mac, choose a tool that keeps passwords out of screenshots, asks before destructive actions and keeps a log you can read back. Computer MCP does those three, and its own README says plainly that consent is not containment."}}, {"@type": "Question", "name": "How is Computer MCP different from Anthropic's computer use demo?", "acceptedAnswer": {"@type": "Answer", "text": "The demo runs a Linux desktop in Docker and drives it with screenshots, clicks and typing. Computer MCP runs on your own Mac, works through the accessibility tree in windows behind yours, and blacks out password fields before a screenshot is written. The demo gives you isolation; Computer MCP gives you your real apps with consent and an audit log."}}, {"@type": "Question", "name": "Does Computer MCP work on Windows or Linux?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. It is macOS 14+ today. Linux and Windows are on a public roadmap (GitHub issue #42), and nothing will be claimed for them until CI proves it. Contributions are welcome, and several tasks are marked good first issue."}}, {"@type": "Question", "name": "Is Computer MCP free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is MIT licensed, runs locally, and needs no account or API key. Install it with npx @agent360/computer-mcp in any MCP client, such as Claude Code, Cursor, VS Code or Codex."}}, {"@type": "Question", "name": "Can I use it together with a browser automation MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and that is the recommended setup for web work: the browser tool works inside pages, and Computer MCP takes over where the browser tool is refused, for example native dialogs and other apps."}}]}]</script>
+<link rel="stylesheet" href="/assets/site.css">
 <style>
-/* computermcp.dev undersider v12 (samme tokens som forsiden) */
-:root{
-  --desk:#EDEEF0; --surface:#FFFFFF; --surface-2:#F6F7F8; --ink:#16181D; --muted:#5E636E;
-  --rule:#D5D8DE; --rule-soft:#E4E6EA; --blue:#0B63CE; --orange:#C25707; --green:#1D7444; --red:#B3302A;
-  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --desk:#14161A; --surface:#1D2025; --surface-2:#191C20; --ink:#ECEEF1; --muted:#A2A8B2;
-  --rule:#353A42; --rule-soft:#272A30; --blue:#6AACFF; --orange:#FFA24D; --green:#5BCB8A; --red:#FF7B6E;
-  color-scheme:dark}}
-@media (prefers-contrast:more){:root{--muted:var(--ink);--rule:var(--ink);--rule-soft:var(--muted)}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
-body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;
-  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-a{color:var(--blue);text-underline-offset:.18em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-main.wrap{max-width:calc(820px + 2 * clamp(16px,4vw,32px));padding-block:40px 24px}
+/* sideindhold: tokens, topbjælke og bund kommer fra /assets/site.css */
+main.wrap{max-width:calc(820px + 2 * clamp(16px,4vw,32px));padding-block:40px 88px}
 code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
 pre{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono)}
 pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
@@ -49,21 +34,6 @@ p,li{text-wrap:pretty}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:700;margin:0 0 16px}
 h2{font-size:clamp(22px,3vw,28px);line-height:1.2;letter-spacing:-.02em;font-weight:700;margin:52px 0 12px}
 h3{font-size:18px;letter-spacing:-.01em;margin:30px 0 8px}
-/* topbjælke: samme som forsiden */
-.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);
-  background:color-mix(in srgb,var(--desk) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
-  box-shadow:0 1px 0 var(--rule-soft)}
-@media (prefers-reduced-transparency:reduce){.top{background:var(--desk);-webkit-backdrop-filter:none;backdrop-filter:none}}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
-.brand{white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:650;letter-spacing:-.01em}
-.brand img{width:26px;height:26px}
-.top nav{margin-left:auto;display:flex;align-items:center;gap:2px}
-.top nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:10px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
-.top nav a:hover{color:var(--ink);background:var(--surface-2)}
-.top nav a[aria-current]{color:var(--ink)}
-.top nav a.star{align-items:center;gap:6px;margin-left:6px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;color:var(--ink);font-size:14px;font-weight:600;min-height:36px;background:var(--surface)}
-.star svg{width:14px;height:14px;fill:currentColor}
-@media (max-width:640px){.top nav a.opt{display:none}}
 /* indhold */
 .crumb{color:var(--muted);font-size:14px;margin:0 0 12px}
 .crumb a{color:var(--muted)}
@@ -77,7 +47,7 @@ h3{font-size:18px;letter-spacing:-.01em;margin:30px 0 8px}
 .box p:first-child,.answer p:first-child{margin-top:0}
 .box p:last-child,.answer p:last-child{margin-bottom:0}
 .steps{counter-reset:s;list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
-.steps li{counter-increment:s;position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:14px 18px 14px 64px;color:var(--muted)}
+.steps li{counter-increment:s;display:block;position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:14px 18px 14px 64px;color:var(--muted)}
 .steps li::before{content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--desk);font-weight:650;font-size:15px}
 .steps li>*:first-child{margin-top:0}.steps li>*:last-child{margin-bottom:0}
 .steps li b{color:var(--ink);font-weight:600}
@@ -91,14 +61,14 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}
 th,td{border-bottom:1px solid var(--rule-soft);padding:10px 14px;text-align:left;vertical-align:top}
 th{font-weight:600;background:var(--surface-2)}
 tr:last-child td{border-bottom:0}
-details{background:var(--surface);border:1px solid var(--rule);border-radius:12px;margin:10px 0}
-summary{cursor:pointer;list-style:none;padding:14px 20px;font-weight:600;display:flex;gap:12px;align-items:baseline;min-height:44px}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"+";color:var(--blue);font-weight:500;width:12px;flex:0 0 auto}
-details[open] summary::before{content:"\2212"}
-details>*:not(summary){margin-left:44px;margin-right:20px}
-details p{color:var(--muted);margin-top:0}
-details>:last-child{margin-bottom:16px}
+main details{background:var(--surface);border:1px solid var(--rule);border-radius:12px;margin:10px 0}
+main summary{cursor:pointer;list-style:none;padding:14px 20px;font-weight:600;display:flex;gap:12px;align-items:baseline;min-height:44px}
+main summary::-webkit-details-marker{display:none}
+main summary::before{content:"+";color:var(--blue);font-weight:500;width:12px;flex:0 0 auto}
+main details[open] summary::before{content:"\2212"}
+main details>*:not(summary){margin-left:44px;margin-right:20px}
+main details p{color:var(--muted);margin-top:0;margin-bottom:1em;padding:0}
+main details>:last-child{margin-bottom:16px}
 .rel{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .rel a{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none}
 .sym{color:var(--orange);font-weight:600;margin:0 0 6px}
@@ -113,11 +83,6 @@ details>:last-child{margin-bottom:16px}
 .post h2{font-size:20px;margin:0 0 6px}
 .post p{margin:0;color:var(--muted);font-size:15px}
 .post .d{color:var(--muted);font-size:13px;margin-top:10px}
-/* bund: samme som forsiden */
-footer{color:var(--muted);font-size:15px;padding:24px 0 calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule-soft);margin-top:64px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-footer a{color:var(--muted)}
-footer .right{margin-left:auto}
 /* topsektion v13 */
 main.wrap{max-width:1120px}
 main.wrap>*:not(.subhero){max-width:820px}
@@ -126,7 +91,7 @@ main.wrap>*:not(.subhero){max-width:820px}
 .subhero .lede{margin-bottom:0}
 .viz{margin:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;
   box-shadow:0 1px 0 rgba(22,24,29,.04),0 12px 32px -12px rgba(22,24,29,.28);min-width:0}
-.viz .bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);font-size:13px;color:var(--muted)}
+.viz .bar{position:static;height:auto;display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--rule-soft);background:var(--surface-2);font-size:13px;color:var(--muted)}
 .viz .bar i{width:11px;height:11px;border-radius:50%;background:var(--rule)}
 .viz .bar span{margin-left:8px}
 .viz .in{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -160,18 +125,67 @@ main.wrap>*:not(.subhero){max-width:820px}
 </style>
 </head>
 <body>
+<!-- NAV -->
+<a class="skip" href="#main">Skip to content</a>
+
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"><span>Computer MCP</span></a>
   <nav aria-label="Site">
     <a class="opt" href="/#install">Install</a>
     <a class="opt" href="/tools.html">Tools</a>
     <a class="opt" href="/security.html">Security</a>
-    <a class="opt" href="/learn/mcp-security/">Learn</a>
-    <a class="opt" href="/blog/">Blog</a>
-    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</a>
+    <details class="menu"><summary>More</summary>
+      <div class="menu-panel">
+      <div class="menu-group"><p class="mh">Install</p>
+        <a href="/docs/install-claude-code/">Claude Code</a>
+        <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+        <a href="/docs/install-cline/">Cline</a>
+        <a href="/docs/install-codex/">Codex</a>
+        <a href="/docs/install-copilot/">Copilot</a>
+        <a href="/docs/install-cursor/">Cursor</a>
+        <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+        <a href="/docs/install-opencode/">OpenCode</a>
+        <a href="/docs/install-vscode/">VS Code</a>
+        <a href="/docs/install-windsurf/">Windsurf</a>
+        <a href="/remote/">Computer MCP Remote</a>
+      </div>
+      <div class="menu-group"><p class="mh">Reference</p>
+        <a href="/tools.html">Tool reference</a>
+        <a href="/docs/capability-matrix/">What it can and cannot do</a>
+        <a href="/security.html">Security model</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/troubleshooting.html">Troubleshooting</a>
+        <a href="/docs/when-not-to-use/">When not to use it</a>
+        <a href="/docs/uninstall/">Uninstall</a>
+        <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+      </div>
+      <div class="menu-group"><p class="mh">Learn</p>
+        <a href="/learn/computer-use-mcp/">What is computer use?</a>
+        <a href="/learn/mcp-security/">MCP security</a>
+        <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <div class="menu-group"><p class="mh">Compare</p>
+        <a href="/compare/">Ways to do it, compared</a>
+        <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+        <a href="/compare/claude-computer-use/">Claude computer use</a>
+        <a href="/compare/codex-computer-use/">Codex computer use</a>
+        <a href="/compare/peekaboo/">Peekaboo</a>
+        <a href="/compare/skydive-alternative/">Skydive alternative</a>
+      </div>
+      <div class="menu-group"><p class="mh">Use cases</p>
+        <a href="/use-cases/unattended-runs/">Unattended runs</a>
+        <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+        <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+      </div>
+      </div>
+    </details>
+    <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</span><!-- STJERNER --><!-- /STJERNER --></a>
   </nav>
 </div></header>
-<main class="wrap">
+<!-- /NAV -->
+
+<main class="wrap" id="main">
 <div class="subhero"><div class="sh-text"><p class="crumb"><a href="/">Computer MCP</a> / Compare</p>
 <h1>Ways to let an AI agent use your Mac, compared</h1>
 <p class="lede">Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line, and how to pick one on purpose.</p></div><!--/sh-text--><figure class="viz"><div class="bar"><i></i><i></i><i></i><span>On this page</span></div><div class="in"><ol class="toc"><li><a href="#the-four-approaches">The four approaches</a></li><li><a href="#side-by-side">Side by side</a></li><li><a href="#how-to-choose">How to choose</a></li><li><a href="#faq">FAQ</a></li></ol></div></figure></div>
@@ -260,19 +274,67 @@ MCP handle what the browser tool cannot reach. See
 <a href="/docs/capability-matrix/">What it can and cannot reach</a>
 <a href="/security.html">Threat model</a>
 <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+<a href="/compare/skydive-alternative/">An open source alternative to OpenAI Skydive</a>
+<a href="/compare/peekaboo/">Peekaboo or Computer MCP</a>
+<a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers, compared</a>
+<a href="/compare/codex-computer-use/">A Codex computer use alternative</a>
+<a href="/compare/claude-computer-use/">Claude computer use or Computer MCP</a>
 <a href="https://github.com/agent360dev/computerMCP/issues/42">Linux and Windows roadmap</a></div>
 </main>
+<!-- FOOTER -->
 <footer><div class="wrap">
-  <span>Computer MCP, by <a href="https://agent360.dk">Agent360</a></span>
-  <span>Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a></span>
-  <a href="/tools.html">Tools</a>
-  <a href="/docs/capability-matrix/">Matrix</a>
-  <a href="/security.html">Security</a>
-  <a href="/troubleshooting.html">Help</a>
-  <a href="/privacy.html">Privacy</a>
-  <a href="/llms-install.md">AI-assisted install</a>
-  <a href="https://browsermcp.dev">Browser MCP</a>
-  <span class="right">MIT</span>
+  <div class="sitemap">
+    <div><p class="fh">Install</p>
+      <a href="/docs/install-claude-code/">Claude Code</a>
+      <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+      <a href="/docs/install-cline/">Cline</a>
+      <a href="/docs/install-codex/">Codex</a>
+      <a href="/docs/install-copilot/">Copilot</a>
+      <a href="/docs/install-cursor/">Cursor</a>
+      <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+      <a href="/docs/install-opencode/">OpenCode</a>
+      <a href="/docs/install-vscode/">VS Code</a>
+      <a href="/docs/install-windsurf/">Windsurf</a>
+      <a href="/remote/">Computer MCP Remote</a>
+    </div>
+    <div><p class="fh">Reference</p>
+      <a href="/tools.html">Tool reference</a>
+      <a href="/docs/capability-matrix/">What it can and cannot do</a>
+      <a href="/security.html">Security model</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/troubleshooting.html">Troubleshooting</a>
+      <a href="/docs/when-not-to-use/">When not to use it</a>
+      <a href="/docs/uninstall/">Uninstall</a>
+      <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+    </div>
+    <div><p class="fh">Learn</p>
+      <a href="/learn/computer-use-mcp/">What is computer use?</a>
+      <a href="/learn/mcp-security/">MCP security</a>
+      <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+      <a href="/blog/">Blog</a>
+    </div>
+    <div><p class="fh">Compare</p>
+      <a href="/compare/">Ways to do it, compared</a>
+      <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+      <a href="/compare/claude-computer-use/">Claude computer use</a>
+      <a href="/compare/codex-computer-use/">Codex computer use</a>
+      <a href="/compare/peekaboo/">Peekaboo</a>
+      <a href="/compare/skydive-alternative/">Skydive alternative</a>
+    </div>
+    <div><p class="fh">Use cases</p>
+      <a href="/use-cases/unattended-runs/">Unattended runs</a>
+      <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+      <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+    </div>
+    <div><p class="fh">Project</p>
+      <a href="https://github.com/agent360dev/computerMCP">GitHub</a>
+      <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">Report a problem</a>
+      <a href="https://www.npmjs.com/package/@agent360/computer-mcp">npm package</a>
+      <a href="https://browsermcp.dev">Browser MCP</a>
+    </div>
+  </div>
+  <p class="colophon">Computer MCP, by <a href="https://agent360.dk">Agent360</a>. Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a>. <a href="https://github.com/agent360dev/computerMCP/blob/main/LICENSE">MIT-licensed</a>.</p>
 </div></footer>
+<!-- /FOOTER -->
 </body>
 </html>

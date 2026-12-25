@@ -1,13 +1,13 @@
 // «Kraever menneske» uden at tage skaermen: spoerg menulinje-ikonet.
 //
-// Tilfoejet 22/9 efter Gustavs oenske og et konsulentpanel (Fable + sikkerhed).
+// Tilfoejet 22/9 efter ejerens oenske og et konsulentpanel (review + sikkerhed).
 // I baggrundstilstand afviste porten alt der kraevede et ja, fordi en dialog
 // tager skaermen. Nu kan den i stedet lade ikonet blive orange og VENTE paa
 // at mennesket svarer - naar det passer ham.
 //
 // Panelets krav, alle bygget her eller i ikonet:
 //   - Svaret gaar tilbage ad SAMME forbindelse som spoergsmaalet, saa et svar
-//     ikke kan lande hos en anden agent. (Fable foreslog en fil; sikkerheden
+//     ikke kan lande hos en anden agent. (review foreslog en fil; sikkerheden
 //     fandt at en fil kan skrives af en agent med blot et fil-vaerktoej.)
 //     ⛔ Rettet 22/9 efter runde 2: her stod at en agent med kun et
 //     fil-vaerktoej heller ikke kan svare. Det er ikke sandt - den kan
@@ -51,7 +51,7 @@ export const IKON_SOCKET = join(DIR, 'ikon.sock');
 export const TEKST_LOFT = 4000;
 
 let venter = false;          // hoejst ét aabent spoergsmaal pr. agent
-/// ⛔ S3 (15/10, R38 Astra + Opus): et kald maa ikke hænge til klienten skærer det af (Codex og MCP-SDK'et:
+/// ⛔ S3 (15/10, R38 review + Opus): et kald maa ikke hænge til klienten skærer det af (Codex og MCP-SDK'et:
 ///    60 s). Kaldet svarer derfor senest efter VINDUET med «venter stadig - sig det i chatten», mens
 ///    spoergsmaalet bliver i boksen i LEVETIDEN. Et svar, der kommer bagefter, gemmes - bundet til PRÆCIS
 ///    samme spoergsmaal (session, tekst, omfang, maal, slags) - og hentes ved at kalde igen med de samme
@@ -60,17 +60,17 @@ const vindueSek = () => { const v = Number(process.env.CMCP_ASK_WINDOW); return 
 const gemtSek = () => { const v = Number(process.env.CMCP_ASK_KEEP); return Number.isFinite(v) && v > 0 ? v : 120; };
 const levetidSek = () => { const v = Number(process.env.CMCP_ASK_LIFE); return Number.isFinite(v) && v > 0 ? v : 600; };
 let udestaaende = null;      // det spoergsmaal der VENTER i boksen: { noegle, status, svar, frist, venteliste }
-/// ⛔ R40 (Astra, MAALT): et senere svar blev overskrevet, saa snart agenten spurgte om noget andet. Svar
+/// ⛔ R40 (review, MAALT): et senere svar blev overskrevet, saa snart agenten spurgte om noget andet. Svar
 ///    der kom efter kaldet, gemmes nu PR. HANDLING, til de hentes eller spoergsmaalets frist udloeber.
 const gemte = new Map();     // noegle -> u (status 'ja' | 'nej')
 
-/// ⛔ R39 (Astra + Opus, MAALT): noeglen var den VISTE tekst - og den er tabsgivende (to knapper med
+/// ⛔ R39 (review + Opus, MAALT): noeglen var den VISTE tekst - og den er tabsgivende (to knapper med
 ///    forskelligt indeks; to forskellige tekster som begge vises «Type 8 characters»). Et senere ja er nu
 ///    ogsaa bundet til et fingeraftryk af vaerktoejet og ALLE dets argumenter, sat af serveren om hvert kald.
 const HANDLING = new AsyncLocalStorage();
 const kanonisk = (v) => Array.isArray(v) ? v.map(kanonisk)
   : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map(k => [k, kanonisk(v[k])])) : v;
-/// ⛔ R42 (Astra, MAALT 65 s): hver ventefase havde sin egen frist (40 + 45 + 60 s). Et kald har nu ÉT
+/// ⛔ R42 (review, MAALT 65 s): hver ventefase havde sin egen frist (40 + 45 + 60 s). Et kald har nu ÉT
 ///    budget (CMCP_CALL_BUDGET, 50 s - under klienternes 60 s), og alle ventetider tager af resten.
 const budgetSek = () => { const v = Number(process.env.CMCP_CALL_BUDGET); return Number.isFinite(v) && v > 0 ? v : 50; };
 /// S2 (16/10): hvert kald har sin EGEN afbryder, som baade klientens afbrydelse og «Stop all agents now»
@@ -98,7 +98,7 @@ export function stopAlleKald() {
 export function kaldStoppet() { return HANDLING.getStore()?.stoppet === true; }
 /// Millisekunder tilbage af kaldets budget (uendeligt uden for et kald).
 export function restMs() { const st = HANDLING.getStore(); return st?.frist ? Math.max(0, st.frist - Date.now()) : Infinity; }
-/// ⛔ S1 (15/10, R38 Astra MAALT): afbroed klienten kaldet, koerte serveren alligevel videre og udfoerte
+/// ⛔ S1 (15/10, R38 review MAALT): afbroed klienten kaldet, koerte serveren alligevel videre og udfoerte
 ///    handlingen senere. Kaldets eget afbrydelsessignal baeres her og tjekkes i ventetiderne og lige foer handlingen.
 export function kaldAfbrudt() { return HANDLING.getStore()?.signal?.aborted === true; }
 export function vedAfbrydelse(fn) {
@@ -176,11 +176,11 @@ export async function spoergOmGoerSelv(sp, timeoutSec) {
 ///    ikonets ur; `afslut` giver skaermen tilbage foer tid.
 const SLUT_STYRKE = { expired: 1, 'stopped-all': 2, 'taken-back': 2 };
 export async function laanSkaermen({ session, client, text, minutter, spoerg = true }, timeoutSec, slut) {
-  // ⛔ R42 (Astra, MAALT): et afbrudt kald fik alligevel laanet, da mennesket sagde ja bagefter.
+  // ⛔ R42 (review, MAALT): et afbrudt kald fik alligevel laanet, da mennesket sagde ja bagefter.
   if (kaldAfbrudt()) return { ok: false, grund: afbrudtGrund('nobody was asked') };
   if (venter) return { ok: false, grund: 'this agent already has a question waiting in the menu bar' };
   if (Date.now() < pauseTil) return { ok: false, grund: 'the person just said no; this agent may not ask again for 30 seconds' };
-  // Runde 1 (Astra 8): over loftet spoerges der ikke - samme regel som samtykket.
+  // Runde 1 (review 8): over loftet spoerges der ikke - samme regel som samtykket.
   const helTekst = ren(text).trim();
   if ([...helTekst].length > TEKST_LOFT) return { ok: false, grund: `the reason is ${[...helTekst].length} characters - more than the ${TEKST_LOFT} the menu bar shows in full` };
   if (!(await ikonetKlar())) return { ok: false, grund: 'the menu bar icon is not running' };
@@ -191,7 +191,7 @@ export async function laanSkaermen({ session, client, text, minutter, spoerg = t
     const nonce = randomBytes(16).toString('hex');
     const frist = Date.now() + timeoutSec * 1000;
     let buf = '', svaret = false, lukket = false;
-    // R3 (Astra): «queued» = ikonet har sagt, at laanet uden spoergsmaal venter (INGEN blev spurgt). «ended» = hvorfor
+    // R3 (review): «queued» = ikonet har sagt, at laanet uden spoergsmaal venter (INGEN blev spurgt). «ended» = hvorfor
     //    laanet sluttede (taken-back / stopped-all / expired), skrevet af ikonet foer det lukker. Et aeldre ikon sender ingen.
     let koeBekraeftet = false, slutGrund = null;
     let glemLaanAfbrydelse = () => {};   // R42: erklaeret FOER afgoer - et afbrudt signal kalder straks tilbage
@@ -203,7 +203,7 @@ export async function laanSkaermen({ session, client, text, minutter, spoerg = t
       afslutMaaling(v.ok === true).then((x) => { senesteMaaling = x; }, () => {}).finally(() => resolve(v));
     };
     const sock = createConnection(IKON_SOCKET);
-    // R3 (Astra P2): kun naar ikonet SELV sagde «queued», ved vi at ingen blev spurgt. Ellers kan et aeldre ikon have vist
+    // R3 (review P2): kun naar ikonet SELV sagde «queued», ved vi at ingen blev spurgt. Ellers kan et aeldre ikon have vist
     //    et spoergsmaal, ingen svarede paa - det er ukendt (spurgt: null), og svaret er det almindelige «spoerg ikke igen».
     const ur = setTimeout(() => { afgoer(spoerg ? { ok: false, grund: 'nobody answered in the menu bar in time' }
       : koeBekraeftet ? { ok: false, koe: true, spurgt: false, grund: `the screen was not free when the wait of ${Math.round(timeoutSec)} s ran out (another agent had it, or the person took it back less than two minutes ago)` }
@@ -232,9 +232,9 @@ export async function laanSkaermen({ session, client, text, minutter, spoerg = t
         const linje = buf.slice(0, i); buf = buf.slice(i + 1);
         let m = null; try { m = JSON.parse(linje); } catch {}
         if (svaret) {
-          // R3: efter ja'et kan ikonet sige, HVORFOR laanet slutter - foer det lukker forbindelsen. R4 (Astra, Opus): kun de tre
+          // R3: efter ja'et kan ikonet sige, HVORFOR laanet slutter - foer det lukker forbindelsen. R4 (review, Opus): kun de tre
           //    kendte grunde, og den staerkeste vinder (et stop overskrives ikke af et senere «expired»).
-          // R5 (Astra, LAEST - MAALT i 16h2: {toString:null} fik serveren til at gaa ned): kun en TEKST, og kun en af de tre egne noegler.
+          // R5 (review, LAEST - MAALT i 16h2: {toString:null} fik serveren til at gaa ned): kun en TEKST, og kun en af de tre egne noegler.
           if (m && m.nonce === nonce && typeof m.ended === 'string' && Object.hasOwn(SLUT_STYRKE, m.ended)
               && SLUT_STYRKE[m.ended] >= (SLUT_STYRKE[slutGrund] || 0)) slutGrund = m.ended;
           continue;
@@ -259,7 +259,7 @@ export async function laanSkaermen({ session, client, text, minutter, spoerg = t
         }
         if (m.verified === 'optaget') { afgoer({ ok: false, grund: 'another agent has the screen right now' }); return sock.destroy(); }
         if (m.ok === false) pauseTil = Date.now() + PAUSE_MS;
-        // R1 (Astra P2): loggens «asked» foelger hvad der faktisk skete - et nej i boksen er et spoergsmaal.
+        // R1 (review P2): loggens «asked» foelger hvad der faktisk skete - et nej i boksen er et spoergsmaal.
         afgoer({ ok: false, spurgt: m.ok === false ? true : undefined, grund: m.ok === false ? 'the person said no in the menu bar' : 'the answer was not confirmed by the person (Touch ID or password)' });
         return sock.destroy();
       }
@@ -274,7 +274,7 @@ export async function laanSkaermen({ session, client, text, minutter, spoerg = t
   });
 }
 
-/// ⛔ Runde 2 30/9 (Astra 6): loft, pause og et ventende spoergsmaal tjekkes FOER
+/// ⛔ Runde 2 30/9 (review 6): loft, pause og et ventende spoergsmaal tjekkes FOER
 ///    det afgoeres om ikonet koerer - ellers blev et manglende ikon til en boks
 ///    med 4.001 tegn, eller en boks lige efter et nej.
 function forhaandsNej(text, noegle = null) {
@@ -303,7 +303,7 @@ export async function spoergIkonet(sp, timeoutSec) {
 
 const VENTER_STADIG = (min) => `the person has not answered yet. The question stays in the box in the corner of their screen (and under the menu bar icon) for about ${min} more minute${min === 1 ? '' : 's'}. Tell them in the chat to look at it, then call this again with exactly the same arguments - nothing else will be asked until it is answered or expires.`;
 
-/// S3: vent hoejst VINDUET paa det udestaaende spoergsmaal. ⛔ R39 (Astra, MAALT): to ventende kald fik
+/// S3: vent hoejst VINDUET paa det udestaaende spoergsmaal. ⛔ R39 (review, MAALT): to ventende kald fik
 ///    begge ja fra ét svar. Et ja udleveres nu ATOMISK til ét kald; de andre faar at vide, at det gik til et andet.
 function afgjortSvar(u) {
   switch (u.status) {
@@ -348,13 +348,13 @@ function spoerg({ session, client, text, scope, target, kind = null, targetBundl
     // Loftet er afgjort i forhaandsNej() foer vi kom hertil (spoerg kaldes kun fra
     // spoergIkonet) - én vagt pr. regel. «venter» og pausen tjekkes IGEN her, fordi
     // der ligger et await (ikonetKlar) imellem: to samtidige kald kan begge have
-    // passeret forhaandsNej (runde 3, Fable a).
+    // passeret forhaandsNej (runde 3, review a).
     const helTekst = ren(text).trim();
     if (!existsSync(IKON_SOCKET)) return resolve({ ok: false, ikkeSpurgt: true, ikkeKoerer: true, grund: 'the menu bar icon is not running' });
     if (venter) return resolve({ ok: false, ikkeSpurgt: true, grund: 'this agent already has a question waiting in the menu bar' });
     if (Date.now() < pauseTil) return resolve({ ok: false, ikkeSpurgt: true, grund: 'the person just said no; this agent may not ask again for 30 seconds' });
 
-    // ⛔ R42 (Astra, MAALT): et allerede afbrudt kald maa ikke starte et spoergsmaal.
+    // ⛔ R42 (review, MAALT): et allerede afbrudt kald maa ikke starte et spoergsmaal.
     if (kaldAfbrudt()) return resolve({ ok: false, ikkeSpurgt: true, afbrudt: true, grund: afbrudtGrund('nobody was asked') });
     venter = true;
     senesteMaaling = null;
@@ -364,7 +364,7 @@ function spoerg({ session, client, text, scope, target, kind = null, targetBundl
     const levetid = timeoutSec > vindueSek() ? Math.max(timeoutSec, levetidSek()) : timeoutSec;
     // R42: vinduet tager af kaldets budget, hoejst VINDUET, mindst 1 s.
     const vindue = Math.min(timeoutSec, vindueSek(), Math.max(1, Math.floor(restMs() / 1000)));
-    // ⛔ Astra, runde 2 (22/9): fristen blev kun haandhaevet af en timer. En
+    // ⛔ review, runde 2 (22/9): fristen blev kun haandhaevet af en timer. En
     //    timer kan komme for sent (maskinen sover, kaldet er forsinket), og saa
     //    ville et ja efter fristen blive accepteret. Nu sammenlignes uret ogsaa.
     const frist = Date.now() + levetid * 1000;
@@ -400,7 +400,7 @@ function spoerg({ session, client, text, scope, target, kind = null, targetBundl
         if (udestaaende === u) udestaaende = null;
         svarKaldet(svar);
       }
-      // ⛔ R39 (Astra 3): ventende genkald faar ALTID besked - ogsaa naar det oprindelige kald tog svaret.
+      // ⛔ R39 (review 3): ventende genkald faar ALTID besked - ogsaa naar det oprindelige kald tog svaret.
       for (const l of [...u.venteliste]) l();
     };
     const ur = setTimeout(() => slut({ ok: false, udloeb: true, grund: 'nobody answered in the menu bar in time' }), levetid * 1000);
@@ -408,7 +408,7 @@ function spoerg({ session, client, text, scope, target, kind = null, targetBundl
       ? setTimeout(() => svarKaldet(venterStadig({ ok: false, venterStadig: true, grund: VENTER_STADIG(Math.max(1, Math.round((levetid - vindue) / 60))) })), vindue * 1000)
       : null;
     // S1: afbrydes kaldet, mens spoergsmaalet venter, traekkes det tilbage (forbindelsen lukkes, boksen fjerner det).
-    // ⛔ R42 (Astra): registreres EFTER urene - et allerede afbrudt signal kalder straks tilbage.
+    // ⛔ R42 (review): registreres EFTER urene - et allerede afbrudt signal kalder straks tilbage.
     glemAfbrydelse = vedAfbrydelse(() => { if (!kaldetSvaret) slut({ ok: false, afbrudt: true, ikonLukket: true, grund: afbrudtGrund('the question was withdrawn') }); });
     // R45 (Opus A, MAALT P6): «Stop all agents now» traekker ogsaa et spoergsmaal tilbage hvis kald allerede svarede
     // «Waiting» - ellers kunne et ja givet EFTER stoppet hentes, naar pausen var slut. Et stop er aldrig et svar.

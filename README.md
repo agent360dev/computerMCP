@@ -32,13 +32,15 @@ No account and no API key. The package ships a universal binary for Apple silico
 - [Add to VS Code](https://vscode.dev/redirect/mcp/install?name=computer&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40agent360%2Fcomputer-mcp%22%5D%7D)
 
 ```jsonc
-// Cursor, VS Code, Codex CLI - mcp.json
+// Cursor - mcp.json
 {
   "mcpServers": {
     "computer": { "command": "npx", "args": ["-y", "@agent360/computer-mcp"] }
   }
 }
 ```
+
+Codex takes `config.toml` and VS Code's `mcp.json` uses `servers` instead: see [Codex](https://computermcp.dev/docs/install-codex/) and [VS Code](https://computermcp.dev/docs/install-vscode/).
 
 Or, inside Claude Code, as a plugin pinned to the version on npm:
 
@@ -78,7 +80,7 @@ The rest of this file is the reference: behaviour, the three gates, every tool, 
 - **Several can run at once.** No session lock, no one-at-a-time limit. Writes
   to the shared log take a short file lock, so two servers cannot break the
   chain between them.
-- **It will not go near your passwords.** Keychain, 1Password and five others
+- **It will not go near your passwords.** Keychain, 1Password and eight others
   are refused in the default mode (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), and password fields are blacked out while the
   screenshot is still in memory. A screen recording leaves password managers
   out, but does not black out password fields.
@@ -216,11 +218,11 @@ and that its chain holds.
 
 <!-- log-uddrag:start -->
 ```jsonl
-{"ts":"2026-10-31T22:35:10.230Z","session":"56f00545","call":"02bc741b","tool":"computer_type","tier":"write","args":{"app":{"length":8,"sha256_12":"78743a52a54c","salted":true},"text":{"length":37,"sha256_12":"cdde26c85cca","salted":true}},"target":"com.apple.TextEdit","mode":"allow","asker":"custom","decision":"allowed","asked":false,"reason":"CMCP_MODE=allow","l":1,"kaede":"4fb5f61a6e442962"}
-{"ts":"2026-10-31T22:35:10.231Z","session":"56f00545","call":"02bc741b","tool":"computer_type","tier":"write","target":"com.apple.TextEdit","phase":"executing","l":1,"kaede":"13cd03c71bfb3b38"}
-{"ts":"2026-10-31T22:35:10.321Z","session":"56f00545","call":"02bc741b","tool":"computer_type","outcome":"ok","effect":"sent","l":1,"kaede":"79696176e8603981"}
-{"ts":"2026-10-31T22:35:11.481Z","session":"56f00545","call":"ac33c074","tool":"computer_menu","tier":"write","args":{"app":{"length":6,"sha256_12":"2c65732d0d4e","salted":true},"path":"File > Move to Trash"},"target":"com.apple.finder","mode":"allow","asker":"menubar","presence":{"idle_at_ask":600,"idle_at_end":600,"server":"0.4.1","icon":"0.4.1","box":"on","sessions":1,"surface_derived":"box+menu"},"decision":"denied","asked":true,"reason":"background mode: nobody answered in the menu bar in time","l":1,"kaede":"ad20dddb1195fa7a"}
-{"ts":"2026-10-31T22:35:11.578Z","session":"56f00545","call":"5b15b900","tool":"computer_type","tier":"write","args":{"app":{"length":9,"sha256_12":"ac0afc1b1e97","salted":true},"text":{"length":7,"sha256_12":"f0b579393774","salted":true}},"target":"com.1password.1password","mode":"allow","asker":"custom","decision":"denied","asked":false,"reason":"background mode: this would need a dialog, and a dialog takes the screen (a password app can never be approved from the menu bar)","l":1,"kaede":"2332aa9606dd896e"}
+{"ts":"2026-11-25T11:05:25.241Z","session":"a298781c","call":"c6ed06a8","tool":"computer_type","tier":"write","args":{"app":{"length":8,"sha256_12":"ded868ee2660","salted":true},"text":{"length":37,"sha256_12":"00bd21bf8802","salted":true}},"target":"com.apple.TextEdit","mode":"allow","asker":"custom","decision":"allowed","asked":false,"reason":"CMCP_MODE=allow","l":1,"kaede":"8fdbe76ade37debd"}
+{"ts":"2026-11-25T11:05:25.242Z","session":"a298781c","call":"c6ed06a8","tool":"computer_type","tier":"write","target":"com.apple.TextEdit","phase":"executing","l":1,"kaede":"4a5d08a06f83a298"}
+{"ts":"2026-11-25T11:05:25.295Z","session":"a298781c","call":"c6ed06a8","tool":"computer_type","outcome":"ok","effect":"sent","l":1,"kaede":"acfe3a42cc40278a"}
+{"ts":"2026-11-25T11:05:26.383Z","session":"a298781c","call":"13d0931a","tool":"computer_menu","tier":"write","args":{"app":{"length":6,"sha256_12":"27e90a39c60b","salted":true},"path":"File > Move to Trash"},"target":"com.apple.finder","mode":"allow","asker":"menubar","presence":{"idle_at_ask":600,"idle_at_end":600,"server":"0.5.0","icon":"0.5.0","box":"on","sessions":1,"surface_derived":"box+menu"},"decision":"denied","asked":true,"reason":"background mode: nobody answered in the menu bar in time","l":1,"kaede":"9730ea79c6d2460b"}
+{"ts":"2026-11-25T11:05:26.436Z","session":"a298781c","call":"59d285ac","tool":"computer_type","tier":"write","args":{"app":{"length":9,"sha256_12":"b25eb71fed36","salted":true},"text":{"length":7,"sha256_12":"2db2ef8851ab","salted":true}},"target":"com.1password.1password","mode":"allow","asker":"custom","decision":"denied","asked":false,"reason":"background mode: this would need a dialog, and a dialog takes the screen (a password app can never be approved from the menu bar)","l":1,"kaede":"6b1e8697820b92ce"}
 ```
 <!-- log-uddrag:end -->
 
@@ -260,6 +262,10 @@ the client and check `computer_permissions` again.
 | `ask` | The first write asks in the menu bar icon; if the icon is not running, it is refused in background mode and opens a dialog in the foreground. One yes grants the session. Password managers are refused (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), terminals and editors ask once per session. |
 | `allow` | **Default.** Writes proceed without asking, still logged. Password managers are *still* refused (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), terminals and editors ask once per session, and in background mode anything that would need a dialog waits in the menu bar instead. |
 
+Case and surrounding spaces do not matter, and unset or empty means `allow`. Any other value -
+`read-only`, say - is not guessed at: the server runs `readonly` and says why on stderr, in
+`computer_permissions` (`modeWarning`) and in its instructions to the model.
+
 `CMCP_ASK_TIMEOUT` (seconds, default 60) controls how long a dialog waits before it refuses. A
 consent dialog appears only in the foreground, for a question the menu bar icon may never approve or
 when the icon is not running; every other consent question waits in the icon (see *The menu bar
@@ -272,12 +278,15 @@ a consent question in the icon: at 45 or less it ends that soon, and above 600 i
 default, and the agent uses them without asking - the same way a browser tool
 drives a browser. Two gates survive that, and they are the two that matter:
 
-- **Password managers are refused.** Keychain, 1Password and five others, in
+- **Password managers are refused.** Keychain, 1Password and eight others, in
   every mode, even after you have said yes; in the foreground (while an agent has
   the screen, or with `CMCP_BACKGROUND=0`) they ask every time instead. That is the whole difference
   between *you may work* and *you may have my passwords*.
-- **Anything that deletes or clears asks every time**, recognised from the words
-  in the action itself.
+- **A menu item or button whose name looks like it deletes, clears, discards or
+  replaces asks every time** - Delete, Clear, Discard, Revert, Replace, Empty Bin,
+  Quit and the like, in English, Danish and German. That is a word list, so a
+  destructive button with a name it does not know goes through; for menu items a
+  shortcut such as Cmd+Q or Cmd+Delete counts too.
 
 Everything else goes straight through and straight into the log.
 
@@ -308,7 +317,9 @@ says whether that worked.
 `computer_launch` joins them with `background: true`: the app starts behind
 what you are doing. Many apps bring themselves forward as they start - six of
 eight did on a clean Mac - and when one does, the front is handed straight back
-and the answer says `took_screen`, and in `gave_back` whether that worked. It is a moment, not nothing. Seven are still held back:
+and the answer says `took_screen`, and in `gave_back` whether that worked. It is a moment, not nothing. The app is started, not hidden - a hidden app
+refuses `computer_type` and a screenshot of itself and is slow to read (measured on Calculator, 10 Dec 2026) - so its window stands behind yours and can be
+seen where yours does not cover it; the answer says `hidden`, true only if you had hidden the app. Seven are still held back:
 `move`, `activate`, `quit`, `space`, `window`, `drag` and `paste` - until you lend
 the screen: `computer_request_screen` asks you in the box in the corner of your
 screen (and in the menu bar), one agent at a time, approved with Touch ID, for at
@@ -384,7 +395,8 @@ a substring. Values of secure fields are never returned, not even to the agent.
 fetching. Each would be one line of code. A computer-control server with a shell
 inside it is remote access under a friendlier name. If you want a shell, install
 a shell MCP server - then you have chosen it, and the choice is visible in your
-config.
+config. Computer MCP Remote, further down, is that choice made in this
+repository: a separate part with its own switches, not a tool of this server.
 
 ## Without taking over your screen
 
@@ -490,7 +502,8 @@ all this product puts on your screen, and neither ever takes focus.
   typed into a chat is refused, because there it sends; in mail it is just a new
   line. If the conversation or the text changes after you say yes, nothing is
   sent. A button whose name looks like it deletes, clears, removes, resets,
-  quits, signs out or uninstalls asks every time, and the question names it («Click on screen at 10, 10 - on «Delete» in Finder»);
+  discards, reverts, replaces, overwrites, empties, quits, signs out or uninstalls
+  (English, Danish or German) asks every time, and the question names it («Click on screen at 10, 10 - on «Delete» in Finder»);
   if it is a different button when the click is about to happen, nothing is
   clicked. What it cannot see: apps not on the list, and messages sent by other
   tools your client allows, such as browser automation or `osascript`.
@@ -631,6 +644,28 @@ sit unnoticed until it expires. That is a real limitation today, not a setting.
   tries to close it with Escape, and the answer says what happened: closed, still
   open, or that it could not be checked.
 
+## Computer MCP Remote
+
+Remote is a separate part of this repository. It is not in the npm package, and
+`npx @agent360/computer-mcp` does not install it. A gateway and a small Mac panel
+let your own ChatGPT, Claude or Claude Code reach your Mac through a tunnel. A
+client gets no token until you approve it on the Mac, with Touch ID or the Mac's
+password. Connected live on one Mac: ChatGPT on the web (19 November 2026) and
+one Cursor agent app, once (26 November 2026). The page below gives the status of
+each client.
+
+It is the other choice from the server described above, made on purpose and in
+the open: Remote reads your project files, the text of your Claude Code and Codex
+chats, and the screen, and it runs shell commands for a client while you have
+Terminal access switched on for it in the panel. Closing the panel stops the gateway
+and the tunnel. Emergency STOP deletes every client's login; a client must be approved
+again. The Mac's own keys stay in the Keychain.
+
+You build it from source. How to install it, what each approval opens, what is
+logged, how to remove it and when not to use it:
+[computermcp.dev/remote](https://computermcp.dev/remote/). The longer guide for
+the Mac's owner is [REMOTE.md](https://github.com/agent360dev/computerMCP/blob/main/REMOTE.md).
+
 ## Building from source
 
 ```bash
@@ -706,13 +741,14 @@ assigned. [How contributing works](CONTRIBUTING.md).
 ([browsermcp.dev](https://browsermcp.dev)) is the browser, where this one is
 the Mac, on the same safety principles. Running both? [How they split the work](https://computermcp.dev/use-cases/with-browser-mcp/).
 
-## Contributing
+## Help us
 
-A [good first issue](https://github.com/agent360dev/computerMCP/labels/good%20first%20issue)
+- **Report a bug.** [Open the bug form](https://github.com/agent360dev/computerMCP/issues/new?template=bug.yml) and say what the agent tried and what happened.
+- **Ask for a feature.** [Open the feature request form](https://github.com/agent360dev/computerMCP/issues/new?template=idea.yml) and say what you were trying to do.
+- **Give it a star.** A [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
+
+Want to build something? A [good first issue](https://github.com/agent360dev/computerMCP/labels/good%20first%20issue)
 is a place to start. [How contributing works](CONTRIBUTING.md).
-
-If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP)
-helps the next person find it.
 
 ## Who makes this
 

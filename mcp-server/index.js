@@ -25,14 +25,18 @@ import { fileURLToPath } from 'url';
 import { TOOLS, TOOL_BY_NAME, describe } from './tools.js';
 import { spoergOmGoerSelv, laanSkaermen, tagMaaling, iHandling, handlingVenterStadig, kaldAfbrudt, restMs, stopAlleKald, kaldStoppet, afbrudtGrund } from './godkend.js';
 import { BESKED_APPS, beskedSlags, WEBMAIL, WEBCHAT, SENDE_ORD, tastSender, saetLaan, laanAktivt, laanTilTid, baggrundLaast, laanOejeblik } from './policy.js';
-import { TIER, ALWAYS_ASK_APPS, SPOERG_PR_SESSION, decide, currentMode, askHumanToDo, askTimeout, skaermVentetid, skaermUdenSpoergsmaal, menuSerFarlig, tastSerFarlig, baggrund, TAGER_SKAERMEN, KAN_STILLES, MANGLER_FOR_STILLE, kaldErStille, tagerSkaermen, resetSession, glemSessionsProgrammer, isSessionGranted, sessionsProgrammer } from './policy.js';
-import { callHelper, HelperError, helperPath, frontmostBundleId, resolveBundleId, resolveApp, resolveAppStrict, afbrydSkaermKald, stopOgVent, nedlukningIGang } from './helper.js';
+import { TIER, ALWAYS_ASK_APPS, SPOERG_PR_SESSION, decide, currentMode, tilstandAdvarsel, rensBudget, askHumanToDo, askTimeout, skaermVentetid, skaermUdenSpoergsmaal, menuSerFarlig, tastSerFarlig, baggrund, TAGER_SKAERMEN, KAN_STILLES, MANGLER_FOR_STILLE, kaldErStille, tagerSkaermen, resetSession, glemSessionsProgrammer, isSessionGranted, sessionsProgrammer } from './policy.js';
+import { callHelper, HelperError, helperPath, frontmostBundleId, resolveBundleId, resolveApp, resolveAppStrict, afbrydSkaermKald, stopOgVent, nedlukningIGang, PANEL_ID, filPaneler } from './helper.js';
 import { record, scrubArgs, kendNoegler, fingerprint, AUDIT_PATH, noterVentende, ventende, KOE_PATH, kaedenHolder, SESSION, loggenKanSkrives, iKald } from './audit.js';
 import { medProgramLaas } from './programlaas.js';
 import { taelOgTael } from './sloejfe.js';
 import { statusStart, statusHandling, statusFaerdig, statusKlient, startIkon, STATUS_IKON_ID, statusVenter } from './status.js';
 import { startVagt } from './vagt.js';
 import { visStjerne } from './stjerne.js';
+
+// ⛔ 0.4.2 (F8): CMCP_BUDGET_SEK renses FOER det foerste hjaelperkald - alle kald arver process.env.
+//    Linjen til mennesket skrives sammen med startlinjen nederst.
+const BUDGET_ADVARSEL = rensBudget();
 
 /// ⛔ Den saetning der laerer modellen at bruge den stille vej.
 ///
@@ -57,7 +61,7 @@ function medEffekt(res, effekt) {
   return res;
 }
 
-/// R34-R35 (Astra, maalt): et langt fejlsvar skar statusfelterne (menu_closed, took_screen, value_now) af ved
+/// R34-R35 (review, maalt): et langt fejlsvar skar statusfelterne (menu_closed, took_screen, value_now) af ved
 /// loftet, og en lang VAERDI blev skaaret midt i strengen (ugyldig JSON). Nu, i den raekkefoelge der skal til:
 /// lange strenge afkortes (hele tegn, ogsaa emoji) - saa listerne - saa elementet. JSON skaeres aldrig.
 function ekstraTekst(extra, loft = 1200) {
@@ -109,7 +113,7 @@ function somTekst(noder, r) {
     krop = krop.slice(0, TEKST_LOFT);
     hale = `\n\n[cut: ${TEKST_LOFT} of ${iAlt} characters. Narrow it with computer_find, or ask for format: 'json' with a lower limit.]`;
   }
-  // ⛔ ASTRA, runde 1 (23/9): hjaelperen svarer `stopped_early`, `slow_lookups`
+  // ⛔ REVIEW, runde 1 (23/9): hjaelperen svarer `stopped_early`, `slow_lookups`
   //    og en note naar traeet kun blev LAEST DELVIST - og serveren tabte dem
   //    paa gulvet. Et afkortet svar der ikke siger det, er praecis den fejl
   //    vi lige har rettet tre andre steder.
@@ -122,8 +126,34 @@ function somTekst(noder, r) {
   return `${hoved}\n\n${krop}${hale}`;
 }
 
+/// C1 (8/12, MAALT 7/12 i audit-loggen): et fil-aabn/gem-panel er sin EGEN proces. En tast sendt til vaertsprogrammet (Chrome)
+///    rammer Chrome selv - ikke panelet - og agenten brugte timer paa at lede efter en vej. Ruten der virkede: escape, pile og
+///    return med app=<panelets id>, og tekst sat gennem vaerten (computer_set_value i panelets felt). Staar der en panel-proces i
+///    den appliste porten allerede hentede (helper.js filPaneler, ingen nyt opslag), siges ruten i svaret. Intet her paastaar
+///    mere end det maalte: cmd+shift+g og `type` til panelet naevnes ikke.
+///    Er det selv panelet der er maalet (id eller en af processernes navne), er der ingen vaert at pege vej fra.
+function filPanelHint(app, vaert = app) {
+  const paneler = filPaneler();
+  if (!paneler.length) return '';
+  const a = String(app ?? '').trim().toLowerCase();
+  if (a === PANEL_ID.toLowerCase() || (a && paneler.some(p => String(p.name || '').trim().toLowerCase() === a))) return '';
+  const v = String(vaert ?? '').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 60) || 'the app';
+  return `A file open/save panel runs in its own process (${PANEL_ID}). Keys sent to ${v} go to ${v} itself, not to the panel.`
+    + ` Set text through ${v} (computer_find, computer_set_value on the panel's field).`
+    + ` Send keys to the panel with app=${PANEL_ID} (escape, arrows, return - return asks first).`;
+}
+
+/// C1 G2: Return eller Enter, med eller uden modifikator - samme normalisering som policy.js tastSender.
+function erReturnTast(combo) {
+  const dele = String(combo || '').toLowerCase().split('+').map(x => x.trim()).filter(Boolean);
+  const tast = dele[dele.length - 1];
+  return tast === 'return' || tast === 'enter';
+}
+
 function stilleNote(app, r) {
   if (app) {
+    const panel = filPanelHint(app);
+    const hale = panel ? ' ' + panel : '';
     // ⛔ FUNDET AF MODSTANDER-REVIEWET 21/9. `Args` i hjaelperen ignorerer
     //    ukendte flag i stilhed, saa en AELDRE hjaelper tager imod `--app`,
     //    sender i den globale stroem - og svarer uden `took_screen`.
@@ -133,13 +163,13 @@ function stilleNote(app, r) {
     //    gammel artefakt. Et manglende felt er IKKE et nej.
     if (r === null || typeof r !== 'object' || r.took_screen === undefined) {
       return ' The helper did not report whether it took the screen, which means it is too old to know about `app`'
-           + ' - so this went to the global input stream. Rebuild it with scripts/build-release.sh.';
+           + ' - so this went to the global input stream. Rebuild it with scripts/build-release.sh.' + hale;
     }
-    // R30 (Astra): kunne menukontrollen ikke laeses, vides det ikke, om noget kom frem - saa siges det ikke.
-    return r?.took_screen
+    // R30 (review): kunne menukontrollen ikke laeses, vides det ikke, om noget kom frem - saa siges det ikke.
+    return (r?.took_screen
       ? ` It still took the screen: ${r.why || 'see took_screen in the log.'}`
       : r?.menu_check === 'unknown' ? ' The pointer stayed where the person left it.'
-      : ' The pointer stayed where the person left it and nothing came to the front.';
+      : ' The pointer stayed where the person left it and nothing came to the front.') + hale;
   }
   return ' This went to the global input stream, so it landed in whatever window the person is using.'
        + ' Pass `app` next time to deliver it into that app\'s own queue instead.';
@@ -168,14 +198,14 @@ function sloejfeTjek(name, args, tier) {
   // ⛔ `computer_key` er fri for sloejfe-vaernet fordi pil-ned tyve gange er
   //    legitimt. `cmd+delete` tyve gange er det ikke.
   if (SLOEJFE_FRI.has(name) && !(name === 'computer_key' && tastSerFarlig(args?.combo))) return null;
-  // ⛔ FABLE (23/9): taelleren laa i ÉN proces' hukommelse, og der koerer 15
+  // ⛔ REVIEW (23/9): taelleren laa i ÉN proces' hukommelse, og der koerer 15
   //    servere paa maskinen - én pr. aaben chat. «Ti ens kald i minuttet» var
   //    i virkeligheden 150. Den taeller nu paa tvaers (se sloejfe.js).
   const antal = taelOgTael(name, args);
   return antal > SLOEJFE_GRAENSE ? antal : null;
 }
 
-/// ⛔ FABLE (23/9): browser-mcp sender ~60 linjers vejledning med til klienten;
+/// ⛔ REVIEW (23/9): browser-mcp sender ~60 linjers vejledning med til klienten;
 ///    vi sendte NUL. Modellen laerte derfor vores regler af afslag - én ad
 ///    gangen, midt i en opgave. Det er baade dyrt og daarligt: en model der
 ///    faar reglen paa forhaand, vaelger den stille vej fra foerste kald.
@@ -206,8 +236,16 @@ When a step did nothing - the next route (measured 27-28 Sep):
 - A menu item is greyed out, code \`menu-needs-front\`: this may be because the
   app only enables it while it is in front - which cannot be done from behind.
   Tell the person and let them bring it forward; do not keep pressing it.
-- The app runs but has no window: \`computer_launch\` with \`background: true\`
-  asks it to show one; if the app pulls itself forward the front is handed back.
+- The app is closed, or runs without a window: \`computer_launch\` with
+  \`background: true\` starts it, or asks it to open a window, without making it
+  active and WITHOUT hiding it (measured 10 Dec on Calculator: a hidden app
+  refuses \`computer_type\` and a screenshot of itself, and every lookup in it is
+  slow). The front app and the field in focus stay as they were, and the app's
+  window stands behind the person's - it can be seen where theirs does not cover
+  it. If the app pulls itself forward anyway, the front is handed back
+  (\`took_screen\`, \`gave_back\`). The answer says \`hidden\`: true only when the
+  person had hidden the app (Cmd+H) - then it can be read and pressed, but not
+  typed into, until they show it.
 - Nothing is found in an app you just saw: check \`computer_windows\` - the
   window may have been closed.
 - \`computer_find\` finds nothing anywhere in an app that draws its own controls
@@ -217,6 +255,11 @@ When a step did nothing - the next route (measured 27-28 Sep):
   coordinates from the image yourself. A canvas is also where the accessibility
   layer cannot black out a password field, so the person - never you - decides
   if that screenshot is safe to take.
+- A file open/save panel (the one a browser opens for an upload, say) runs in its own
+  process: keys sent to the app that opened it go to that app, not to the panel. Set
+  text through the app (\`computer_find\`, \`computer_set_value\` on the panel's field), and
+  send escape, arrows or return to the panel itself with
+  \`app: com.apple.appkit.xpc.openAndSavePanelService\` (return asks first; measured 7 Dec).
 - Whichever it was, write it down with \`computer_learning\`: the route that
   failed and the one that worked. That is how this tool gets better.
 
@@ -307,7 +350,10 @@ Everything is written to an append-only audit log with a rolling chain.`;
 
 const server = new Server(
   { name: 'computer-mcp', version: PKG.version },
-  { capabilities: { tools: { listChanged: true } }, instructions: VEJLEDNING }
+  // ⛔ 0.4.2 (F2.1): en CMCP_MODE der ikke kunne forstaas, koerer read-only. Modellen faar det at vide
+  //    her, saa den kan sige det til mennesket i stedet for at undre sig over de manglende haender.
+  { capabilities: { tools: { listChanged: true } },
+    instructions: VEJLEDNING + (tilstandAdvarsel() ? `\n\n${tilstandAdvarsel()} Tell the person this once.` : '') }
 );
 
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -342,7 +388,7 @@ function errorResult(message) {
 let optagelse = null;
 
 // De argumentnavne vaerktoejerne har. Alt andet er et navn modellen har fundet paa,
-// og det logges som et fingeraftryk (Astra 25/9).
+// og det logges som et fingeraftryk (review 25/9).
 {
   const navne = new Set();
   const gaa = (sk) => {
@@ -354,13 +400,13 @@ let optagelse = null;
   kendNoegler(navne);
 }
 
-// ⛔ FABLE 25/9 (runde 2): loggen lovede en linje naar serveren forsvinder - men den
+// ⛔ REVIEW 25/9 (runde 2): loggen lovede en linje naar serveren forsvinder - men den
 //    linje skulle skrives af den server der var vaek. Nu skriver serveren selv, lige
 //    foer den lukker, at den gaar, og beder hjaelperen afslutte filen. Resten (bytes,
 //    sekunder) kan den ikke vente paa; det staar i linjen. En server der draebes med
 //    SIGKILL kan intet skrive, og det siger docs.
 process.on('exit', () => {
-  // ⛔ R2 (Astra, MAALT 2/11 i skaerm-laan 15): en server der fik SIGTERM midt i et skridt, lod sin inputhjaelper
+  // ⛔ R2 (review, MAALT 2/11 i skaerm-laan 15): en server der fik SIGTERM midt i et skridt, lod sin inputhjaelper
   //    skrive videre - ogsaa efter at skaermlaanet var givet til den naeste agent. Nu faar hver skrivende hjaelper
   //    besked (SIGTERM: slip knap/tast og gaa; paste: SIGUSR1, laeg udklipsholderen tilbage), foer serveren gaar.
   try { afbrydSkaermKald(); } catch { /* intet at goere i en exit-handler */ }
@@ -387,14 +433,14 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => process
 const OMVEJE = [
   [/^Bash$|^Bash\((\*|:\*)\)$/, 'runs any shell command - including osascript, which can click and type in any app without this server'],
   [/^Bash\([^)]*osascript/i, 'runs AppleScript, which can click, type and send in any app without this server'],
-  // ⛔ Runde 2 30/9 (Fable 1): hele browser-/computer-servere og deres skrivende
+  // ⛔ Runde 2 30/9 (review 1): hele browser-/computer-servere og deres skrivende
   //    vaerktoejer - ogsaa Claude in Chrome, computer-use og remote-devices, som
   //    klienterne selv skibes med. Vores egen server (computer-mcp) er ikke en omvej.
   [/^mcp__(?:(?!__)[\w-])*(browser|playwright|puppeteer|chrome|computer[-_]use|remote[-_]devices|desktop[-_]commander)(?:(?!__)[\w-])*__[\w-]*(click|fill|type|press|execute|evaluate|upload|navigate|select|drag|key|scroll|computer|form|input|javascript)/i,
    'drives a browser or the computer - webmail and web chats included - without this server'],
   [/^mcp__(?:(?!__)[\w-])*(browser|playwright|puppeteer|chrome|computer[-_]use|remote[-_]devices|desktop[-_]commander)(?:(?!__)[\w-])*(__\*)?$/i,
    'allows every tool of a browser or computer automation server - clicks and form fills included'],
-  // Runde 1+2 (Fable P5, Fable 1): skaller og fortolkere, ogsaa med fuld sti, og
+  // Runde 1+2 (review P5, review 1): skaller og fortolkere, ogsaa med fuld sti, og
   // programmer der koerer andre programmer - root og browser-automation inklusive.
   [/^Bash\((\/[\w/.-]*\/)?(ba|z|k|c|da|fi|tc)?sh(\s|:|\)|$)/, 'runs a shell - and from there osascript, which can click and type in any app without this server'],
   [/^Bash\((\/[\w/.-]*\/)?(python\d*(\.\d+)?|node|ruby|perl|deno|bun|php|swift|open|shortcuts|automator|osacompile|cliclick)(\s|:|\)|$)/,
@@ -414,7 +460,7 @@ function klientOmveje() {
     try { allow = JSON.parse(readFileSync(fil, 'utf8'))?.permissions?.allow; } catch { continue; }
     laest.push(fil);
     for (const regel of Array.isArray(allow) ? allow : []) {
-      // ⛔ Live-proeven 30/9: 128 «omveje» paa Gustavs maskine, de fleste praecise
+      // ⛔ Live-proeven 30/9: 128 «omveje» paa ejerens maskine, de fleste praecise
       //    kommandoer (`Bash(node --check index.js)`) der kun tillader den ene ting.
       //    En Bash-regel er kun en omvej med et wildcard eller et script fra stdin.
       const r = String(regel);
@@ -439,7 +485,7 @@ function klientOmveje() {
 let laanHaandtag = null;
 let laanNr = 0;
 let laanAfgivet = false;
-// R2 (Opus 🔴 + Astra): hvornaar mennesket sidst tog skaermen fra DENNE agent (0 = aldrig). Et stop skal naa agenten som et stop.
+// R2 (Opus 🔴 + review): hvornaar mennesket sidst tog skaermen fra DENNE agent (0 = aldrig). Et stop skal naa agenten som et stop.
 let tagetTilbageVed = 0;
 // R3 (Opus): sagde ikonet IKKE hvorfor (et aeldre ikon, eller et der doede), ved vi ikke, om det var mennesket.
 let tagetTilbageUsikkert = false;
@@ -447,7 +493,7 @@ const tagetTilbageTekst = () => tagetTilbageUsikkert ? 'the person took the scre
 const TILBAGE_PAUSE_MS = 120_000;
 const TILBAGE_STOP = 'Stop, and tell them in the chat what you were doing - do not request the screen again by yourself.';
 // Kun uden spoergsmaal: med spoergsmaalet afgoer mennesket hvert laan selv, og intet aendres dér.
-// R3 (Astra): maalt paa et monotont ur - et vaegur der springer, forlaenger eller forkorter ikke pausen.
+// R3 (review): maalt paa et monotont ur - et vaegur der springer, forlaenger eller forkorter ikke pausen.
 const nyligtTagetTilbage = () => skaermUdenSpoergsmaal() && tagetTilbageVed > 0 && performance.now() - tagetTilbageVed < TILBAGE_PAUSE_MS;
 const POSTER_INPUT = new Set(['computer_click', 'computer_move', 'computer_drag', 'computer_scroll', 'computer_type', 'computer_key', 'computer_paste', 'computer_space']);     // agenten gav selv skaermen tilbage (en loglinje, ikke to)              // hvert laan sit nummer: et gammelt laans slut roerer ikke et nyt
 let sidsteEgenHandling = 0;
@@ -455,7 +501,7 @@ const klientNavn = () => server.getClientVersion?.()?.name || process.env.CMCP_C
 async function meldListe() { try { await server.sendToolListChanged(); } catch { /* klienten lytter ikke */ } }
 
 // R1 (Opus 🔴): et stop maa aldrig blive til «vent og spoerg igen» - Esc og ⌃⌥⌘. ER «stop alle». Efter «tag tilbage»
-//    stopper agenten og spoerger i chatten. «Bliv ved» (Gustav 2/11) gaelder koeen: er skaermen optaget, venter anmodningen.
+//    stopper agenten og spoerger i chatten. «Bliv ved» (ejeren 2/11) gaelder koeen: er skaermen optaget, venter anmodningen.
 const SKAERM_UDEN_SPOERGSMAAL = 'Borrow the screen for a while - for the few steps that cannot be done from behind: moving the pointer, ' +
   'dragging, bringing a window forward, switching desktop, a file dialog. This server is set to borrow it without a question ' +
   '(CMCP_SCREEN_ASK=0): nobody is asked, and the loan is given at once - or, if another agent has the screen, a few seconds after ' +
@@ -503,9 +549,9 @@ async function skaermLaan(args) {
   const laanTekst = `Use your screen for ${laanMin} minutes: ${grund}`;
   const plads = 280 - ([...laanTekst].length - [...grund].length);
   if ([...laanTekst].length > 280) return errorResult(`Refused: \`reason\` is ${[...grund].length} characters - keep it to one sentence of at most ${plads}, so the person can read the whole question in the box in the corner of their screen and approve it there. Nobody was asked.`);
-  // Runde 1 (Fable F5): et laan der ikke kan skrives i loggen, gives ikke.
+  // Runde 1 (review F5): et laan der ikke kan skrives i loggen, gives ikke.
   if (!loggenKanSkrives()) return errorResult(`Refused: the audit log at ${AUDIT_PATH} cannot be written, and the screen is not lent without a record.`);
-  // ⛔ Runde 2 (Astra 1): nummeret blev talt op FOER spoergsmaalet - en anden
+  // ⛔ Runde 2 (review 1): nummeret blev talt op FOER spoergsmaalet - en anden
   //    anmodning (afvist som «already waiting») gjorde saa det godkendte laans
   //    slut ugyldigt, og laanet sluttede aldrig. Nu faar kun et ja et nummer.
   let nr = null, lukketFoerStart = false;
@@ -522,7 +568,7 @@ async function skaermLaan(args) {
     skaermVentetid(), async (slutGrund) => {
       // Forbindelsen er lukket: tiden gik, mennesket tog skaermen, ikonet doede,
       // eller agenten gav den tilbage. Kun DETTE laans slut taeller.
-      // R4 (Astra P1): tog mennesket skaermen, foer laanet var registreret (mens ja'ets maaling stadig koerte), er det stadig et
+      // R4 (review P1): tog mennesket skaermen, foer laanet var registreret (mens ja'ets maaling stadig koerte), er det stadig et
       //    stop - kun en GRUND fra ikonet taeller her (et kald serveren selv afbryder, lukker ogsaa uden grund).
       if (nr === null) {
         lukketFoerStart = true;
@@ -530,20 +576,20 @@ async function skaermLaan(args) {
         return;
       }
       if (nr !== laanNr) return;
-      // R3 (Astra): ikonet siger HVORFOR (taken-back / stopped-all / expired). Kun uden grund (et aeldre ikon, eller et
+      // R3 (review): ikonet siger HVORFOR (taken-back / stopped-all / expired). Kun uden grund (et aeldre ikon, eller et
       //    ikon der doede) gaettes der: sluttede laanet foer tid, og ikke fordi agenten gav det tilbage = taget tilbage.
       const plan = laanTilTid();
       const tagetTilbage = !laanAfgivet && (slutGrund ? (slutGrund === 'taken-back' || slutGrund === 'stopped-all')
                                                       : (plan > 0 && Date.now() < plan - 1500));
       if (tagetTilbage) { tagetTilbageVed = performance.now(); tagetTilbageUsikkert = !slutGrund; }
       saetLaan(0); laanHaandtag = null;
-      // ⛔ Runde 1 (Astra 4): et traek eller en skrivning der er i gang, stoppes.
+      // ⛔ Runde 1 (review 4): et traek eller en skrivning der er i gang, stoppes.
       const stoppet = afbrydSkaermKald();
       record({ tool: 'computer_request_screen', outcome: 'ended',
                reason: laanAfgivet ? 'the agent handed the screen back' : tagetTilbage ? 'the person took the screen back (or the menu bar icon closed) before the loan ran out' : 'the screen went back to the person', ...(stoppet ? { stopped: stoppet } : {}) });
       await meldListe();
     });
-  // ⛔ R42 (Astra, MAALT): et afbrudt kald fik laanet, da mennesket sagde ja bagefter. Kom ja'et efter
+  // ⛔ R42 (review, MAALT): et afbrudt kald fik laanet, da mennesket sagde ja bagefter. Kom ja'et efter
   //    afbrydelsen, gives skaermen straks tilbage.
   if (svar.ok && kaldAfbrudt()) {
     svar.afslut?.();
@@ -551,7 +597,7 @@ async function skaermLaan(args) {
     if (kaldStoppet()) return errorResult('Stopped: the person pressed «Stop all agents now», so the screen was handed straight back. Ask them in the chat what they want before you continue.');
     return errorResult('Cancelled: the client cancelled this call, so the screen was handed straight back.');
   }
-  // R1 (Astra P2): et aeldre ikon spoerger stadig og svarer «owner» - saa blev mennesket spurgt, uanset kontakten.
+  // R1 (review P2): et aeldre ikon spoerger stadig og svarer «owner» - saa blev mennesket spurgt, uanset kontakten.
   // R3: null = ukendt (et aeldre ikon kan have spurgt) - IKKE det samme som «ikke oplyst» (undefined -> kontakten).
   log(svar.ok ? 'allowed' : 'denied', svar.grund, svar.spurgt !== undefined ? svar.spurgt : spoerg);
   // R45 (Opus F): et stop under ventetiden er ikke et nej - «use the quiet tools» ville bede agenten fortsaette.
@@ -562,10 +608,10 @@ async function skaermLaan(args) {
     return errorResult(`Refused: ${svar.grund}. The screen stays with the person - use the quiet tools, and do not ask again with the same request.`);
   }
   if (lukketFoerStart) return errorResult('Refused: the screen was taken back the moment it was given. Ask again only if the person wants it.');
-  // Runde 2 (Astra F5): kan laanet ikke skrives i loggen efter ja'et, gives det ikke.
+  // Runde 2 (review F5): kan laanet ikke skrives i loggen efter ja'et, gives det ikke.
   if (!loggenKanSkrives()) { svar.afslut?.(); return errorResult(`Refused: the audit log at ${AUDIT_PATH} cannot be written, and the screen is not lent without a record.`); }
   nr = ++laanNr; laanAfgivet = false;
-  // R3 (Astra): mennesket bekraeftede selv dette laan (Touch ID) efter et «tag tilbage» - saa gaelder stoppet ikke laengere.
+  // R3 (review): mennesket bekraeftede selv dette laan (Touch ID) efter et «tag tilbage» - saa gaelder stoppet ikke laengere.
   if (svar.spurgt === true) tagetTilbageVed = 0;
   saetLaan(svar.til); laanHaandtag = svar.afslut;
   record({ tool: 'computer_request_screen', outcome: 'lent', until: new Date(svar.til).toISOString() });
@@ -578,7 +624,7 @@ async function skaermLaan(args) {
           'Call computer_request_screen with action "release" as soon as you are done.' });
 }
 
-/// ⛔ Runde 4 (Astra 3 + Fable 1): hvordan blev teksten leveret? Baeres som et
+/// ⛔ Runde 4 (review 3 + review 1): hvordan blev teksten leveret? Baeres som et
 ///    ikke-talt felt paa svaret. Runde 3 ledte efter «"method":"accessibility"» i
 ///    svarets PROSA, hvor den aldrig stod - linjen kunne aldrig fyre.
 function medInput(r, res) {
@@ -588,6 +634,15 @@ function medInput(r, res) {
 
 /// Samme soegning for trykket og for sende-portens --dry: ellers kunne porten
 /// doemme ét element og trykket ramme et andet.
+/// C4 (7/12, Browser MCP): `window` = kun vinduer, hvis titel indeholder teksten (hjaelperens Vindue.swift). Den gaar paa
+///    stdin som title og contains. Tom eller kun mellemrum = intet filter - « » ville ellers passe paa naesten alle titler.
+///    trykArgv bruger den, saa portens opslag (--dry) og selve trykket soeger i SAMME vindue.
+function medVindue(args, soeg) {
+  const w = typeof args.window === 'string' ? args.window.trim() : '';
+  if (w) soeg.window = w;
+  return soeg;
+}
+
 function trykArgv(args) {
   const a = ['press', '--match-stdin', '--app', appArg(args)];
   if (args.role) a.push('--role', String(args.role));
@@ -597,6 +652,7 @@ function trykArgv(args) {
   const soeg = {};
   if (args.title) soeg.title = String(args.title);
   if (args.contains) soeg.contains = String(args.contains);
+  medVindue(args, soeg);
   return { a, soeg };
 }
 
@@ -615,9 +671,11 @@ async function menuGenvejErFarlig(app, path) {
     const dybde = Math.max(1, String(path).split('>').length);
     const r = await callHelper(['menus', '--app', String(app), '--depth', String(dybde)]);
     const p = (r?.items || []).find(x => x.path === path);
-    if (!p) return true;
+    // C2 (7/12): «unread» er sand som før (fejler lukket), men bærer grunden, så spørgsmålet ikke siger «may delete» om et punkt, der ikke kunne læses
+    if (!p) return 'unread';
     return !!p.shortcut && tastSerFarlig(p.shortcut);
-  } catch { return true; }
+    // C2 review (8/12, KAN 5): fejlede opslaget selv, er punktet ikke «not found» - menuen kunne ikke laeses. Stadig sand (fejler lukket).
+  } catch { return 'fejl'; }
 }
 
 /// Hedder knappen et tryk eller klik rammer, noget der sletter, rydder eller lukker?
@@ -638,7 +696,7 @@ async function menuGenvejErFarlig(app, path) {
 /// ⛔ RETTET samme dag (CI, test/sende-port.mjs q9): den første udgave spurgte
 ///    ved ETHVERT navnløst element, inklusiv en navnløs AXGroup - et helt
 ///    almindeligt, harmløst layout-lag i Electron-apps. Sende-portens EGEN
-///    `navnSender` har allerede løst præcis dette (runde 2, Fable 2 - se
+///    `navnSender` har allerede løst præcis dette (runde 2, review 2 - se
 ///    kommentaren der): kun en rolle der plausibelt ER en knap (ukendt, eller
 ///    Button/Image/Unknown) kan overhovedet VÆRE et "Slet", så kun DEN
 ///    rolle-klasse spørger når navnet mangler. En gruppe kan ikke hedde "Delete".
@@ -671,7 +729,7 @@ function kanVaereKnap(rolle) {
 ///    «et spildt og forvirrende samtykke» (se `computer_record` nedenfor). Nu afvises
 ///    det uden at spoerge, med den samme tekst og de samme kandidater som det rigtige
 ///    tryk ville have givet - vaerktoejets loefte til modellen er uaendret.
-///    Et tidsudloeb afvises ogsaa (bevidst stramning, Astra R8): intet vides om hvad
+///    Et tidsudloeb afvises ogsaa (bevidst stramning, review R8): intet vides om hvad
 ///    der ville blive trykket, og et spoergsmaal kan ikke goere det vidst.
 async function trykForhaand(args) {
   try {
@@ -694,7 +752,7 @@ async function trykForhaand(args) {
 /// Klikkets halvdel af porten. Trykkets ligger i `trykForhaand` (7/10): et klik kan
 /// ramme noget tilgaengelighedslaget ikke ser (canvas, fjernskrivebord), saa «intet
 /// fundet» spoerger her fortsat - et tryk uden fundet element kan slet ikke ske.
-// ⛔ R11 (Astra, MAALT): et traek sender mouseDown paa startpunktet, og hjaelperens stopvej sender mouseUp samme sted
+// ⛔ R11 (review, MAALT): et traek sender mouseDown paa startpunktet, og hjaelperens stopvej sender mouseUp samme sted
 //    (Input.swift) - et traek KAN altsaa vaere et klik paa startpunktet, uanset laengde og «samme element». Gaet om det
 //    blev omgaaet (genmaalingen, tom ramme). Nu doemmes et traeks STARTPUNKT praecis som et klik: sende-dom, farlige
 //    knapper og adgangskode-sider; skydere og tekstmarkering blokeres ikke af en heuristik.
@@ -730,21 +788,29 @@ function forfader(e) {
   return c && typeof c === 'object' && typeof c.role === 'string' ? c : null;
 }
 
-async function knapErFarlig(name, args, appKlik = null, forhaand = null) {
+async function knapErFarlig(name, args, appKlik = null, forhaand = null, grund = null) {
   const [kx, ky] = klikPunkt(name, args);
   if (KLIK_LIG(name) && Number.isFinite(kx) && Number.isFinite(ky)) {
     try {
+      // C3 (7/12): dommen forbliver true/false (bundet-maal 11a kræver true); grunden lægges i `grund.v` (unread · password-page · nameless ·
+      //    risky-name), så spørgsmålet kan sige hvorfor
       // R27: med `app` er det maalprogrammets eget element (doemt i porten), ikke det oeverste vindue.
       const d = appKlik || forhaand || await callHelper(['at', '--x', String(kx), '--y', String(ky)], { timeout: 8000 });
-      if (!d?.found) return true;
-      // R4 5/11 (Astra): et punkt i en adgangskode-side inde i en browser er lige saa farligt som et adgangskode-program.
-      if (d.password_page) return true;
+      if (!d?.found) { if (grund) grund.v = 'unread'; return true; }
+      // R4 5/11 (review): et punkt i en adgangskode-side inde i en browser er lige saa farligt som et adgangskode-program.
+      if (d.password_page) { if (grund) grund.v = 'password-page'; return true; }
       // Opus R17 O1 (MAALT): forfaderen ERSTATTEDE elementets uvished - et navnloest ikon i en knap «Open» blev ufarligt og klikket
       //    uden spoergsmaal. Nu er dommen MONOTON: elementets egen dom gaelder, og forfaderen kan kun laegge fare oveni.
-      const egen = (navne, rolle) => { const n = navne.filter(harNavn); return n.length ? n.some(x => menuSerFarlig(x)) : kanVaereKnap(rolle); };
+      // C3 review (8/12, BØR 2): begge led maales, og et farligt NAVN (paa elementet eller forfaderen) vinder over «nameless» - et
+      //    navnloest ikon i knappen «Delete» begrundes med navnet, ikke med «no name». Dommen er uaendret: a || b.
+      const egen = (navne, rolle) => { const n = navne.filter(harNavn); const f = n.length ? n.some(x => menuSerFarlig(x)) : kanVaereKnap(rolle);
+        if (f && grund) { const g = n.length ? 'risky-name' : 'nameless'; if (!grund.v || (grund.v === 'nameless' && g === 'risky-name')) grund.v = g; }
+        return f; };
       const c = forfader(d);
-      return egen([d.title, d.description], d.role) || (c ? egen([c.title, c.description], c.role) : false);
-    } catch { return true; }
+      const a = egen([d.title, d.description], d.role);
+      const b = c ? egen([c.title, c.description], c.role) : false;
+      return a || b;
+    } catch { if (grund) grund.v = 'unread'; return true; }
   }
   return false;
 }
@@ -755,7 +821,7 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   let s = null;
   const laes = async () => s ??= await callHelper(['samtale', '--app', appVaerdi(args, bid)], { timeout: 15000 }).catch(() => ({}));
   // Den kontrol et tryk eller klik rammer - slaaet op ÉN gang. `fejl` = opslaget
-  // mislykkedes; saa kan intet bindes, og en afsendelse afvises (runde 4, Astra 2).
+  // mislykkedes; saa kan intet bindes, og en afsendelse afvises (runde 4, review 2).
   let kontrolSvar;
   const kontrol = async () => {
     if (kontrolSvar !== undefined) return kontrolSvar;
@@ -778,13 +844,13 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
     return kontrolSvar;
   };
   // En browser er kun en beskedapp naar vinduet ER en webchat eller webmail. Runde 4
-  // (Astra 2): et tryk kan ramme en knap i et ANDET vindue end det fokuserede, saa
+  // (review 2): et tryk kan ramme en knap i et ANDET vindue end det fokuserede, saa
   // baade det fokuserede vindues titel og kontrollens vindues titel doemmes.
   if (slags === 'browser') {
     const t = await callHelper(['samtale', '--app', appVaerdi(args, bid), '--title-only'], { timeout: 8000 }).catch(() => ({}));
     const k = await kontrol();
     // R7-R10: et klik i en adgangskode-side naar ikke hertil - det afvises foer sende-dommen (med og uden app).
-    // Runde 5 (Astra 2, Fable 1): en kontrol hvis vindue ikke kan laeses, er et ukendt
+    // Runde 5 (review 2, review 1): en kontrol hvis vindue ikke kan laeses, er et ukendt
     // vindue - det doemmes som den fokuserede titel doemmes: fejl-lukket, som en chat.
     const titler = [renTitel(t.window), ...(k ? [k.fejl ? '' : renTitel(k.vindue)] : [])];
     // Kan en titel ikke laeses (eller er den blank/usynlig, R21), ved vi ikke hvad siden er: behandl den som en chat (fejl lukket).
@@ -799,11 +865,11 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   // Et element UDEN navn er kun en mulig send-knap hvis det ER en knap (eller vi
   // ikke ved hvad det er) - ikke et navnloest menupunkt i menulinjen (claim 35, 30/9).
   // Ved et KLIK er et navnloest element kun en mulig send-knap hvis det er en knap eller
-  // et billede - i Electron-apps rammer et klik ofte en navnloes gruppe (Fable R2 2).
+  // et billede - i Electron-apps rammer et klik ofte en navnloes gruppe (review R2 2).
   const navnSender = (navne, rolle = '', klik = false) => {
     const n = navne.filter(harNavn).join(' ').trim();   // R19 B4
     if (n) return SENDE_ORD.test(n);
-    // Runde 3 (Astra 3): en UKENDT rolle er ogsaa ved et klik en mulig send - kun
+    // Runde 3 (review 3): en UKENDT rolle er ogsaa ved et klik en mulig send - kun
     // en KENDT ufarlig rolle (fx AXGroup) er undtaget.
     // ⛔ 2/10: klik-grenen her var en ORD-FOR-ORD kopi af knapErFarlig's
     // kanVaereKnap() (samme mønster genbrugt bevidst). To kopier af samme
@@ -817,7 +883,7 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   let sender = false;
   if (name === 'computer_key') {
     sender = tastSender(args.combo, slags);
-    // Mellemrum trykker paa en knap der har fokus (runde 1, Astra 1).
+    // Mellemrum trykker paa en knap der har fokus (runde 1, review 1).
     if (!sender && /(^|\+)space$/i.test(String(args.combo || ''))) {
       const rolle = String((await laes()).field?.role || '');
       sender = !/^AX(TextArea|TextField|ComboBox|SearchField)$/.test(rolle);
@@ -843,17 +909,17 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   // 1/10: en modtager laest fra samtalens top (og set i chatlisten) vinder over overskrifter.
   const hvem = [...(sam.recipient ? [sam.recipient] : (sam.headings || []))].map(x => String(x || '').trim()).filter(synlig);
   const felt = sam.field || {};
-  // ⛔ Runde 2 (Astra 3): et soegefelt er ikke en besked, og uden kolonnen (feltets
+  // ⛔ Runde 2 (review 3): et soegefelt er ikke en besked, og uden kolonnen (feltets
   //    ramme) er navnene ikke bundet til feltet. Og Send-knappen skal ligge i det
   //    vindue hvis samtale mennesket faar vist.
   const erBeskedfelt = /^AX(TextArea|TextField)$/.test(String(felt.role || '')) && felt.subrole !== 'AXSearchField';
   const tekst = felt.secure || !erBeskedfelt ? null : (typeof felt.value === 'string' && synlig(felt.value) ? felt.value : null);
-  // ⛔ Runde 3 (Astra 2): vinduet SKAL kunne laeses, og Send-kontrollen skal ligge
+  // ⛔ Runde 3 (review 2): vinduet SKAL kunne laeses, og Send-kontrollen skal ligge
   //    paa beskedfeltets raekke - saadan ligger den i chat-apps. Ellers kan knappen
   //    hoere til et andet felt end det hvis tekst mennesket godkendte.
   if (erKontrol) {
     const f = felt.frame, k = knapRamme;
-    // Runde 4 (Astra 2): VED SIDEN AF feltet - samme raekke OG vandret lige ved det
+    // Runde 4 (review 2): VED SIDEN AF feltet - samme raekke OG vandret lige ved det
     // (inde i feltet eller hoejst 160 pt til hoejre). Kun lodret lod en knap langt
     // til hoejre, i et andet felt eller vindue paa samme hoejde, passere.
     const sammeRaekke = f && k && k.y < f.y + f.h + 16 && k.y + k.h > f.y - 16
@@ -868,7 +934,7 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   if (hvem.length && sam.column !== true) {
     return { afvis: 'the name of the conversation could not be tied to the text field (the field\'s position could not be read), so a yes could not be tied to who it goes to. Nothing was sent. Ask the person to send it themselves.' };
   }
-  // ⛔ Runde 1 (Astra 3, Fable P4): kan modtager ELLER tekst ikke laeses, kan et ja
+  // ⛔ Runde 1 (review 3, review P4): kan modtager ELLER tekst ikke laeses, kan et ja
   //    ikke bindes til det der sendes - og en genkontrol af to «ulaeselige» er
   //    ingen kontrol. Saa sendes intet herfra; mennesket kan selv sende.
   if (!hvem.length || !tekst) {
@@ -884,13 +950,33 @@ async function sendeDom(name, args, bid, appKlik = null, forhaand = null) {
   ].join(' ') };
 }
 
-export function hvorforSpoerg(name, args, { usloeretBillede, optagStart }) {
+export function hvorforSpoerg(name, args, { usloeretBillede, optagStart, menuUlaest = false, menuFejl = false, knapGrund = null, filPanelReturn = false }) {
   if (optagStart) return 'Password manager apps are left out, but one opened mid-recording can show for a moment. Password manager pages inside a browser are NOT left out, and password fields elsewhere are NOT blacked out.';
   if (usloeretBillede) return 'Password fields will NOT be blacked out in this image, and the image goes to the agent.';
   if (name === 'computer_space') return 'This changes which desktop you are looking at.';
   if (name === 'computer_quit' || (name === 'computer_window' && args.button === 'close')) return 'Unsaved work in it can be lost.';
+  // C1 (8/12) G2: Return i et fil-panel aabner den markerede fil eller gemmer - og kan erstatte en fil - og hvilket af dem kan ikke
+  //    ses paa tasten. Teksten + « If you allow it, this one action only.» skal kunne staa i ikonets 200 tegn (test/fil-panel.mjs F3 maaler det).
+  if (name === 'computer_type' && filPanelReturn) return 'A line break typed into a file panel presses Return, which opens the highlighted file or saves, and can replace an existing file.';
+  if (name === 'computer_key' && filPanelReturn) return 'Return in a file panel opens the highlighted file or saves, and can replace an existing file - which one cannot be told from the key.';
   if (name === 'computer_key') return 'This key combination can close, quit, delete or interrupt something, depending on the app it lands in.';
-  if (name === 'computer_menu') return 'This looks like it deletes or clears something - a guess from the words in the name. The path above is the part that is certain.';
+  // ⛔ 0.4.2 r2 (uafhaengigt review 20/11, F7): her stod «deletes or clears» - ogsaa om «Edit > Replace» og «Discard
+  //    Changes», som 0.4.2 lod spoerge. Et samtykke til en forkert grund er ikke et samtykke. Teksten skal sammen med
+  //    « If you allow it, this one action only.» kunne staa i ikonets 200 tegn (godkend.js `kort`; knap-ord 23 maaler det).
+  // C2 (7/12, MÅLT i audit-loggen): et punkt, der ikke kunne findes i menuen, fik grunden «This may delete … a guess from its name or
+  //    shortcut». Et samtykke til en forkert grund er ikke et samtykke - nu siger det, at punktet ikke kunne læses.
+  if (name === 'computer_menu' && menuFejl) return 'The app\'s menu could not be read, so the item is treated as one that may delete, close or quit something. The path above is the part that is certain.';
+  if (name === 'computer_menu' && menuUlaest) return 'The item was not found in the app\'s menu, so it is treated as one that may delete, close or quit something. The path above is the part that is certain.';
+  if (name === 'computer_menu') return 'This may delete, clear, discard, replace, close, quit or sign out something - a guess from its name or shortcut. The path above is the part that is certain.';
+  // C3 (7/12, MÅLT: et træk fra Finder spurgte uden grund): et klik eller træk spørger, fordi det under (start)punktet ikke kan udelukkes
+  //    som en farlig knap - nu siger spørgsmålet hvorfor. Hver tekst + « If you allow it, this one action only.» ≤ 200 tegn (knap-ord 23).
+  if ((name === 'computer_click' || name === 'computer_drag') && knapGrund) {
+    const hvor = name === 'computer_drag' ? 'the start of the drag' : 'that point';
+    if (knapGrund === 'password-page') return 'It is on a page that could not be ruled out as a password manager page.';
+    if (knapGrund === 'risky-name') return 'Its name looks like it may delete, clear, discard, replace, close, quit or sign out something - a guess from the name.';
+    if (knapGrund === 'nameless') return `The element under ${hvor} has no name of its own and may be a button, so it cannot be ruled out as one that deletes or closes something.`;
+    return `What is under ${hvor} could not be read, so it is treated as a button that may delete or close something.`;
+  }
   return null;
 }
 
@@ -904,23 +990,23 @@ async function optag(args) {
   if (args.action === 'stop') {
     if (!optagelse) throw new HelperError('nothing is being recorded', 'not-recording');
     const o = optagelse;
-    // ⛔ FABLE 25/9 (runde 2): et stop MENS optagelsen startede, ramte hjaelperen foer
+    // ⛔ REVIEW 25/9 (runde 2): et stop MENS optagelsen startede, ramte hjaelperen foer
     //    den kunne haandtere signalet - filen blev aldrig afsluttet. Vent paa starten.
     await Promise.race([o.startLinje, new Promise(res => setTimeout(res, 40_000))]);
     if (!o.slut) { try { o.barn.kill('SIGINT'); } catch { /* allerede vaek */ } }
     const TIDEN = Symbol('tiden');
     const r = await Promise.race([o.faerdig, new Promise(res => setTimeout(() => res(TIDEN), 40_000))]);
-    // ⛔ Astra 25/9: `optagelse = null` uden at se efter - en NY optagelse startet
+    // ⛔ review 25/9: `optagelse = null` uden at se efter - en NY optagelse startet
     //    mens dette stop ventede, mistede sin reference og kunne ikke stoppes.
     if (optagelse === o) optagelse = null;
     if (r === TIDEN) { try { o.barn.kill('SIGKILL'); } catch {} if (optagelse === o) optagelse = null; throw new HelperError('the recording did not finish within 40 seconds', 'record-timeout'); }
-    // ⛔ FABLE 25/9: en hjaelper der doede uden et ord, blev meldt som «did not finish
+    // ⛔ REVIEW 25/9: en hjaelper der doede uden et ord, blev meldt som «did not finish
     //    within 40 seconds» - efter 0 sekunder. Det er to forskellige ting.
     if (!r) throw new HelperError(`the recording ended without a result; check ${o.sti}`, 'record-failed');
     if (!r.ok) throw new HelperError(`${r.error || 'the recording failed'}${r.path && r.bytes ? ` - the file up to that point: ${r.path}` : ''}`, r.code || 'record-failed');
     const res = textResult({ ...r, note: 'The file is for a person to watch. This server never reads it back.' });
     // Stop er et LAESE-kald, saa den faelles advarsel om en uskrevet udfaldslinje naar
-    // det ikke (Astra 25/9). Slutningen blev skrevet lige foer - kunne den ikke, siges det.
+    // det ikke (review 25/9). Slutningen blev skrevet lige foer - kunne den ikke, siges det.
     if (!loggenKanSkrives()) res.content.push({ type: 'text', text: `Note: the end of this recording could not be written to the audit log at ${AUDIT_PATH}.` });
     return res;
   }
@@ -953,12 +1039,12 @@ async function optag(args) {
         if (j.recording === true) { erStartet = true; startet(j); } else sidste = j;
       }
     });
-    // ⛔ FABLE 25/9, MAALT: en optagelse der stoppede af sig selv (loft, serveren
+    // ⛔ REVIEW 25/9, MAALT: en optagelse der stoppede af sig selv (loft, serveren
     //    vaek, fejl midtvejs) efterlod NUL linjer i loggen, og stop-linjen bar
     //    hverken fil, varighed eller aarsag. Loggen kunne ikke svare paa «hvilken
     //    fil, hvor laenge, hvorfor stoppede den». Slutningen skrives nu HER, det
     //    ene sted alle veje ud af en optagelse passerer - ogsaa stop-kaldet.
-    // ⛔ ASTRA 25/9: 'exit' kan komme FOER stdout er toemt - saa manglede slutlinjen
+    // ⛔ REVIEW 25/9: 'exit' kan komme FOER stdout er toemt - saa manglede slutlinjen
     //    (og med den, loglinjen). 'close' kommer efter.
     barn.on('error', (e) => { sidste = sidste || { ok: false, code: 'spawn-failed', error: String(e.message).slice(0, 200) }; });
     barn.on('close', () => {
@@ -983,13 +1069,13 @@ async function optag(args) {
   if (!f) {
     try { barn.kill('SIGINT'); } catch {}
     const r = await Promise.race([faerdig, new Promise(res => setTimeout(() => res(null), 5_000))]);
-    // ⛔ Astra 25/9: et barn der ignorerede signalet, blev efterladt uden at nogen
+    // ⛔ review 25/9: et barn der ignorerede signalet, blev efterladt uden at nogen
     //    kunne stoppe det. Nu draebes det.
     if (!r) { try { barn.kill('SIGKILL'); } catch {} }
     if (optagelse && optagelse.barn === barn) optagelse = null;
     throw new HelperError(r?.error || 'the recording did not start', r?.code || 'record-failed');
   }
-  // R46 (Astra, MAALT): stoppet under opstarten - processen har faaet SIGINT; svaret maa ikke sige «Recording».
+  // R46 (review, MAALT): stoppet under opstarten - processen har faaet SIGINT; svaret maa ikke sige «Recording».
   if (kaldStoppet()) return errorResult('Stopped: the person pressed «Stop all agents now» while the recording started, so it was stopped again. Ask them in the chat what they want before you continue.');
   record({ tool: 'computer_record', recording: 'started', file: sti, max_seconds: max,
            ...(Number.isInteger(f.displayId) ? { displayId: f.displayId } : {}), excluded_apps: f.excluded_apps || [] });
@@ -997,7 +1083,7 @@ async function optag(args) {
     note: 'Recording. Call computer_record with action "stop" to finish the file.' });
 }
 
-/// ⛔ R17 (Astra + Opus, enige 9/10): navnet fortolkes ÉN gang - af porten. Har porten
+/// ⛔ R17 (review + Opus, enige 9/10): navnet fortolkes ÉN gang - af porten. Har porten
 ///    fundet et KOERENDE program, faar alt efter porten (forhaandstjek, genmaaling og
 ///    levering) det valgte id som `=<id>`: hjaelperen og findProgram slaar saa KUN det
 ///    praecise id op og afviser, hvis programmet er vaek - ingen navne, ingen store/smaa.
@@ -1016,12 +1102,12 @@ const MENU_ROLLER = new Set(['AXPopUpButton', 'AXMenuButton', 'AXComboBox', 'AXM
 const ventSek = () => { const v = Number(process.env.CMCP_WAIT_SEK); return Number.isFinite(v) && v >= 0 ? Math.min(v, 40) : 40; };
 const menuVagt = () => baggrund() && !laanAktivt();
 const menuFlag = (args) => (args.app && menuVagt() ? ['--menu-vagt'] : []);
-// R29 (Astra): kunne nettet ikke se, om en menu aabnede, siges det ogsaa - «ukendt» er aldrig «nej».
+// R29 (review): kunne nettet ikke se, om en menu aabnede, siges det ogsaa - «ukendt» er aldrig «nej».
 const menuNote = (r) => (r?.menu_opened ? ` A menu opened on the person's screen: ${r.why}`
   : r?.menu_check === 'unknown' ? ` Note: ${r.why}.` : '');
 const appArg = (args) => (args[BUNDET] ? `=${args[BUNDET]}` : String(args.app));
 /// Et id serveren selv har i haanden (fx porten maal), i den bundne form naar kaldet er bundet
-/// til netop det id (R18, Astra: sendeportens og vinduernes opslag fik det ubundne id).
+/// til netop det id (R18, review: sendeportens og vinduernes opslag fik det ubundne id).
 const appVaerdi = (args, bid) => (args[BUNDET] && args[BUNDET] === bid ? `=${bid}` : bid);
 
 async function runTool(name, args) {
@@ -1035,6 +1121,7 @@ async function runTool(name, args) {
         screenRecording: r.screenRecording,
         macos: r.macos,
         mode: currentMode(),
+        ...(tilstandAdvarsel() ? { modeWarning: tilstandAdvarsel() } : {}),
         auditLog: AUDIT_PATH,
         background: baggrund(),
         hint: (r.accessibility && r.screenRecording)
@@ -1048,7 +1135,7 @@ async function runTool(name, args) {
       return textResult(await callHelper(a));
     }
     case 'computer_inspect': {
-      // ⛔ OMBYGGET 22/9, fundet af to raadgivere og maalt paa Gustavs IDE:
+      // ⛔ OMBYGGET 22/9, fundet af to raadgivere og maalt paa ejerens IDE:
       //
       //    Standard-dybden 12 stoppede OVER indholdet. I en Electron-app ligger
       //    teksten paa dybde 22-26. Maalt: dybde 12 saa 9 stykker tekst; dybde
@@ -1073,7 +1160,10 @@ async function runTool(name, args) {
           const harTekst = rest.title || rest.value || rest.desc;
           return (harTekst || rest.pressable) && frame ? { ...rest, frame } : rest;
         });
-        return textResult({ app: app0, bundleId: bid0, count: slanke.length, nodes: slanke });
+        return textResult({
+          app: app0, bundleId: bid0, count: slanke.length, nodes: slanke,
+          tree_building: r?.tree_building, note: r?.note,
+        });
       }
       return textResult(somTekst(noder, r));
     }
@@ -1086,7 +1176,7 @@ async function runTool(name, args) {
       });
     }
     case 'computer_learning': {
-      // ⛔ 28/9 (Gustav): «lav en learningsfil som alles computermcp kan opdatere,
+      // ⛔ 28/9 (ejeren): «lav en learningsfil som alles computermcp kan opdatere,
       //    saa vi ser den og kan forbedre computermcp». I dag gav agenten op tre
       //    steder, hvor der fandtes en vej videre - og intet sted blev det skrevet
       //    ned. Filen ligger LOKALT ved siden af revisionsloggen og sendes aldrig
@@ -1243,7 +1333,7 @@ async function runTool(name, args) {
       if (Number.isInteger(args.displayId)) a.push('--display-id', String(args.displayId));
       else if (Number.isInteger(args.display)) a.push('--display', String(args.display));
       const r = await callHelper(a, { timeout: 45000 });
-      // R46 (Astra, MAALT 2,1 s): et usloeret billede der blev stoppet undervejs, udleveres ikke - det er
+      // R46 (review, MAALT 2,1 s): et usloeret billede der blev stoppet undervejs, udleveres ikke - det er
       // skrivende for stoppet, ogsaa naar hjaelperen allerede var i gang.
       if (args.redact === false && kaldAfbrudt()) {
         try { unlinkSync(out); } catch { /* ingen fil */ }
@@ -1300,6 +1390,7 @@ async function runTool(name, args) {
       const soeg = {};
       if (args.title) soeg.title = String(args.title);
       if (args.contains) soeg.contains = String(args.contains);
+      medVindue(args, soeg);
       return textResult(await callHelper(a, { stdin: JSON.stringify(soeg) }));
     }
     case 'computer_focused':
@@ -1322,6 +1413,7 @@ async function runTool(name, args) {
       const soeg = {};
       if (args.title) soeg.title = String(args.title);
       if (args.contains) soeg.contains = String(args.contains);
+      medVindue(args, soeg);
       soeg.text = String(args.text);
       const r = await callHelper(a, { stdin: JSON.stringify(soeg) });
       // Hjaelperen laeser vaerdien TILBAGE bagefter. Kun derfor kan vi sige
@@ -1344,6 +1436,7 @@ async function runTool(name, args) {
       const soeg = {};
       if (args.title) soeg.title = String(args.title);
       if (args.contains) soeg.contains = String(args.contains);
+      medVindue(args, soeg);
       const secs = Number(args.timeout) > 0 ? Number(args.timeout) : 15;
       a.push('--timeout', String(secs));
       if (args.poll) a.push('--poll', String(args.poll));
@@ -1390,21 +1483,21 @@ async function runTool(name, args) {
           scope: 'You do this yourself. Computer MCP does not see what you type, and it is not written to the log.',
           target: hvorIkon, targetBundle: bid
         }, askTimeout());
-        // R46 (Astra, MAALT): stoppet gaar forud for alt - ogsaa et «Done» der kom lige foer stoppet, og et
+        // R46 (review, MAALT): stoppet gaar forud for alt - ogsaa et «Done» der kom lige foer stoppet, og et
         // «ikke spurgt» fordi stoppet kom foer spoergsmaalet. Agenten skal spoerge i chatten.
         if (kaldStoppet()) return errorResult(`Stopped: ${svar.ok ? 'the person pressed Stop all agents now' : svar.grund}. Ask them in the chat what they want before you continue.`);
         if (svar.ikkeSpurgt) {
           return errorResult(`Refused: ${svar.grund}. Nothing was asked and nothing was brought to the front. ` +
             'Tell the person in the chat what you need them to do.');
         }
-        // R39 (Astra + Opus): «venter stadig» er hverken et nej eller et «spoerg ikke igen».
+        // R39 (review + Opus): «venter stadig» er hverken et nej eller et «spoerg ikke igen».
         // R45 (Opus F): et stop er ikke «cancelled - do not ask again»; agenten skal spoerge i chatten.
         const res = textResult(svar.ok
           ? { done: true, hvor: hvorIkon, via: 'menu bar', note: 'The person says it is done. We did not see what was typed, and it is not in the log.' }
           : (svar.venterStadig || svar.andetKald)
             ? { done: false, waiting: true, hvor: hvorIkon, via: 'menu bar', note: svar.grund }
             : { done: false, cancelled: true, hvor: hvorIkon, via: 'menu bar', note: `${svar.grund}. Do not ask again with the same request.` });
-        // ⛔ 7/10 (Astra R10): spoergsmaalet her gik til menulinjen, men maalingen (punkt P)
+        // ⛔ 7/10 (review R10): spoergsmaalet her gik til menulinjen, men maalingen (punkt P)
         //    naaede aldrig loggen - den stod kun paa de veje porten selv spoerger ad.
         //    Den baeres til udfaldslinjen som et usynligt felt, samme moenster som effekten.
         const maaling = tagMaaling();
@@ -1421,10 +1514,10 @@ async function runTool(name, args) {
         const titel = ((w && w.windows) || [])[0]?.title;
         hvor = bid ? (titel ? `${bid} - the window "${String(titel).slice(0, 70)}"` : bid) : null;
       } catch { hvor = null; }
-      // ⛔ R42 (Astra, MAALT): opslagene foer dialogen kan tage tid - et afbrudt kald starter ingen dialog.
+      // ⛔ R42 (review, MAALT): opslagene foer dialogen kan tage tid - et afbrudt kald starter ingen dialog.
       if (kaldAfbrudt()) return errorResult(kaldStoppet() ? 'Stopped: the person pressed «Stop all agents now», so nobody was asked. Ask them in the chat what they want before you continue.' : 'Cancelled: the client cancelled this call, so nobody was asked.');
       const gjort = await askHumanToDo(String(args.message), hvor);
-      // R45 (Astra, MAALT 2,5 s): dialogen lever videre efter et stop (den startes i policy.js, som ikke roeres) -
+      // R45 (review, MAALT 2,5 s): dialogen lever videre efter et stop (den startes i policy.js, som ikke roeres) -
       // saa svaret efter et stop er ikke et «done». Kendt graense: dialogen staar til mennesket lukker den.
       if (kaldAfbrudt()) return errorResult(kaldStoppet() ? 'Stopped: the person pressed «Stop all agents now» while the dialog was open, so its answer does not count. Ask them in the chat what they want before you continue.' : 'Cancelled: the client cancelled this call while the dialog was open, so its answer does not count.');
       // Kun en boolean. Aldrig tekst.
@@ -1463,7 +1556,7 @@ async function runTool(name, args) {
       // ⛔ 10/10 (MAALT): et rul til et program uden punkt bar menneskets markoerplads og landede
       //    ikke bagved - svaret var «Scrolled». Med `app` faar hjaelperen altid et punkt: agentens,
       //    ellers midten af programmets forreste vindue.
-      // ⛔ R28 (Astra): uden `app` doemmer porten rullet ved MARKOEREN - et punkt maa saa ikke sendes,
+      // ⛔ R28 (review): uden `app` doemmer porten rullet ved MARKOEREN - et punkt maa saa ikke sendes,
       //    ellers lander rullet et andet sted end det doemte. Og et halvt punkt kasseres ikke i stilhed.
       if ((args.x !== undefined) !== (args.y !== undefined)) return errorResult('Refused: give both x and y, or neither. Nothing was sent.');
       if (!args.app && args.x !== undefined) return errorResult('Refused: x and y need app - without app the scroll goes where the pointer is, and that is where it was judged. Nothing was sent.');
@@ -1551,9 +1644,9 @@ const STOP_STI = join(dirname(AUDIT_PATH), 'stop.json');
 // R45 (Opus E, MAALT P7): 0 slog hele stoppet fra. Pausen kan kun saettes ned til et gulv paa 5 s.
 const stopSek = () => { const v = Number(process.env.CMCP_STOP_SEK); return Math.max(5, Number.isFinite(v) ? v : 120); };
 let stopRaa = null;     // filens indhold sidst set
-// R45 (Astra, MAALT: +121 s paa uret ophaevede pausen efter 0,9 s): pausens slut maales paa et MONOTONT ur.
+// R45 (review, MAALT: +121 s paa uret ophaevede pausen efter 0,9 s): pausens slut maales paa et MONOTONT ur.
 let pauseSlut = 0;
-// R46 (Astra D): en ny stopfil kan forlaenge pausen, aldrig forkorte den.
+// R46 (review D): en ny stopfil kan forlaenge pausen, aldrig forkorte den.
 const saetPause = (fra) => { pauseSlut = Math.max(pauseSlut, performance.now() + stopSek() * 1000 - Math.max(0, Date.now() - fra)); };
 const laesStop = () => {
   let raa, mtime = Infinity;
@@ -1576,7 +1669,7 @@ const stopSet = () => {
   if (Date.now() - fra > stopSek() * 1000) return;   // et gammelt stop
   saetPause(fra);
   const n = stopAlleKald();
-  // R46 (Astra B): et stop tager ogsaa ethvert «ja for resten af sessionen» tilbage.
+  // R46 (review B): et stop tager ogsaa ethvert «ja for resten af sessionen» tilbage.
   resetSession(); glemSessionsProgrammer();
   const draebt = afbrydSkaermKald();
   laanHaandtag?.();
@@ -1611,7 +1704,7 @@ async function haandterKald(request) {
   }
   // S2b-2: under et skaermlaan er Esc alene MENNESKETS stoptast (tag skaermen tilbage + stop alle). Et GLOBALT Esc
   //    fra en agent ville ramme genvejen - til programmets koe (`app`) rammer det ikke genvejen.
-  // R53 (Opus + Astra, MAALT): «fn+escape», «+escape», «escape+», «++EsC++» slap forbi; kombinationen deles nu som
+  // R53 (Opus + review, MAALT): «fn+escape», «+escape», «escape+», «++EsC++» slap forbi; kombinationen deles nu som
   //    hjaelperen goer (tasten er esc/escape, eneste modifikator hoejst fn). Og en ANDEN agents server kender ikke
   //    laanet (laanAktivt er pr. server) - derfor afvises et globalt Esc ALTID: brug `app`.
   const escDele = String(args.combo ?? '').toLowerCase().split('+').map(x => x.trim()).filter(Boolean);
@@ -1620,9 +1713,9 @@ async function haandterKald(request) {
     record({ tool: name, decision: 'denied', reason: 'a global Esc can be the person\'s stop key during a screen loan' });
     return errorResult("Refused: Esc on its own is not sent to the whole Mac - during a screen loan it is the person's key to take the screen back and stop all agents. Send Esc to the app instead: computer_key with `app`.");
   }
-  // README lover «every call». Et ukendt vaerktoej er ogsaa et kald (Fable 25/9).
+  // README lover «every call». Et ukendt vaerktoej er ogsaa et kald (review 25/9).
   if (!tool) {
-    // ⛔ Astra 25/9: navnet stod ordret i loggen - det er modellens tekst.
+    // ⛔ review 25/9: navnet stod ordret i loggen - det er modellens tekst.
     record({ tool: 'unknown', name: fingerprint(String(name)), decision: 'denied', reason: 'unknown tool' });
     return errorResult(`Unknown tool: ${name}`);
   }
@@ -1645,7 +1738,7 @@ async function haandterKald(request) {
     return errorResult(`Refused: ${skemaFejl}. Nothing was sent to the Mac.`);
   }
 
-  // ⛔ Runde 4 (Astra 1): laanets tilstand tages ved KALDETS START - foer den
+  // ⛔ Runde 4 (review 1): laanets tilstand tages ved KALDETS START - foer den
   //    foerste vagt hvis udfald afhaenger af laanet (aktiv-program-vagten laeser
   //    baggrund()). Lige foer handlingen skal tilstanden vaere den samme; er et laan
   //    sluttet, begyndt eller skiftet undervejs, sker handlingen ikke.
@@ -1696,14 +1789,14 @@ async function haandterKald(request) {
         try { r = await callHelper(['resolve-app', '--app', targetBundleId], { timeout: 15000 }); } catch {}
         if (r?.bundleId !== targetBundleId) {
           const grund = `open_app needs the exact bundle id - '${targetBundleId}' ${r?.bundleId ? `resolves to ${r.bundleId}` : 'is not an installed app'}`;
-          // Loggen faar en fast grund - aldrig modellens streng (Astra 25/9).
+          // Loggen faar en fast grund - aldrig modellens streng (review 25/9).
           record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(),
                    target: r?.bundleId || null, decision: 'denied', asked: false, reason: 'open_app needs the exact bundle id' });
           return errorResult(`Refused: ${grund}. Pass the bundle id itself. Nothing was done.`);
         }
       }
     }
-    // ⛔ FABLE 24/9: et LUKKET program findes ikke blandt de koerende, saa
+    // ⛔ REVIEW 24/9: et LUKKET program findes ikke blandt de koerende, saa
     //    `computer_launch` blev altid «ukendt maal» og afvist - vaerktoejet
     //    kunne ikke det ene det er til. Hjaelperen svarer nu med det bundle-id
     //    starten ville ramme, ad samme opslag, uden at starte noget. En aeldre
@@ -1713,6 +1806,20 @@ async function haandterKald(request) {
         const r = await callHelper(['resolve-app', '--app', String(args.app)], { timeout: 15000 });
         targetBundleId = r.bundleId || null;
       } catch { targetBundleId = null; }
+    }
+  }
+
+  // C1 (8/12) G1: macOS kan koere ÉN panel-proces pr. vaertsprogram med samme id (som Autoudfyld, R18). Leveringen gaar til id'et, og
+  //    hjaelperen tager den FOERSTE proces med det (Accessibility.swift appOpslag) - ikke nødvendigvis den der staar foran personen.
+  //    Er der to eller flere, afvises en tast eller tekst til id'et, og processerne navngives. Listen er den porten lige har hentet.
+  if ((name === 'computer_key' || name === 'computer_type') && args.app && targetBundleId === PANEL_ID && currentMode() !== 'readonly') {
+    const paneler = filPaneler();
+    if (paneler.length >= 2) {
+      const navne = paneler.map(p => `${String(p.name || PANEL_ID).replace(/[\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 80)}${Number.isInteger(p.pid) ? ` (pid ${p.pid})` : ''}`).join(', ');
+      const grund = `${paneler.length} file panel processes run with the same id, and a key or text for that id goes to the first of them`;
+      record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(), target: targetBundleId,
+               decision: 'denied', asked: false, reason: `file panel: ${grund}` });
+      return errorResult(`Refused: ${grund}, which may not be the panel in front of the person: ${navne}. Nothing was sent, and nobody was asked. Close the panel you do not need, or ask the person to do this step.`);
     }
   }
 
@@ -1726,24 +1833,34 @@ async function haandterKald(request) {
   //    Tjekket foer OG efter opslaget: ikonet er ikke altid startet, og et
   //    ukendt navn ender ellers som «ukendt maal», som et menneske kan sige ja til.
   // Normaliseret som opslaget selv (trim + smaa bogstaver), og alle ikonets navne.
-  const IKON_NAVNE = new Set([STATUS_IKON_ID, 'computer mcp', 'cmcp-status', 'computermcpstatus']);
+  // 7/11 (the owner: «yes, hardening»): the remote panel is a control surface too - its Approve, Terminal and STOP
+  //    must never be pressed by an agent, remote ChatGPT included.
+  const IKON_NAVNE = new Set([STATUS_IKON_ID, 'computer mcp', 'cmcp-status', 'computermcpstatus',
+    'dk.agent360.computer-mcp.remote', 'computer mcp remote', 'computermcpremote']);
   const erIkonet = (v) => !!v && IKON_NAVNE.has(String(v).trim().toLowerCase());
+  // 25/11 (kernens proevesaet, claims 6e MAALT paa ejerens Mac): et nej til panelet skrev statusikonets ID i revisionslinjen og
+  //    kaldte panelet «status icon». Linjen baerer nu det kanoniske ID paa det, der blev ramt, og grunden navngiver det.
+  //    (IKON_NAVNE staar som én liste med vilje: remote/panel-overview.js laeser den fra kilden.)
+  const PANEL_NAVNE = new Set(['dk.agent360.computer-mcp.remote', 'computer mcp remote', 'computermcpremote']);
+  const ikonetsMaal = (v) => PANEL_NAVNE.has(String(v).trim().toLowerCase())
+    ? { id: 'dk.agent360.computer-mcp.remote', navn: 'the Computer MCP Remote panel' }
+    : { id: STATUS_IKON_ID, navn: 'the Computer MCP status icon' };
 
-  // ⛔ FABLE (23/9): vagten nedenfor ser paa `args.app` eller det FORRESTE
+  // ⛔ REVIEW (23/9): vagten nedenfor ser paa `args.app` eller det FORRESTE
   //    program. Et koordinatklik navngiver intet, og et statusikon er aldrig
   //    forrest - saa et klik paa ikonets egen menu gik udenom, og der kunne
   //    trykkes «Deny» eller «Hide this icon» paa et andet menneskes vegne.
   //    Nu spoerger vi macOS hvem der ejer punktet, foer vi klikker paa det.
   // Tastatur-input der uden app gaar i den globale stroem - til det forreste program.
-  // set_value uden app skriver i det felt der har fokus NAAR hjaelperen koerer (Fable 25/9).
+  // set_value uden app skriver i det felt der har fokus NAAR hjaelperen koerer (review 25/9).
   const GLOBALT_INPUT = new Set(['computer_type', 'computer_key', 'computer_paste', 'computer_set_value']);
   // Hvad laa under punkterne da porten vurderede? Genmaales inde i laasen.
   let koordinatPunkter = null, koordinatEjereFoer = null;
-  // R9d (Astra R9-1/R9-2, MAALT): et klik uden app blev slaaet op op til fem gange, og hver dom brugte sit eget opslag -
+  // R9d (review R9-1/R9-2, MAALT): et klik uden app blev slaaet op op til fem gange, og hver dom brugte sit eget opslag -
   //    saa «vault» i ét og «OK-knap» i et andet gav et klik uden ja (ogsaa i browsere uden for beskedlisten). Nu doemmer
   //    ÉT opslag alt (ejer, sende-dom, farlig-knap-dom), og genmaalingen under laasen binder ja'et til samme side.
   let koordinatOpslag = null;
-  // R10c/R11 (Opus R10-O1, Astra R11): et traek kan vaere et klik paa startpunktet. Begge ender doemmes for adgangskode-sider,
+  // R10c/R11 (Opus R10-O1, review R11): et traek kan vaere et klik paa startpunktet. Begge ender doemmes for adgangskode-sider,
   //    og startpunktets opslag er dommens (koordinatOpslag), saa sende-dom og knap-dom gaelder det som et klik.
   let koordinatVaultPunkt = null; const traekEnder = [];
   // ⛔ Runde 2: `computer_double_click` og `computer_right_click` stod her, men
@@ -1768,12 +1885,13 @@ async function haandterKald(request) {
       if ((name === 'computer_click' || name === 'computer_drag') && !vedMarkoer && ejer?.password_page === true && !koordinatVaultPunkt) koordinatVaultPunkt = ejer;
       if (name === 'computer_drag') traekEnder.push(ejer);
       // Vindues-stakken over punktet: klikket rammes af vindues-serveren, ikke af
-      // tilgaengeligheds-laget. Alle kandidater vurderes (Fable, runde 2).
+      // tilgaengeligheds-laget. Alle kandidater vurderes (review, runde 2).
       for (const u of (Array.isArray(ejer?.under) ? ejer.under : [])) if (typeof u === 'string' && u && !ejere.includes(u)) ejere.push(u);
       if (ejere.some(erIkonet)) {
-        const grund = 'that point belongs to the Computer MCP status icon';
+        const ramt = ikonetsMaal(ejere.find(erIkonet));
+        const grund = `that point belongs to ${ramt.navn}`;
         record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(),
-                 target: STATUS_IKON_ID, decision: 'denied', asked: false, reason: grund });
+                 target: ramt.id, decision: 'denied', asked: false, reason: grund });
         return errorResult(`Refused: ${grund}. It is where the person watches the agents and answers them; an agent may not click in it.`);
       }
     }
@@ -1787,7 +1905,7 @@ async function haandterKald(request) {
     // ⛔ 7/10 (panel R8, punkt I): et ukendt ejer-opslag spurgte mennesket - og
     //    genmaalingen lige foer handlingen (maalErStadigForsvarligt) afviste saa det
     //    samme opslag EFTER ja'et. Et spildt samtykke. Nu afvises det her, uden at
-    //    spoerge. Bevidst stramning (Astra R8): kun et andet opslag, der tilfaeldigvis
+    //    spoerge. Bevidst stramning (review R8): kun et andet opslag, der tilfaeldigvis
     //    lykkedes, kunne foer naa igennem. Readonly faar sin egen grund fra decide.
     if (ejerUkendt && currentMode() !== 'readonly') {
       record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(),
@@ -1814,7 +1932,7 @@ async function haandterKald(request) {
     return errorResult(`Refused: ${grund}. Stop it first with action "stop".`);
   }
   // Et skaerm-id er et 32-bit tal fra computer_displays. -1 naaede hjaelperen og
-  // crashede den - EFTER mennesket havde sagt ja (Fable 25/9).
+  // crashede den - EFTER mennesket havde sagt ja (review 25/9).
   if (name === 'computer_record' && args.action === 'start' && args.displayId !== undefined
       && !(args.displayId >= 0 && args.displayId <= 0xFFFFFFFF)) {
     const grund = 'displayId is not a display id - take it from computer_displays';
@@ -1822,21 +1940,22 @@ async function haandterKald(request) {
     return errorResult(`Refused: ${grund}. Nothing was recorded.`);
   }
 
-  if (name === 'computer_set_value' && !args.app && (args.role || args.title || args.contains)) {
-    const grund = 'set_value with role/title/contains but no app searches every app, so the gate cannot know which app it would write in';
+  if (name === 'computer_set_value' && !args.app && (args.role || args.title || args.contains || args.window)) {
+    const grund = 'set_value with role/title/contains/window but no app searches every app, so the gate cannot know which app it would write in';
     record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(), decision: 'denied', reason: grund });
     return errorResult(`Refused: ${grund}. Name the app with \`app\` and call it again.`);
   }
 
   if (tool.tier !== TIER.READ && (erIkonet(args.app) || erIkonet(targetBundleId))) {
-    const grund = 'the Computer MCP status icon can never be the target of an action';
+    const ramt = ikonetsMaal(erIkonet(args.app) ? args.app : targetBundleId);
+    const grund = `${ramt.navn} can never be the target of an action`;
     record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(),
-             target: STATUS_IKON_ID, decision: 'denied', asked: false, reason: grund });
+             target: ramt.id, decision: 'denied', asked: false, reason: grund });
     return errorResult(`Refused: ${grund}. It is where the person watches the agents and answers them; an agent may not press anything in it.`);
   }
 
   // R17: fra her rammer alt det koerende program porten vurderede - se appArg.
-  //    Ogsaa et usloeret skaermbillede, som porten vurderer som en skrivning (R18, Astra).
+  //    Ogsaa et usloeret skaermbillede, som porten vurderer som en skrivning (R18, review).
   if (args.app && koerendeMaal && koerendeMaal === targetBundleId
       && (tool.tier !== TIER.READ || (name === 'computer_screenshot' && args.redact === false))) args[BUNDET] = koerendeMaal;
 
@@ -1973,7 +2092,7 @@ async function haandterKald(request) {
 
   if (baggrund() && KAN_STILLES.has(name) && !kaldErStille(name, args)) {
     const t = TOOL_BY_NAME.get(name);
-    // 1/10 (Astra): de tre launch-afvisninger i loggen sagde «no app named», men alle
+    // 1/10 (review): de tre launch-afvisninger i loggen sagde «no app named», men alle
     // havde et program - de manglede `background: true`. Grunden siger nu det rigtige.
     const grund = name === 'computer_launch'
       ? 'background mode: started without background: true, so it would bring the app to the front'
@@ -2083,7 +2202,7 @@ async function haandterKald(request) {
         ? `Refused: ${appKlik.why}. Nothing was done, and nobody was asked. Clicking the same point again gives the same answer - find the element with computer_find in ${args.app} and use computer_press on it instead.`
         : `Refused: that point is not inside a window of ${args.app}, so the click would land nowhere it was judged. Nothing was done, and nobody was asked. Locate the element with computer_find in that app and use its centre.`);
     }
-    // ⛔ R4 5/11 (Astra): et klik i en adgangskode-side inde i en browser (hjaelperens `at` siger password_page)
+    // ⛔ R4 5/11 (review): et klik i en adgangskode-side inde i en browser (hjaelperens `at` siger password_page)
     //    behandles som et adgangskode-program: intet klikkes, og personen skal goere det selv.
     if (appKlik.password_page) {
       record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(), target: targetBundleId,
@@ -2101,7 +2220,7 @@ async function haandterKald(request) {
     }
     args[KLIK_VINDUE] = appKlik.window_number;
   }
-  // ⛔ R10 (Astra R8-R10, MAALT): et ja til et BLINDT klik i en adgangskode-side kunne ikke bindes til siden - pid, ramme og
+  // ⛔ R10 (review R8-R10, MAALT): et ja til et BLINDT klik i en adgangskode-side kunne ikke bindes til siden - pid, ramme og
   //    note overlever en navigation eller et nyt element paa samme plads, og hjaelperen udleverer (med vilje) intet om siden.
   //    Saa et klik uden app i en adgangskode-side - genkendt eller ikke udelukket - afvises nu, som et klik MED app: ingen
   //    spoerges, intet klikkes, og personen tager trinnet selv. Doemt paa ét opslag (ejeren), i alle browsere.
@@ -2113,7 +2232,7 @@ async function haandterKald(request) {
     return errorResult(`Refused: ${name === 'computer_drag' ? 'a point of that drag' : 'that point'} is inside ${kendt ? 'a password manager page' : 'a page that could not be ruled out as a password manager page'} (${koordinatOpslag.app || targetBundleId || 'a browser'}). `
       + `Like password manager apps, it is never clicked by an agent. Nothing was done, and nobody was asked; ask the person to do this step with computer_ask_user.`);
   }
-  // ⛔ R12 (Astra, MAALT): samtykkets maal er det FARLIGSTE program under begge ender (fx Terminal), men det er STARTPUNKTET,
+  // ⛔ R12 (review, MAALT): samtykkets maal er det FARLIGSTE program under begge ender (fx Terminal), men det er STARTPUNKTET,
   //    der klikkes paa. Et traek fra en Chrome-Send til Terminal fik derfor ingen sende-dom. Nu doemmer sende-dommen (og dens
   //    genmaaling) altid startpunktets ejer; samtykket gaelder stadig det farligste program.
   const sendeBid = (KLIK_LIG(name) && !args.app && koordinatOpslag?.bundleId) ? koordinatOpslag.bundleId : targetBundleId;
@@ -2121,20 +2240,32 @@ async function haandterKald(request) {
   if (sende?.afvis) {
     record({ tool: name, tier: tool.tier, args: scrubArgs(args), mode: currentMode(), target: targetBundleId,
              decision: 'denied', asked: false, reason: `send port: ${sende.afvis}` });
-    return errorResult(`Refused: ${sende.afvis}\n\nNothing was typed.`);
+    // C1 (8/12): vagten rammer ogsaa en Return til Chrome, naar et panel daekker vinduet (titlen kan ikke laeses). Vagten lempes IKKE;
+    //    svaret peger paa ruten der virkede (panelets egen proces, hvor Return spoerger).
+    const panelHint = beskedSlags(sendeBid) === 'browser' ? filPanelHint(args.app || sendeBid) : '';
+    return errorResult(`Refused: ${sende.afvis}\n\nNothing was typed.` + (panelHint ? `\n\n${panelHint}` : ''));
   }
 
   const menuFarlig = name === 'computer_menu' && effektivTier !== TIER.READ
     && (menuSerFarlig(args.path) || await menuGenvejErFarlig(appArg(args), args.path));
   // Elementet under (start)punktet, som knap-dommen og samtykket gaelder (med app: maalprogrammets eget opslag).
   const knapEl = KLIK_LIG(name) ? (appKlik || koordinatOpslag || null) : null;
+  const knapGrundUd = {};   // C3: knapErFarlig skriver grunden her (dommen selv er true/false)
   const knapFarlig = effektivTier !== TIER.READ && !kunLaes && (
     name === 'computer_press' ? !!trykDom?.farlig
-    : KLIK_LIG(name) ? await knapErFarlig(name, args, appKlik, koordinatOpslag) : false);
+    : KLIK_LIG(name) ? await knapErFarlig(name, args, appKlik, koordinatOpslag, knapGrundUd) : false);
 
-  // R47 (Astra): hvilket sessionssamtykke fandtes FOER dette kalds spoergsmaal - saa et stoppet kalds sene ja kun
+  // C1 (8/12) G2: Return/Enter (ogsaa med modifikator) til fil-panelets proces spoerger HVER gang, ogsaa i allow - panelet kan ikke sige, om
+  //    Return betyder Aabn, Gem eller Erstat. Navigation (escape, pile) er fri.
+  const filPanelReturn = name === 'computer_key' && targetBundleId === PANEL_ID && erReturnTast(args.combo);
+  // C1 review (8/12): et linjeskift i computer_type er ogsaa Return - uden dette gik «navn\n» uden om G2.
+  const filPanelTypeReturn = name === 'computer_type' && targetBundleId === PANEL_ID && /[\r\n]/.test(String(args.text ?? ''));
+  // R47 (review): hvilket sessionssamtykke fandtes FOER dette kalds spoergsmaal - saa et stoppet kalds sene ja kun
   // tager det tilbage, DET selv gav, og ikke et nyere ja mennesket har givet et andet kald imens.
   const sessionFoer = { global: isSessionGranted(), programmer: new Set(sessionsProgrammer()) };
+  // C2/C3-rest (8/12): grunden regnes én gang - spoergsmaalet og agentens svar bruger samme tekst.
+  const spoergGrund = hvorforSpoerg(name, args, { usloeretBillede, optagStart, menuUlaest: menuFarlig === 'unread', menuFejl: menuFarlig === 'fejl',
+                                                  knapGrund: knapFarlig ? (knapGrundUd.v || null) : null, filPanelReturn: filPanelReturn || filPanelTypeReturn });
   const verdict = name === 'computer_ask_user'
     ? (currentMode() === 'readonly'
         ? { allow: false, asked: false,
@@ -2164,6 +2295,7 @@ async function haandterKald(request) {
         // derfor ikke port, selv om de ligner hinanden.
         alwaysAsk: menuFarlig || knapFarlig
                 || (name === 'computer_key' && tastSerFarlig(args.combo))
+               || filPanelReturn || filPanelTypeReturn
                || (name === 'computer_window' && args.button === 'close')
                || name === 'computer_quit'
                // Et Space-skift flytter det mennesket KIGGER paa. Det er ikke
@@ -2173,13 +2305,12 @@ async function haandterKald(request) {
                || usloeretBillede
                || optagStart
                || !!sende,
-        hvorfor: sende ? 'A message to a real person cannot be taken back. This yes covers this one message only.'
-                       : hvorforSpoerg(name, args, { usloeretBillede, optagStart })
+        hvorfor: sende ? 'A message to a real person cannot be taken back. This yes covers this one message only.' : spoergGrund
       });
 
   // R48 (Opus): tilbagekaldelsen ligger LIGE efter decide - foer logvagten nedenfor, som ellers kunne returnere
   //    og lade et stoppet kalds sene ja beholde sit samtykke.
-  // R46 (Astra B, MAALT): et ja i en dialog der kom EFTER stoppet, maa ikke efterlade sessionssamtykke
+  // R46 (review B, MAALT): et ja i en dialog der kom EFTER stoppet, maa ikke efterlade sessionssamtykke
   // (policy.js saetter det; den roeres ikke) - det tages tilbage her, og handlingen stoppes af sidste kontrol.
   // Kun naar DETTE kalds eget spoergsmaal fik et ja (verdict.asked + allow): et sent nej, eller et ja fra en
   // tidligere session, roerer intet. policy.js kan kun glemme ALLE programmer (den aendres ikke) - kendt graense:
@@ -2226,7 +2357,7 @@ async function haandterKald(request) {
     const slut = Date.now() + Math.min(ventSek() * 1000, restMs());
     pauseLinje = statusVenter(`Waiting for you to pause - ${liveTekst(name, args)}`);
     while (laanAktivt() && laanOejeblik() === vedDom && Date.now() < slut && !kaldAfbrudt()) {
-      // ⛔ 7/10 (Astra R10, MAALT 6,7 s): hvert opslag fik hele sin frist paa 2 s - ogsaa
+      // ⛔ 7/10 (review R10, MAALT 6,7 s): hvert opslag fik hele sin frist paa 2 s - ogsaa
       //    det sidste, der startede lige foer loftet. Nu faar det hoejst resttiden.
       const tilbage = slut - Date.now();
       if (tilbage < 100) return;
@@ -2245,7 +2376,7 @@ async function haandterKald(request) {
   let stopVenter = false;   // R42: stoppet fordi mennesket er der (eller ukendt) - «Waiting», ikke et afslag
   let stopTilbage = false;  // R2: mennesket tog skaermen tilbage, mens skridtet ventede - et STOP, ikke «call it again»
   const maalErStadigForsvarligt = async () => {
-    // (Runde 1, Astra 4: «laanet sluttede mens kaldet ventede» haandhaeves nu af
+    // (Runde 1, review 4: «laanet sluttede mens kaldet ventede» haandhaeves nu af
     //  laanVedDom lige foer handlingen - én vagt for alle skrivende kald.)
     // ⛔ Sikkerhedsgennemgangen runde 2 (24/9): punktets ejer blev slaaet op
     //    FOER porten, foer spoergsmaalet og foer programlaasen - som kan vente
@@ -2278,13 +2409,13 @@ async function haandterKald(request) {
         // spoergsmaalet (se KOORDINAT_VAERKTOEJ-blokken). Staar som forsvar i dybden,
         // hvis den tidlige afvisning nogensinde fjernes. Ingen proeve naar grenen nu:
         // klik-ejer 9a/9b standser ved den tidlige afvisning (mutant I1 viser at uden
-        // den naar et klik igennem efter et ja - Astra R10).
+        // den naar et klik igennem efter et ja - review R10).
         const farlig = nu.find(b => ALWAYS_ASK_APPS.has(b) || SPOERG_PR_SESSION.has(b));
         if (farlig) return `the window under that point was unknown when it was approved, and it is now ${farlig}`;
       } else if (somMaengde(nu) !== somMaengde(koordinatEjereFoer)) {
         return `the window under that point changed while the agent waited (was ${koordinatEjereFoer.join(', ')}, now ${nu.join(', ')})`;
       }
-      // R12 (Astra, MAALT): ejerne blev sammenlignet som en MAENGDE - byttede start og slut plads, passerede det, og startpunktet
+      // R12 (review, MAALT): ejerne blev sammenlignet som en MAENGDE - byttede start og slut plads, passerede det, og startpunktet
       //    var nu en Send. Startpunktets ejer skal vaere den samme som ved dommen.
       if (koordinatOpslag && nuKoordinat && nuKoordinat.bundleId !== koordinatOpslag.bundleId) {
         return `the app under the start point changed while the agent waited (was ${koordinatOpslag.bundleId}, now ${nuKoordinat.bundleId})`;
@@ -2294,7 +2425,7 @@ async function haandterKald(request) {
         return 'the point is now inside a password manager page, or one that could not be ruled out, which is never clicked by an agent - ask the person to do this step with computer_ask_user';
       }
     }
-    // ⛔ ASTRA 25/9 (Critical): tastatur-input UDEN app lander i det program
+    // ⛔ REVIEW 25/9 (Critical): tastatur-input UDEN app lander i det program
     //    der er forrest NAAR det sendes - men blev vurderet paa det der var
     //    forrest ved vurderingen. Skiftede mennesket til Passwords eller en
     //    terminal mens kaldet ventede (dialog, programlaas), fik den nye
@@ -2305,14 +2436,14 @@ async function haandterKald(request) {
         return `the app in front changed while the agent waited (was ${targetBundleId || 'unknown'}, now ${nu || 'unknown'}), so the keystrokes would land somewhere that was not approved`;
       }
     }
-    // ⛔ Genkontrol under laasen (dommen 28/9, Astras krav): mellem ja'et og
+    // ⛔ Genkontrol under laasen (dommen 28/9, reviewets krav): mellem ja'et og
     //    handlingen kan feltet eller samtalen have skiftet. Det mennesket
     //    godkendte skal vaere det der sendes - ellers sendes intet.
-    // ⛔ Runde 1 (Astra 2): genkontrollen koerte kun naar den foerste dom var «send»
+    // ⛔ Runde 1 (review 2): genkontrollen koerte kun naar den foerste dom var «send»
     //    - et klik der pegede paa Attach ved dommen og paa Send under laasen, gik
     //    igennem. Nu doemmes der ALTID igen hvor noget kan sende, og dommen skal
     //    vaere den samme: hvem, hvad og om det sender.
-    // ⛔ R6 (Astra, MAALT i hukommelsen): adgangskode-genkontrollen laa INDE i beskedSlags - serverens browserliste er
+    // ⛔ R6 (review, MAALT i hukommelsen): adgangskode-genkontrollen laa INDE i beskedSlags - serverens browserliste er
     //    kortere end hjaelperens (Chrome Beta, Chrome for Testing, Firefox Nightly gik uden genkontrol). Nu for ALLE
     //    app-klik: skiftede punktet til en adgangskode-side, mens der blev ventet, klikkes der ikke.
     let nuKlik = null;
@@ -2336,10 +2467,10 @@ async function haandterKald(request) {
         return 'what would be sent changed after the person approved it - who it goes to or what it says - so it was not sent';
       }
     }
-    // R13 (Astra R12, MAALT): farlig-knap-dommen blev kun taget foer ventetiden. Var punktet «OK» ved dommen (intet
+    // R13 (review R12, MAALT): farlig-knap-dommen blev kun taget foer ventetiden. Var punktet «OK» ved dommen (intet
     //    spoergsmaal, eller et ja til et almindeligt klik) og «Delete» under laasen, blev der klikket. Nu doemmes knappen
     //    igen paa det GENMAALTE punkt (intet nyt opslag): er den blevet farlig, klikkes der ikke.
-    // R14 (Astra R13-3, MAALT): med app i en browser slaas punktet op TO gange under laasen (adgangskode- og sende-genkontrollen);
+    // R14 (review R13-3, MAALT): med app i en browser slaas punktet op TO gange under laasen (adgangskode- og sende-genkontrollen);
     //    dommen brugte det foerste, saa [OK, OK, Delete] klikkede. Nu doemmes HVERT genmaalt opslag - er et af dem farligt, klikkes der ikke.
     // Foer npm (Opus R13 N15, MAALT): et ja til «Delete» klikkede paa «Erase all», naar knappen skiftede under laasen. Var knappen
     //    farlig og godkendt, skal den samme knap (navn og rolle) staa der i HVERT genmaalt opslag - ellers klikkes der ikke.
@@ -2354,13 +2485,13 @@ async function haandterKald(request) {
       let blevFarlig = false;
       for (const igenPunkt of igenPunkter) if (await knapErFarlig(name, args, igenPunkt)) { blevFarlig = true; break; }
       if (blevFarlig) {
-        return 'what is under that point changed while the agent waited into something that looks like it deletes, clears, quits or signs out (or a button whose name can no longer be read) - that is not what was approved, so nothing was done';
+        return 'what is under that point changed while the agent waited into something that looks like it deletes, clears, discards, replaces, closes, quits or signs out (or a button whose name can no longer be read) - that is not what was approved, so nothing was done';
       }
     }
     // ⛔ B5 (29/9, panelet): med laant skaerm TAGER agenten ikke skaermen fra et
     //    menneske der bruger den. Input efter vores egen sidste handling er et
     //    menneske (vores egne tastetryk taeller ikke) - saa venter agenten.
-    // ⛔ Runde 1 (Astra 5, Fable F2): gaelder ALLE skrivende kald under laanet -
+    // ⛔ Runde 1 (review 5, review F2): gaelder ALLE skrivende kald under laanet -
     //    ogsaa de stille med `app`, der ellers kunne skrive i det felt mennesket
     //    sidder i. Og: vores egen sidste haendelse ligger FOER sidsteEgenHandling
     //    (hjaelperen maaler 120 ms efter), saa alt input nyere end den er ikke vores.
@@ -2371,7 +2502,7 @@ async function haandterKald(request) {
       if (!(idle >= 0)) return 'whether the person is using the machine could not be read just before acting';
       const sidenEgen = (Date.now() - sidsteEgenHandling) / 1000;
       // Hvor nyligt input taeller som «mennesket er her» (standard 1,5 s).
-      // Kan kun HAEVES (runde 5, Fable 2): en knap der kan slaa menneske-vagten fra, er ingen vagt.
+      // Kan kun HAEVES (runde 5, review 2): en knap der kan slaa menneske-vagten fra, er ingen vagt.
       const graense = Math.max(1.5, Number(process.env.CMCP_MENNESKE_SEK) || 0);
       if (idle < Math.min(graense, sidenEgen)) {
         stopVenter = true;
@@ -2398,7 +2529,7 @@ async function haandterKald(request) {
     }
     if (!(verdict.allow && verdict.asker === 'menubar' && baggrund() && args.app
           && ROERER_I_PROGRAMMET.has(name))) return null;
-    // R43 (Astra, MAALT 66 s): ogsaa dette opslag tager af kaldets budget; ukendt er ikke «ok».
+    // R43 (review, MAALT 66 s): ogsaa dette opslag tager af kaldets budget; ukendt er ikke «ok».
     const nu = await resolveAppStrict(appArg(args), Math.min(15000, restMs()));
     if (nu && !nu.active && nu.bundleId === targetBundleId) return null;
     return nu?.active
@@ -2414,6 +2545,13 @@ async function haandterKald(request) {
     //    ikke af et moenster paa grundens ordlyd. Et navn kan ikke baere en regel.
     // R39 (Opus): «venter stadig» er ikke et afslag - ikke i koeen, ikke «try something else».
     // R45 (Opus F): et spoergsmaal trukket tilbage af «Stop all agents now» er ikke et nej, og det hoerer ikke i koeen.
+    // C2/C3-rest (8/12, lovet Browser MCP 7/12): agenten fik kun portens grund («the person did not answer» o.l.) og kunne ikke planlaegge
+    //    uden om. Nu faar den SAMME grund som spoergsmaalet - kun for menu, knap og fil-panel (C1-C3), og kun naar kaldet krævede et
+    //    menneske (spurgt eller sat i koe). En tast afvist for manglende samtykke faar ingen falsk grund.
+    const altidGrund = (menuFarlig || knapFarlig || filPanelReturn || filPanelTypeReturn) && (verdict.asked || verdict.koe) ? spoergGrund : null;
+    const menuRaad = name === 'computer_menu' && (menuFarlig === 'unread' || menuFarlig === 'fejl')
+      ? ' Call computer_menus on the app to see the paths it really has.' : '';
+    const hvorforLinje = altidGrund ? `\nWhy it needs the person's yes: ${altidGrund}${menuRaad}` : '';
     if (kaldStoppet()) {
       return errorResult(`Stopped: the person pressed «Stop all agents now», so nothing was done.\n\nThe action was: ${describe(name, args)}\n` +
         'Ask them in the chat what they want before you continue.');
@@ -2421,7 +2559,7 @@ async function haandterKald(request) {
     if (handlingVenterStadig()) {
       return errorResult(
         `Waiting: ${verdict.reason.replace(/^background mode: /, '')}\n\n` +
-        `The action was: ${describe(name, args)}`
+        `The action was: ${describe(name, args)}` + hvorforLinje
       );
     }
     if (verdict.koe) {
@@ -2430,7 +2568,7 @@ async function haandterKald(request) {
     }
     return errorResult(
       `Refused: ${verdict.reason}\n\n` +
-      `The action was: ${describe(name, args)}\n` +
+      `The action was: ${describe(name, args)}\n` + (hvorforLinje ? hvorforLinje.slice(1) + '\n' : '') +
       `Ask the person to approve it, or suggest another way. Do not simply try the same thing again.`
     );
   }
@@ -2439,7 +2577,7 @@ async function haandterKald(request) {
     // ⛔ Én agent ad gangen i hvert program (se programlaas.js): to servere
     //    der skrev samtidig i samme program, flettede teksten og tabte tegn.
     let result;
-    // ⛔ ASTRA runde 2 (25/9): grenen spurgte `tool.tier` - et usloeret skaermbillede
+    // ⛔ REVIEW runde 2 (25/9): grenen spurgte `tool.tier` - et usloeret skaermbillede
     //    er et LAESENDE vaerktoej loeftet til skrivende, og det sprang derfor baade
     //    programlaasen og linjen foer handlingen over. Det er den effektive vaegt der taeller.
     if (effektivTier === TIER.READ) {
@@ -2450,7 +2588,7 @@ async function haandterKald(request) {
       // program skal ikke vente paa, at mennesket holder pause. Den endelige kontrol ligger stadig inde i laasen.
       if (laanAktivt()) await ventPaaStilhed(laanVedDom);
       const laast = await medProgramLaas(targetBundleId || '_global', async () => {
-        // ⛔ ASTRA 25/9: logvagten tjekkede FOER laasen, som kan vente et minut.
+        // ⛔ REVIEW 25/9: logvagten tjekkede FOER laasen, som kan vente et minut.
         //    Blev loggen uskrivbar imens, skete handlingen alligevel. Nu skrives
         //    en linje lige foer handlingen; kan den ikke skrives, sker intet.
         // ⛔ 7/10 (panel R8-R9, punkt D): «each step waits while you are using the
@@ -2465,7 +2603,7 @@ async function haandterKald(request) {
           stopgrund = `the audit log at ${AUDIT_PATH} could not be written just before acting, and an action that is not recorded does not happen`;
           return null;
         }
-        // ⛔ ASTRA runde 2: genmaalingen stod FOER loglinjen, og loglinjen kan vente
+        // ⛔ REVIEW runde 2: genmaalingen stod FOER loglinjen, og loglinjen kan vente
         //    op til tre sekunder paa sin laas. Nu er genmaalingen det sidste der sker
         //    foer handlingen - intet der kan vente, ligger imellem.
         stopgrund = await maalErStadigForsvarligt();
@@ -2475,7 +2613,7 @@ async function haandterKald(request) {
           stopgrund = kaldStoppet() ? 'the person pressed Stop all agents now before it was done, so nothing was done' : 'the client cancelled this call before it was done, so nothing was done';
           return null;
         }
-        // ⛔ R43 (Astra, MAALT 66 s): er kaldets budget brugt (opslag efter laasen kan tage tid), sker intet -
+        // ⛔ R43 (review, MAALT 66 s): er kaldets budget brugt (opslag efter laasen kan tage tid), sker intet -
         //    et svar efter klientens frist naar ingen, og en handling bagefter ville ingen se.
         if (restMs() <= 0) {
           stopVenter = true;
@@ -2487,9 +2625,9 @@ async function haandterKald(request) {
           else stopgrund = 'the screen loan changed while this waited (it began, ended or was taken back), so it was not done - call it again';
           return null;
         }
-        // Runde 2 (Astra 5): kun handlinger der POSTER input flytter stemplet - efter et
+        // Runde 2 (review 5): kun handlinger der POSTER input flytter stemplet - efter et
         // tryk eller en menu (rene tilgaengeligheds-handlinger) er intet input vores.
-        // Runde 3 (Astra 5): en skrivning via tilgaengeligheds-laget poster intet input.
+        // Runde 3 (review 5): en skrivning via tilgaengeligheds-laget poster intet input.
         // Stemplet flyttes kun efter en handling der LYKKEDES og faktisk postede input.
         let res;
         try { res = await runTool(name, args); return res; }
@@ -2500,7 +2638,7 @@ async function haandterKald(request) {
                  target: targetBundleId, decision: stopVenter ? 'waiting' : 'denied', asked: verdict.asked,
                  ...(verdict.asker === 'menubar' ? { asker: 'menubar' } : {}), reason: stopgrund });
         if (kaldStoppet()) return errorResult(`Stopped: ${stopgrund}. Ask them in the chat before you continue.`);
-        // R3 (Astra): har mennesket taget skaermen fra agenten, er svaret et stop - uanset hvilken kontrol der afviste foerst.
+        // R3 (review): har mennesket taget skaermen fra agenten, er svaret et stop - uanset hvilken kontrol der afviste foerst.
         if (stopTilbage || nyligtTagetTilbage()) return errorResult(`Refused: ${stopTilbage ? stopgrund : `${tagetTilbageTekst()}, so it was not done`}. Nothing was done. ${TILBAGE_STOP}`);
         // R7 (Opus O7): en adgangskode-side bliver ikke anderledes af et nyt kald - «Call it again» sendte agenten i ring.
         return errorResult(`${stopVenter ? 'Waiting' : 'Refused'}: ${stopgrund}. Nothing was done.${/password manager page/.test(stopgrund) ? '' : ' Call it again.'}`);
@@ -2512,7 +2650,7 @@ async function haandterKald(request) {
           : laast.grund || `another agent is working in ${targetBundleId || 'the foreground app'} right now, and it did not finish within the time this call has`;
         record({ tool: name, outcome: 'refused', reason: grund });
         if (kaldStoppet()) return errorResult(`Stopped: ${grund}. Ask them in the chat before you continue.`);
-        // R4 (Astra P2): ogsaa her vinder et «tag tilbage» - aldrig «try again» efter et stop.
+        // R4 (review P2): ogsaa her vinder et «tag tilbage» - aldrig «try again» efter et stop.
         if (nyligtTagetTilbage()) return errorResult(`Refused: ${tagetTilbageTekst()}, so it was not done. Nothing was done. ${TILBAGE_STOP}`);
         return errorResult(`Refused: ${grund}. Nothing was done. Try again shortly.`);
       }
@@ -2520,6 +2658,7 @@ async function haandterKald(request) {
     }
     // R47 (Opus): et kald stoppet undervejs (fx et usloeret billede) logges som stoppet, ikke som udfoert.
     record({ tool: name, outcome: result?.isError && kaldAfbrudt() ? (kaldStoppet() ? 'stopped' : 'cancelled') : 'ok',
+             ...(result?.isError ? { taellesIkke: true } : {}),   // the call ran, but its answer is an error: logged as before, not counted
              ...(result?.__effekt ? { effect: result.__effekt } : {}),
              ...(result?.__presence ? { asker: 'menubar', presence: result.__presence } : {}),
              ...(result?.__tookScreen === undefined ? {} : { took_screen: result.__tookScreen }) });
@@ -2610,7 +2749,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 ///    hvilket program - aldrig hvad modellen ledte efter.
 function liveTekst(navn, a) {
   const t = TOOL_BY_NAME.get(navn);
-  // Et ukendt vaerktoejsnavn er modellens tekst (Astra 25/9).
+  // Et ukendt vaerktoejsnavn er modellens tekst (review 25/9).
   if (!t) return 'unknown tool';
   // ⛔ Sikkerhedskonsulenten 22/9: describe() viser modellens SOEGETEKST for
   //    tryk og menuer ordret. Revisionsloggen fingeraftrykker den; statusen
@@ -2618,7 +2757,7 @@ function liveTekst(navn, a) {
   if (navn === 'computer_press') return `Press an element${a.app ? ' in ' + a.app : ''}`;
   if (navn === 'computer_menu') return `Choose a menu item${a.app ? ' in ' + a.app : ''}`;
   // Optageren er et LAESE-vaerktoej paa papiret, men dens start er skaermen i minutter.
-  // ⛔ Astra 25/9: `record ${a.action}` skrev modellens tekst ordret i statusfilen.
+  // ⛔ review 25/9: `record ${a.action}` skrev modellens tekst ordret i statusfilen.
   if (navn === 'computer_record') return a.action === 'start' ? describe(navn, a)
     : (a.action === 'stop' || a.action === 'status') ? `record ${a.action}` : 'record';
   if (t && t.tier !== TIER.READ) return describe(navn, a);
@@ -2632,7 +2771,7 @@ visStjerne();
 const transport = new StdioServerTransport();
 await server.connect(transport);
 statusStart({ session: SESSION, client: process.env.CMCP_CLIENT, version: PKG.version });
-// ⛔ R3 (Astra P1): et lukkesignal stopper serverens skrivende hjaelpere og VENTER paa dem (SIGKILL efter 2 s, noedslip af et
+// ⛔ R3 (review P1): et lukkesignal stopper serverens skrivende hjaelpere og VENTER paa dem (SIGKILL efter 2 s, noedslip af et
 //    traek), foer serveren gaar. Erstatter baade linjen tidligere i filen og status.js' egen exit(0) (registreret i statusStart) -
 //    status.js rydder stadig sin fil i sin 'exit'-lytter. Samme vej, naar klienten er vaek (startVagt).
 let lukker = false;
@@ -2646,6 +2785,8 @@ process.stdin.on('end', lukPaent);
 // tilgaengeligheds-rettigheder og taeller med i «hvor mange agenter koerer».
 startVagt();
 const ikon = startIkon(join(dirname(fileURLToPath(import.meta.url)), 'vendor'));
+if (tilstandAdvarsel()) process.stderr.write(`[computer-mcp] ${tilstandAdvarsel()}\n`);
+if (BUDGET_ADVARSEL) process.stderr.write(`[computer-mcp] ${BUDGET_ADVARSEL}\n`);
 process.stderr.write(
   `[computer-mcp ${PKG.version}]${process.env.CMCP_OSASCRIPT ? ' asker=CUSTOM' : ''} mode=${currentMode()} background=${baggrund() ? 'on' : 'OFF - this server may take the screen'} helper=${helperPath() || 'MISSING'} log=${AUDIT_PATH} status-icon=${ikon}\n`
 );

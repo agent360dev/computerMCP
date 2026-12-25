@@ -1,4 +1,6 @@
 *.mutbak
+# .github/mutant-porte.py: markoeren for en fil der er muteret lige nu (0.4.2 r2, delta-review 21/11).
+.mutant-aktiv/
 .DS_Store
 .build/
 mcp-server/vendor/
@@ -25,3 +27,13 @@ videos/*/.hyperframes/
 # MCPB-bundle build-output (bygges on demand med scripts/build-mcpb.sh)
 dist-mcpb/
 *.mcpb
+
+# 25/11 (release review R1 + R3): the whiteboard folder left this tree in 0.5.0 (#1200), and its own ignore file went with it.
+# What an earlier build left there on a Mac that had it (whiteboard/dist, whiteboard/node_modules) is nobody's uncommitted
+# work: deploy-local.sh stopped on it right after the switch - on every Mac without a private global rule for «dist».
+/whiteboard/
+# Python's cache beside scripts/ and .github/ (only a private global ignore file hid it)
+__pycache__/
+# The tests' own temp folder: their run lines say TMPDIR="$PWD/.tmp" (test/remote-decisions-http.mjs and others), and
+# test/inspect-json.mjs uses it when TMPDIR is unset. It is never a contributor's work, and git status should not show it.
+/.tmp/

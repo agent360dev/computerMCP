@@ -5,7 +5,7 @@ import ScreenCaptureKit
 
 /// Skaermoptagelse til en fil - til film et menneske skal se, ikke til modellen.
 ///
-/// Tilfoejet 25/9-2026 til generalproeven (Gustav): agenten skal kunne optage
+/// Tilfoejet 25/9-2026 til generalproeven (ejeren): agenten skal kunne optage
 /// sig selv, mens den installerer VS Code og saetter Claude op, saa det kan
 /// blive til undervisning. Tre regler, alle fra samme loefte som skaermbilledet:
 ///
@@ -67,7 +67,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
 
     /// Hvilke koerende programmer skal holdes ude - ALLE, ogsaa skjulte.
     ///
-    /// ⛔ FABLE 25/9: et fejlet opslag gav en TOM liste - og en tom liste er et
+    /// ⛔ REVIEW 25/9: et fejlet opslag gav en TOM liste - og en tom liste er et
     ///    gyldigt filter: «hold intet ude». Adgangskode-programmerne blev filmet,
     ///    og svaret sagde stadig «udeladt». `nil` betyder nu «ved det ikke», og
     ///    den der spoerger, skal selv beslutte at standse.
@@ -79,7 +79,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
 
     static func koer(outPath: String, maxSeconds: Int, extraDeny: Set<String>, displayId: Int?, plan: Bool) {
         let o = Optagelse()
-        // Stop paa signal fra serveren - fanget fra FOERSTE oejeblik. ⛔ Astra 25/9: de
+        // Stop paa signal fra serveren - fanget fra FOERSTE oejeblik. ⛔ review 25/9: de
         // blev installeret efter startCapture(), saa et stop i opstarten draebte
         // hjaelperen midt i en fil der aldrig blev afsluttet.
         let stop = DispatchSemaphore(value: 0)
@@ -97,7 +97,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
                 let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
                 let skaerme = content.displays
                 let oensket = displayId.map { UInt32($0) } ?? CGMainDisplayID()
-                // ⛔ Astra 25/9: manglede hovedskaermen, blev den FOERSTE skaerm optaget -
+                // ⛔ review 25/9: manglede hovedskaermen, blev den FOERSTE skaerm optaget -
                 //    en anden skaerm end den mennesket sagde ja til. Nu: ingen optagelse.
                 guard let display = skaerme.first(where: { $0.displayID == oensket }) else {
                     o.saetFejl(displayId != nil
@@ -152,18 +152,18 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
                    "excluded_apps": o.udelukket, "max_seconds": maxSeconds])
 
         // Hvert kvarte sekund: er serveren vaek? er et nyt spaerret program startet?
-        // ⛔ FABLE 25/9 (runde 2): en langsom opdatering kunne lande EFTER en nyere og
+        // ⛔ REVIEW 25/9 (runde 2): en langsom opdatering kunne lande EFTER en nyere og
         //    rulle filteret tilbage - og saa proevede ingen igen, fordi listen «var
         //    uaendret». Nu koerer hoejst én opdatering ad gangen, og hver opdatering
         //    laegger den liste paa, den selv har slaaet op lige nu.
-        // ⛔ Astra 25/9: listen sammenlignede kun bundle-id'er. Genstartede et program
+        // ⛔ review 25/9: listen sammenlignede kun bundle-id'er. Genstartede et program
         //    mellem to opslag, var listen «uaendret» - og filteret holdt den GAMLE proces
         //    ude, ikke den nye. Nu sammenlignes program OG proces.
         func noegler(_ apps: [SCRunningApplication]) -> [String] { apps.map { "\($0.bundleIdentifier)#\($0.processID)" }.sorted() }
         var sidst = o.startNoegler
         let iGang = LaastFlag()
         let nyListe = LaastListe()
-        // ⛔ Astra 25/9: loftet maalte hvert opslag for sig; fire langsomme fejl i traek
+        // ⛔ review 25/9: loftet maalte hvert opslag for sig; fire langsomme fejl i traek
         //    gav otte sekunder uden kontrol. Nu: tid siden sidste VELLYKKEDE kontrol.
         let sidstKontrolleret = LaastDato(Date())
         let slut = Date().addingTimeInterval(TimeInterval(maxSeconds))
@@ -185,7 +185,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
             if iGang.vaerdi { continue }
             iGang.saet(true)
             let foer = sidst
-            // ⛔ FABLE 25/9: `try?` slugte en fejlet filteropdatering, og svaret sagde
+            // ⛔ REVIEW 25/9: `try?` slugte en fejlet filteropdatering, og svaret sagde
             //    alligevel «udeladt» om et program der stadig blev filmet. Nu gaelder listen
             //    kun naar filteret ER lagt paa; og kan et NYT spaerret program ikke holdes
             //    ude, stopper optagelsen. At filme en adgangskode-app er ikke en mulighed.
@@ -216,7 +216,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
         let stoppet = DispatchSemaphore(value: 0)
         Task { try? await stream.stopCapture(); stoppet.signal() }
         _ = stoppet.wait(timeout: .now() + 10)
-        // ⛔ Fable 25/9: udloeb ventetiden, svarede den «ok» om en fil der ikke var
+        // ⛔ review 25/9: udloeb ventetiden, svarede den «ok» om en fil der ikke var
         //    faerdigskrevet - og en .mov uden sin afslutning kan ofte ikke afspilles.
         let faerdigskrevet = o.faerdig.wait(timeout: .now() + 15) == .success
         let sekunder = Date().timeIntervalSince(start)
@@ -229,7 +229,7 @@ private final class Optagelse: NSObject, SCRecordingOutputDelegate, SCStreamDele
             Out.fail("the recording stopped but the file was not finished, so it may not play", code: "record-unfinished",
                      extra: ["path": outPath, "bytes": stoerrelse])
         }
-        // ⛔ Astra 25/9: en fejl undervejs gav `ok: true` med et fejlfelt - og serveren
+        // ⛔ review 25/9: en fejl undervejs gav `ok: true` med et fejlfelt - og serveren
         //    loggede «ok». Filen kan vaere brugbar op til fejlen, saa stien sendes med;
         //    men svaret ER en fejl.
         if let f = o.fejl {

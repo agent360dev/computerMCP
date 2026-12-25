@@ -10,8 +10,8 @@ import Foundation
 //    spoergsmaal igen paa en ny forbindelse). Afgjort her, ét sted, saa test/ikon-lyd.mjs
 //    kompilerer og maaler den samme regel ikonet bruger - uden at starte ikonet.
 //
-// Standarden var Gustavs valg (Opus: til, hans egen WISHLIST-tekst · Astra: tilvalg).
-// Gustav 8/10 («kør det hele» på anbefalingen «lyd til»): TIL. Kan slås fra i menuen.
+// Standarden var ejerens valg (Opus: til, hans egen WISHLIST-tekst · review: tilvalg).
+// Ejeren 8/10 («kør det hele» på anbefalingen «lyd til»): TIL. Kan slås fra i menuen.
 let LYD_STANDARD = true
 
 func lydSlaaetTil() -> Bool {

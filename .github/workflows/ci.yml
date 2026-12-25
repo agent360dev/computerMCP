@@ -100,6 +100,37 @@ jobs:
       - name: Pluginnet peger paa den version npm serverer
         run: node test/plugin-manifest.mjs
 
+      # 0.4.2 (review-team 19/11, F2.1): en tastefejl i CMCP_MODE giver readonly, ikke allow. Attrap-hjaelper.
+      - name: CMCP_MODE fejler lukket
+        run: node test/tilstand-tastefejl.mjs
+
+      # 0.4.2 (F2.2): knapper der kasserer, erstatter eller toemmer, spoerger - engelsk, dansk, tysk. Ren porttest.
+      - name: Farlige ord paa knapper og menuer
+        run: node test/farlige-ord.mjs
+
+      # 0.4.2 (F8): CMCP_BUDGET_SEK=nan/inf/kaempetal slaar ikke sloeringens faldbag fra. Attrap-hjaelper;
+      #    Budget.swift kompileres for sig.
+      - name: Hjaelperens tidsbudget
+        run: node test/budget-graense.mjs
+
+      # 0.4.2 (F2.3): hvert nyt program-id har en kilde, og spoerg-listen = sloeringslisten. Ren kildekontrol.
+      - name: Programlisterne
+        run: node test/app-lister.mjs
+
+      # 22/12: sidernes proever (docs/): links, menu, design, sammenligninger, installsider og de
+      #    paastande siderne gentager fra koden. Ingen rettigheder, ingen skaerm, intet net;
+      #    hele rakken tager faa sekunder. Hver proeves output holdes ude af loggen, medmindre den bliver roed.
+      - name: Sidernes proever
+        run: |
+          for t in bidrag-flader side-seo-a side-seo-b side-seo-c side-seo-d side-seo-e brand-navne side-design side-undersider-a side-undersider-b side-undersider-c side-undersider-d side-installsider side-sammenligning side-fjern-server side-alle-naas side-remote claims-sider sync-tal-andres-tal; do
+            if ! node "test/$t.mjs" > "$RUNNER_TEMP/$t.log" 2>&1; then
+              cat "$RUNNER_TEMP/$t.log"
+              echo "::error::test/$t.mjs er roed"
+              exit 1
+            fi
+            echo "$t: $(tail -n 1 "$RUNNER_TEMP/$t.log" | cut -c1-120)"
+          done
+
       - name: Det der IKKE er proevet her
         # En groen koersel maa ikke kunne forveksles med en fuld proeve.
         # DETTE job roerer ingen rigtig skaerm. Hele suiten koerer i fremmed-mac.yml paa GitHubs

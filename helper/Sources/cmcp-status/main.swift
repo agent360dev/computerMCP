@@ -1,6 +1,6 @@
 // Menulinje-ikonet: viser at computer-mcp koerer, hvilke agenter, og hvad de goer.
 //
-// Tilfoejet 22/9 efter Gustavs oenske. Tre regler, alle fra samme loefte om
+// Tilfoejet 22/9 efter ejerens oenske. Tre regler, alle fra samme loefte om
 // aldrig at forstyrre:
 //
 //   1. Programmet AKTIVERER sig aldrig. Det er `.accessory` (intet Dock-ikon,
@@ -178,7 +178,7 @@ final class Anmodning {
     }
     // R53 (Opus): et fd der allerede er lukket, kan vaere genbrugt af en anden forbindelse - roer det ikke.
     func afslutLaan() { guard !lukket else { return }; shutdown(fd, SHUT_RDWR) }
-    /// R3 (Astra): HVORFOR laanet slutter («taken-back», «stopped-all», «expired»), skrevet foer forbindelsen lukkes -
+    /// R3 (review): HVORFOR laanet slutter («taken-back», «stopped-all», «expired»), skrevet foer forbindelsen lukkes -
     /// saa serveren ikke skal gaette paa det ud fra tiden.
     func afslutLaan(grund: String) {
         guard !lukket else { return }
@@ -186,7 +186,7 @@ final class Anmodning {
         linje.withCString { p in _ = write(fd, p, strlen(p)) }
         afslutLaan()
     }
-    /// R3 (Astra): et laan uden spoergsmaal, der maa vente, siger det - saa serveren ved, at INGEN blev spurgt.
+    /// R3 (review): et laan uden spoergsmaal, der maa vente, siger det - saa serveren ved, at INGEN blev spurgt.
     func meldKoe() {
         guard !besvaret, !lukket else { return }
         let linje = "{\"nonce\":\"\(s.nonce)\",\"queued\":true}\n"
@@ -200,7 +200,7 @@ var laanTil: Date?
 /// 2/11: tog mennesket skaermen tilbage (eller stoppede alle), gives intet laan UDEN spoergsmaal foer dette tidspunkt -
 ///    ellers fik den naeste agent i koeen skaermen i samme oejeblik, som mennesket tog den.
 var staaendeSpaerretTil: Double?      // systemUptime (monotont)
-/// R1 (Astra P1): hvornaar det forrige laan sluttede + OVERDRAG_PAUSE (systemUptime). Foer det gives intet laan uden spoergsmaal.
+/// R1 (review P1): hvornaar det forrige laan sluttede + OVERDRAG_PAUSE (systemUptime). Foer det gives intet laan uden spoergsmaal.
 var laanLedigFra: Double?
 func oppetid() -> Double { ProcessInfo.processInfo.systemUptime }
 var laanOpdateret: () -> Void = {}
@@ -265,7 +265,7 @@ func laesSpoergsmaal(_ k: Int32) {
         // menuen gatér «Allow» ud mens et andet laan loeber (menuNeedsUpdate).
         anmodninger.append(a)
         nyAnmodning(a)
-        // ⛔ Astra, runde 2 (22/9): ikonet afkodede `expires` og brugte den
+        // ⛔ review, runde 2 (22/9): ikonet afkodede `expires` og brugte den
         //    aldrig. Et udloebet spoergsmaal blev staaende i menuen, og et
         //    Touch ID-ark kunne komme op for noget serveren havde opgivet.
         let om = max(0, (s.expires - Date().timeIntervalSince1970 * 1000) / 1000)
@@ -284,7 +284,7 @@ func laesSpoergsmaal(_ k: Int32) {
         // Serveren gav op (eller vi svarede). Et Touch ID-ark der stadig er
         // oppe, lukkes: et ja efter fristen ville faa mennesket til at tro han
         // havde godkendt noget der allerede var afvist.
-        // R54 (Astra): `lukket` saettes FOER fd'et lukkes, og begge paa hovedtraaden - saa kan afslutLaan (ogsaa
+        // R54 (review): `lukket` saettes FOER fd'et lukkes, og begge paa hovedtraaden - saa kan afslutLaan (ogsaa
         // hovedtraaden) aldrig ramme et lukket, maaske genbrugt fd imellem.
         a.lukket = true
         close(k)
@@ -332,7 +332,7 @@ func bekraeftMenneske(_ a: Anmodning, _ faerdig: @escaping (Bool) -> Void) {
 
 // MARK: - Boksen paa skaermen (23/9)
 //
-// ⛔ Gustav, 23/9: «det ikon, som du snakker om, er ikke noget jeg kan se».
+// ⛔ ejeren, 23/9: «det ikon, som du snakker om, er ikke noget jeg kan se».
 //    Maalt samme dag: ikonet og alle otte andre statusikoner laa uden for
 //    skaermen, fordi menulinjen var skjult. En flade der kan vaere usynlig,
 //    er ingen flade. Hans oenske, ordret: «hver gang den koerer, kom en boks
@@ -383,7 +383,7 @@ final class Boks: NSPanel {
     }
     /// Den skaerm boksen sidst blev sat paa.
     private(set) var placeretPaa: CGRect? = nil
-    /// (knappens titel, det spoergsmaal KNAPPEN blev lavet til) - R17 (Astra).
+    /// (knappens titel, det spoergsmaal KNAPPEN blev lavet til) - R17 (review).
     var knapTrykket: (String, String?) -> Void = { _, _ in }
 
     init(bredde: CGFloat = 360) {
@@ -460,7 +460,7 @@ final class Boks: NSPanel {
         tekst.stringValue = ind.linjer.joined(separator: "\n")
         for r in [knapper, stopRaekke] { for v in r.arrangedSubviews { r.removeArrangedSubview(v); v.removeFromSuperview() } }
         // Flere agenter: vaelgeren bestemmer hvem «Follow» foelger.
-        // Vaelgeren og Follow: kun naar intet spoergsmaal vises (R24, Astra: et laan er
+        // Vaelgeren og Follow: kun naar intet spoergsmaal vises (R24, review: et laan er
         // ogsaa orange, og saa blev `valgt` aldrig opdateret).
         if ny == nil && sessioner.count > 1 {
             let navne = sessioner.map { navn($0) }
@@ -474,7 +474,7 @@ final class Boks: NSPanel {
         }
         for k in ind.knapper {
             let b = NSButton(title: k, target: self, action: #selector(tryk(_:)))
-            // Knappen baerer selv sit spoergsmaal - ikke boksens nuvaerende (R17, Astra).
+            // Knappen baerer selv sit spoergsmaal - ikke boksens nuvaerende (R17, review).
             b.identifier = NSUserInterfaceItemIdentifier("boks-" + (ny ?? ""))
             b.bezelStyle = .rounded
             b.controlSize = .small
@@ -785,7 +785,7 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
         item.menu = menu
         // S3: klik paa et banner viser spoergsmaalet; tilladelsen til bannere bedes om én gang.
         UNUserNotificationCenter.current().delegate = self
-        if bannerTil() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in } }
+        if bannerTil() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { [weak self] ok, _ in DispatchQueue.main.async { self?.visFilmBanner(tilladt: ok) } } }
         let tjekBanner = Timer(timeInterval: 10.0, repeats: true) { [weak self] _ in
             UNUserNotificationCenter.current().getNotificationSettings { st in
                 DispatchQueue.main.async { self?.bannerSpaerret = st.authorizationStatus == .denied }
@@ -976,6 +976,14 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
         lyd.target = self
         lyd.state = lydSlaaetTil() ? .on : .off
         m.addItem(lyd)
+        m.addItem(.separator())
+        for linje in HJAELPE_LINJER {
+            let punkt = NSMenuItem(title: linje.titel, action: #selector(aabnHjaelp(_:)), keyEquivalent: "")
+            punkt.target = self
+            punkt.representedObject = linje.adresse
+            m.addItem(punkt)
+        }
+        m.addItem(.separator())
         let skjul = NSMenuItem(title: "Hide this icon until the next agent starts", action: #selector(skjulIkon), keyEquivalent: "")
         skjul.target = self
         m.addItem(skjul)
@@ -991,6 +999,25 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
 
     @objc func skjulIkon() { afslut() }
 
+    @objc func aabnHjaelp(_ sender: NSMenuItem) {
+        guard let url = hjaelpeURL(sender.representedObject as? String) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    func visFilmBanner(tilladt: Bool) {
+        let d = UserDefaults.standard
+        guard filmBannerSkalVises(bannerTil: bannerTil(), notifikationerTilladt: tilladt, vistFoer: d.bool(forKey: FILM_BANNER_NOEGLE)) else { return }
+        d.set(true, forKey: FILM_BANNER_NOEGLE)
+        let c = UNMutableNotificationContent()
+        c.title = FILM_BANNER_TITEL
+        c.body = FILM_BANNER_TEKST
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: FILM_BANNER_ID, content: c, trigger: nil)) { fejl in
+            if fejl != nil {
+                DispatchQueue.main.async { UserDefaults.standard.set(false, forKey: FILM_BANNER_NOEGLE) }
+            }
+        }
+    }
+
     @objc func foelgFraBoks() {
         guard let id = boks.valgt else { return }
         let i = NSMenuItem(); i.representedObject = id
@@ -1005,7 +1032,7 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
 
     @objc func skiftBoks() {
         boksSlaaetFra = !boksSlaaetFra
-        // R40 (Astra): et banner-klik maa ikke tilsidesaette, at mennesket BAGEFTER slaar boksen fra.
+        // R40 (review): et banner-klik maa ikke tilsidesaette, at mennesket BAGEFTER slaar boksen fra.
         if boksSlaaetFra { bannerKlik = nil }
         tik()
     }
@@ -1046,7 +1073,7 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
     /// tilladNonce og dermed Touch ID. Knappen svarer paa det spoergsmaal boksen viste.
     func boksKnapTrykket(_ knap: String, nonce n: String?) {
         // Knappens eget spoergsmaal skal vaere det boksen viser NU, og knapperne skal vaere
-        // aktive (R17: Astra + Opus) - ellers sker intet. Afgoeres i boksHandling (Tekst.swift).
+        // aktive (R17: review + Opus) - ellers sker intet. Afgoeres i boksHandling (Tekst.swift).
         switch boksHandling(knap: knap, knapNonce: n, visteNonce: boks.nonce, aktive: boks.knapperAktive()) {
         case .foelg: foelgFraBoks()
         case .tagTilbage: tagTilbageNu(kilde: "take-back-box")
@@ -1131,14 +1158,14 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
     ///    Saettes foer tik() i samme tur paa hovedtraaden; tik() (hvert sekund) giver det ventende laan, naar den udloeber.
     func spaerStaaende() {
         staaendeSpaerretTil = oppetid() + STAAENDE_PAUSE
-        // R1/R2 (Astra P1): gemt med opstartens id og den monotone frist, saa et ikon der genstarter inden for pausen, ogsaa
+        // R1/R2 (review P1): gemt med opstartens id og den monotone frist, saa et ikon der genstarter inden for pausen, ogsaa
         //    holder den. Fejler skrivningen, holder spaerringen stadig i denne proces - og det noteres.
         let post = spaerringJSON(boot: bootSession() ?? "", uptimeTil: staaendeSpaerretTil ?? 0, vaegMs: Date().timeIntervalSince1970 * 1000 + STAAENDE_PAUSE * 1000)
         do { try post.write(toFile: (stateDir as NSString).appendingPathComponent(SPAERRING_FIL), atomically: true, encoding: .utf8) }
         catch { noterKilde("standing-block-write-failed") }
     }
 
-    /// ⛔ 2/11 (Gustav: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
+    /// ⛔ 2/11 (ejeren: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
     ///    goere, blive ved med, indtil den har det»): en skaerm-anmodning med ask:false (serverens CMCP_SCREEN_ASK=0)
     ///    gives STRAKS - ingen boks, intet Touch ID - naar ingen anden agent har skaermen, og ikke i to minutter efter
     ///    at mennesket tog den tilbage. Ellers venter den i koeen og gives, naar laanet foran slutter. Resten er det
@@ -1192,7 +1219,7 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
         tik()
     }
 
-    /// ⛔ S3 (15/10, R38 Astra + Opus): banneret er TIL som standard. Maalt i loggen 30/9-14/10:
+    /// ⛔ S3 (15/10, R38 review + Opus): banneret er TIL som standard. Maalt i loggen 30/9-14/10:
     ///    26 spoergsmaal om skaermen, 2 besvaret, 24 loeb ud - det orange ikon blev ikke set.
     ///    Stadig ALDRIG knapper: et banner med «Allow» ville vaere endnu en vej til et ja, og en
     ///    agent kan klikke paa et banner. Et klik paa banneret viser boksen (eller menuen), og
@@ -1205,6 +1232,11 @@ final class Ikon: NSObject, NSMenuDelegate, UNUserNotificationCenterDelegate {
 
     /// Et klik paa banneret: vis spoergsmaalet dér hvor det kan besvares - aldrig et svar i sig selv.
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler faerdig: @escaping () -> Void) {
+        if bannerKlikHandling(id: r.notification.request.identifier) == .aabnFilm {
+            DispatchQueue.main.async { if let url = hjaelpeURL(FILM_ADRESSE) { NSWorkspace.shared.open(url) } }
+            faerdig()
+            return
+        }
         // ⛔ R39 (Opus): ALDRIG ikonets menu (performClick) - en aaben menu holder menneskets mus og tastatur.
         //    Boksen er et ikke-aktiverende panel: vis den, ogsaa naar den er slaaet fra, i 2 minutter.
         DispatchQueue.main.async {
@@ -1267,7 +1299,7 @@ final class Genveje {
     static let STOP_MODIFIKATORER = UInt32(cmdKey | optionKey | controlKey)
     init() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        // R53 (Astra): handlerens installation tjekkes ogsaa - uden den virker ingen af genvejene.
+        // R53 (review): handlerens installation tjekkes ogsaa - uden den virker ingen af genvejene.
         let handlerOk = InstallEventHandler(GetApplicationEventTarget(), { _, haendelse, data in
             var id = EventHotKeyID()
             GetEventParameter(haendelse, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
@@ -1280,7 +1312,7 @@ final class Genveje {
         // R53 (Opus): EKSKLUSIV - ellers svarer registreringen noErr, selv naar en anden app har kombinationen eksklusivt
         // (og vi faar intet). Fejler den, ses det: menuen viser ikke genvejen, og kilden noteres.
         self.handlerOk = handlerOk == noErr
-        // R54 (Astra, MAALT): uden en virkende handler reserveres INGEN taster - de ville bare vaere doede.
+        // R54 (review, MAALT): uden en virkende handler reserveres INGEN taster - de ville bare vaere doede.
         stopRegistreret = self.handlerOk && RegisterEventHotKey(Genveje.STOP_TAST, Genveje.STOP_MODIFIKATORER,
                                               EventHotKeyID(signature: OSType(0x434D4350), id: 1),
                                               GetApplicationEventTarget(), OptionBits(kEventHotKeyExclusive), &stopRef) == noErr
@@ -1290,7 +1322,7 @@ final class Genveje {
         if aktivt, escRef == nil {
             escRegistreret = handlerOk && RegisterEventHotKey(UInt32(kVK_Escape), 0, EventHotKeyID(signature: OSType(0x434D4350), id: 2),
                                                  GetApplicationEventTarget(), OptionBits(kEventHotKeyExclusive), &escRef) == noErr
-            if !escRegistreret { escFejlet() }   // R53 (Astra): synligt - boksen lover saa ikke Esc
+            if !escRegistreret { escFejlet() }   // R53 (review): synligt - boksen lover saa ikke Esc
         } else if !aktivt, let r = escRef {
             UnregisterEventHotKey(r); escRef = nil
         }
@@ -1312,12 +1344,12 @@ if !genveje.stopRegistreret { ikon.noterKilde("stop-all-hotkey-unavailable") }
 genveje.vedStop = { ikon.stopAlleNu(kilde: "stop-all-hotkey") }
 genveje.vedEsc = { ikon.stopAlleNu(kilde: "stop-all-esc-loan") }
 nyAnmodning = { a in ikon.vis(a) }
-// R1 (Astra P1): en spaerring fra et tidligere ikon (genstartet inden for pausen) gaelder stadig.
+// R1 (review P1): en spaerring fra et tidligere ikon (genstartet inden for pausen) gaelder stadig.
 let startFil = laesSpaerringsfil((stateDir as NSString).appendingPathComponent(SPAERRING_FIL))
 if let rest = spaerringTilbage(filTekst: startFil.tekst, laesefejl: startFil.fejl, boot: bootSession(), oppetid: oppetid()) {
     staaendeSpaerretTil = oppetid() + rest
 }
-// R2 (Astra): et ikon der lige er startet (maaske fordi det forrige doede midt i et laan), giver intet laan uden spoergsmaal
+// R2 (review): et ikon der lige er startet (maaske fordi det forrige doede midt i et laan), giver intet laan uden spoergsmaal
 //    foer OVERDRAG_PAUSE - den forrige agents hjaelpere skal have tid til at stoppe.
 laanLedigFra = oppetid() + OVERDRAG_PAUSE
 laanOpdateret = { genveje.laan(aktivtLaan.map { !$0.lukket } ?? false); ikon.tik() }

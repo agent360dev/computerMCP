@@ -17,6 +17,65 @@ Registry name: io.github.agent360dev/computer-mcp
 Platform: macOS 14 or later. No Windows or Linux build exists.
 Licence: MIT
 AI-assisted install guide: https://computermcp.dev/llms-install.md
+Names: Computer MCP, Agent360 Computer MCP, computerMCP, @agent360/computer-mcp (the npm package). All four mean this one project.
+
+## Start here
+
+- [Computer MCP: your agent uses your Mac like you do](https://computermcp.dev/): the one-page overview of what Computer MCP is, what it will and will not do, how to install it, and the questions people ask first.
+
+## Install
+
+One page per client. Each is three steps and about two minutes.
+
+- [Install Computer MCP for Claude Code](https://computermcp.dev/docs/install-claude-code/): Claude Code can use your Mac in the windows behind yours, with password fields blacked out before any screenshot exists.
+- [Install Computer MCP for Claude Desktop](https://computermcp.dev/docs/install-claude-desktop/): the same three steps for Claude Desktop.
+- [Install Computer MCP for OpenAI Codex](https://computermcp.dev/docs/install-codex/): the same three steps for Codex.
+- [Install Computer MCP for GitHub Copilot](https://computermcp.dev/docs/install-copilot/): the same three steps for Copilot in VS Code.
+- [Install Computer MCP for Cursor](https://computermcp.dev/docs/install-cursor/): the same three steps for Cursor.
+- [Install Computer MCP for VS Code](https://computermcp.dev/docs/install-vscode/): the same three steps for VS Code.
+- [Install Computer MCP for OpenCode](https://computermcp.dev/docs/install-opencode/): Add Computer MCP to OpenCode in three steps: one config entry, two macOS permissions, one check. Config shape checked against OpenCode's own docs.
+- [Install Computer MCP for Gemini CLI](https://computermcp.dev/docs/install-gemini-cli/): Add Computer MCP to Gemini CLI in three steps: one settings.json entry, two macOS permissions, one check. Checked against the Gemini CLI documentation.
+- [Install Computer MCP for Windsurf (Devin Desktop)](https://computermcp.dev/docs/install-windsurf/): Add Computer MCP to Windsurf (Devin Desktop) in three steps: one MCP config entry, two macOS permissions, one check. Checked against the docs.
+- [Install Computer MCP for Cline](https://computermcp.dev/docs/install-cline/): Add Computer MCP to Cline in three steps: one cline_mcp_settings.json entry, two macOS permissions, one check. Checked against Cline's own docs.
+
+## Learn
+
+- [What is a computer-use MCP server?](https://computermcp.dev/learn/computer-use-mcp/): how computer-use MCP servers work on macOS (the accessibility tree versus pixels versus a shell) and seven questions to ask before one runs on your Mac.
+- [MCP security: what a server can reach, and how to bound it](https://computermcp.dev/learn/mcp-security/): the risks a server creates, a ten-point checklist to run against your own config, and the controls that bound the damage, with the test that proves each.
+- [The OWASP MCP Top 10, answered with running code](https://computermcp.dev/learn/owasp-mcp-top-10/): all ten OWASP MCP risk categories, and what one macOS computer-use server does about each.
+
+## Compare
+
+- [Ways to let an AI agent use your Mac, compared](https://computermcp.dev/compare/): containers, script runners, pointer-and-screenshot servers and the accessibility tree, and where each approach to computer use draws its line.
+- [OpenAI Skydive open source alternative](https://computermcp.dev/compare/skydive-alternative/): An open source alternative to OpenAI Skydive: Computer MCP is a free, MIT-licensed MCP server for macOS. Facts and sources, measured 22 December 2026.
+- [Peekaboo alternative: Computer MCP compared](https://computermcp.dev/compare/peekaboo/): Peekaboo or Computer MCP for driving a Mac from an AI agent? A fact-by-fact comparison with sources, measured 22 December 2026.
+- [Best macOS MCP servers compared](https://computermcp.dev/compare/best-macos-mcp-servers/): Which macOS MCP server fits? Eight projects compared on licence, version, tool count and platform, with sources, measured 22 December 2026.
+- [Codex computer use alternative](https://computermcp.dev/compare/codex-computer-use/): A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.
+- [Claude computer use MCP: Computer MCP compared](https://computermcp.dev/compare/claude-computer-use/): Claude Code has built-in computer use. Computer MCP is a standalone MCP server for any client, with several sessions at once. Measured 22 December 2026.
+
+## Use cases
+
+- [Leaving an AI agent running on your Mac overnight](https://computermcp.dev/use-cases/unattended-runs/): what makes a long unattended run survivable: blacked-out password fields, password managers never driven from the background, an unanswered dialog that counts as a refusal, and a log you can read back.
+- [Let an agent work while you keep using your Mac](https://computermcp.dev/use-cases/without-taking-over-your-screen/): act on a background window without moving your pointer: press an element, write into a field, choose a menu item, or type into that app's own queue.
+- [Browser MCP and Computer MCP together](https://computermcp.dev/use-cases/with-browser-mcp/): the browser tool works inside web pages and Computer MCP handles the rest of the Mac: native apps, dialogs, and pages where Chrome blocks extensions.
+
+## Reference
+
+- [Tool reference](https://computermcp.dev/tools.html): every tool, what it takes, and which to reach for instead of the obvious one.
+- [What it can and cannot do](https://computermcp.dev/docs/capability-matrix/): every wall an agent hits on macOS and which side we are on: measured, by design, not yet, or will not.
+- [Security model](https://computermcp.dev/security.html): threat model, how each gate works, known limits.
+- [When NOT to use Computer MCP](https://computermcp.dev/docs/when-not-to-use/): it is not a sandbox, it needs a Mac with a logged-in screen session, it is macOS only, and for anything in a browser there is a better tool.
+- [Troubleshooting](https://computermcp.dev/troubleshooting.html): the failures that look like bugs and are not, chiefly: a full-screen app hides every other window from both the accessibility API and the screenshot.
+- [Uninstalling Computer MCP, and exactly what data it touches](https://computermcp.dev/docs/uninstall/): three steps to remove it, its state folder and the other local data it writes, and what each macOS permission is for.
+- [Remove an MCP server from Claude Code, Codex, Cursor](https://computermcp.dev/docs/remove-mcp-server/): Exact commands and config edits that remove an MCP server from Claude Code, Claude Desktop, Codex, Cursor, VS Code and Copilot, and how to check it is gone.
+- [Privacy](https://computermcp.dev/privacy.html): no account, no API key, no telemetry, no network calls. What stays on your Mac, where screenshots go, and one command to check it all.
+- [Computer MCP Remote](https://computermcp.dev/remote/): a separate part, built from source and not in the npm package. A gateway and a Mac panel let the owner's ChatGPT, Claude or Claude Code reach the Mac through a tunnel; a client gets no token until it is approved on the Mac. Unlike the npm server it reads project files and the text of Claude Code and Codex chats, and it runs shell commands for a client while the owner has Terminal access switched on for it: for a chosen time, or until it is switched off. Install, connect, Emergency STOP, what is logged, uninstall, and when not to use it.
+
+## Writing
+
+- [Writing](https://computermcp.dev/blog/): measured write-ups from building the server.
+- [Your agent's screenshot tool is reading your passwords](https://computermcp.dev/blog/screenshot-password-leak.html): what leaks in a screenshot an agent takes, why the usual fixes fail, and how to close it.
+- [Driving macOS from an AI agent: what actually works](https://computermcp.dev/blog/driving-macos-from-an-ai-agent.html): five findings on the accessibility tree, full-screen Spaces, Electron duplicates and secure fields.
 
 ## What it is for
 
@@ -51,6 +110,7 @@ for, because that machine also holds passwords, keys and production terminals.
 ## Modes
 
 - CMCP_MODE=readonly - write tools are not listed at all
+- Any other CMCP_MODE value (a typo such as read-only) runs readonly and says so (stderr, computer_permissions modeWarning)
 - CMCP_MODE=ask - the first write asks in the menu bar icon (if the icon is not running: refused in
   background mode, a dialog in the foreground), and one yes grants the session;
   password managers are refused in background mode and ask every time in the foreground (while an agent has the screen, or with CMCP_BACKGROUND=0); terminals and editors once per session
@@ -135,21 +195,3 @@ under a friendlier name.
 - Screenshots cover the active Space only, and ONE display. On a machine with
   several, computer_screenshot takes display 0 unless you pass display: N.
   Every answer says how many displays exist and which one it captured.
-
-## Pages
-
-- https://computermcp.dev/ - overview, install, tools
-- https://computermcp.dev/blog/ - measured write-ups: what leaks in an agent
-  screenshot, and five findings on driving macOS from an agent
-- https://computermcp.dev/learn/mcp-security/ - what an MCP server can reach,
-  a ten-point checklist to run against your own config, the best practices, and
-  what none of it covers. The controls are named with the test that proves each.
-- https://computermcp.dev/docs/capability-matrix/ - every wall an agent hits on
-  macOS and which side we are on: measured, by design, not yet, or will not.
-- https://computermcp.dev/tools.html - every tool, what it takes, and which to
-  reach for instead of the obvious one
-- https://computermcp.dev/troubleshooting.html - the failures that look like
-  bugs and are not, chiefly: a full-screen app hides every other window from
-  both the accessibility API and the screenshot
-- https://computermcp.dev/security.html - threat model, how each gate works,
-  known limits

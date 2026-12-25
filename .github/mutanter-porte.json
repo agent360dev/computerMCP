@@ -682,7 +682,7 @@
   "forventet": "3 et punkt der ikke kan",
   "par": [
    [
-    "    if (!p) return true;",
+    "    if (!p) return 'unread';",
     "    if (!p) return false;"
    ]
   ]
@@ -850,7 +850,7 @@
   "forventet": "11a",
   "par": [
    [
-    "      if (!d?.found) return true;",
+    "      if (!d?.found) { if (grund) grund.v = 'unread'; return true; }",
     "      if (!d?.found) return false;"
    ]
   ]
@@ -1256,7 +1256,7 @@
   ]
  },
  {
-  "navn": "S3-lyd-fra-mod-gustavs-valg",
+  "navn": "S3-lyd-fra-mod-ejerens-valg",
   "fil": "helper/Sources/cmcp-status/Lyd.swift",
   "proeve": "test/ikon-lyd.mjs",
   "forventet": "9 standarden er til",
@@ -2760,8 +2760,8 @@
   "fil": "mcp-server/index.js",
   "par": [
    [
-    "      const d = appKlik || forhaand || await callHelper(['at', '--x', String(kx), '--y', String(ky)], { timeout: 8000 });\n      if (!d?.found) return true;",
-    "      const d = await callHelper(['at', '--x', String(kx), '--y', String(ky)], { timeout: 8000 });\n      if (!d?.found) return true;"
+    "      const d = appKlik || forhaand || await callHelper(['at', '--x', String(kx), '--y', String(ky)], { timeout: 8000 });\n      if (!d?.found) { if (grund) grund.v = 'unread'; return true; }",
+    "      const d = await callHelper(['at', '--x', String(kx), '--y', String(ky)], { timeout: 8000 });\n      if (!d?.found) { if (grund) grund.v = 'unread'; return true; }"
    ]
   ],
   "proeve": "test/bundet-maal.mjs",
@@ -4854,5 +4854,708 @@
   ],
   "proeve": "test/sikker-frigivelse.mjs",
   "forventet": "F11"
- }
+ },
+ {
+  "navn": "042-F21-ukendt-bliver-allow",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  return { mode: 'readonly', ugyldig: String(raa) };",
+    "  return { mode: 'allow', ugyldig: String(raa) };"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "1 CMCP_MODE=\"read-only\""
+ },
+ {
+  "navn": "042-F21-ingen-trim",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const m = String(raa ?? '').trim().toLowerCase();",
+    "  const m = String(raa ?? '').toLowerCase();"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "1 CMCP_MODE=\" Ask\""
+ },
+ {
+  "navn": "042-F21-permissions-tavs",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "        ...(tilstandAdvarsel() ? { modeWarning: tilstandAdvarsel() } : {}),\n",
+    ""
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2c "
+ },
+ {
+  "navn": "042-F21-stderr-tavs",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "if (tilstandAdvarsel()) process.stderr.write(`[computer-mcp] ${tilstandAdvarsel()}\\n`);\n",
+    ""
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2d "
+ },
+ {
+  "navn": "042-F22-hele-ord-slaaet-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (HELE_ORD_RE.test(udenAccenter(p))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "1 review-teamets"
+ },
+ {
+  "navn": "042-F22-knap-ord-hele-ord-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (HELE_ORD_RE.test(udenAccenter(p))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "17 "
+ },
+ {
+  "navn": "042-F22-accenter-taeller",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const udenAccenter = (s) => String(s).normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase()",
+    "const udenAccenter = (s) => String(s).toLowerCase()"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "3a "
+ },
+ {
+  "navn": "042-F22-delstreng-i-stedet-for-ord",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELE_ORD_RE = new RegExp('(^|[^\\\\p{L}\\\\p{N}])('",
+    "const HELE_ORD_RE = new RegExp('()('"
+   ],
+   [
+    "  + ')(?=[^\\\\p{L}\\\\p{N}]|$)', 'u');",
+    "  + ')', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "4 "
+ },
+ {
+  "navn": "042-F8-nan-slipper-igennem",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (!Number.isFinite(v)) {",
+    "  if (false) {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"nan\""
+ },
+ {
+  "navn": "042-F8-intet-loft",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (v > BUDGET_LOFT_SEK) {",
+    "  if (false) {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"45\""
+ },
+ {
+  "navn": "042-F8-server-renser-ikke",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "const BUDGET_ADVARSEL = rensBudget();",
+    "const BUDGET_ADVARSEL = null;"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"nan\""
+ },
+ {
+  "navn": "042-F8-swift-uendelig",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "let v = Double(t), v.isFinite, v >= 0 else",
+    "let v = Double(t), v >= 0 else"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2 hjaelperens"
+ },
+ {
+  "navn": "042-F8-swift-intet-loft",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        return min(v, loft)",
+    "        return v"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2 hjaelperens"
+ },
+ {
+  "navn": "042-F23-alacritty-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'org.alacritty',                            // 0.4.2",
+    "  //'org.alacritty',                          // 0.4.2"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "1 "
+ },
+ {
+  "navn": "042-F23-keepassxc-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'org.keepassxc.keepassxc', 'me.proton.pass.electron',",
+    "  'me.proton.pass.electron',"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "2 "
+ },
+ {
+  "navn": "042-F23-enpass-ikke-sloeret",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "        \"in.sinew.Enpass-Desktop.App\",\n",
+    "        \"in.sinew.Enpass-Desktop.App.x\",\n"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "3 "
+ },
+ {
+  "navn": "042r2-F1-danske-fraser-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'annuller ændringer',\n",
+    ""
+   ],
+   [
+    "  'vend tilbage', 'tilbage til', 'letzte version',\n",
+    "  'letzte version',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6a "
+ },
+ {
+  "navn": "042r2-F1-letzte-version-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'vend tilbage', 'tilbage til', 'letzte version',\n",
+    "  'vend tilbage', 'tilbage til',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6d "
+ },
+ {
+  "navn": "042r2-F3-ingen-nfkc",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const n = String(navn || '').normalize('NFKC');",
+    "  const n = String(navn || '');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7e "
+ },
+ {
+  "navn": "042r2-F3-usynlige-ikke-fjernet",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "[n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]",
+    "[n, n.replace(USYNLIGE_TEGN, ' ')]"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7c "
+ },
+ {
+  "navn": "042r2-F3-usynlige-ikke-mellemrum",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "[n.replace(USYNLIGE_TEGN, ''), n.replace(USYNLIGE_TEGN, ' ')]",
+    "[n.replace(USYNLIGE_TEGN, ''), n]"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7d "
+ },
+ {
+  "navn": "042r2-F2-mellemrum-samles-ikke",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "    .map((u) => u.replace(MELLEMRUM, ' ')))];",
+    "    .map((u) => u))];"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7b "
+ },
+ {
+  "navn": "042r2-F4-apostrof-02BC-glemt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "/[’‘`´ʼ]/g",
+    "/[’‘`´]/g"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "7f "
+ },
+ {
+  "navn": "042r2-R1-empty-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "'overwrite', 'empty', 'bin'",
+    "'overwrite', 'bin'"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "2a "
+ },
+ {
+  "navn": "042r2-R2-afvisning-uden-tastefejl",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "      reason: tilstandAdvarsel()\n        || 'CMCP_MODE=readonly: only read tools",
+    "      reason: null\n        || 'CMCP_MODE=readonly: only read tools"
+   ]
+  ],
+  "proeve": "test/tilstand-tastefejl.mjs",
+  "forventet": "2g "
+ },
+ {
+  "navn": "042r2-R3-forside-fem",
+  "fil": "docs/index.html",
+  "par": [
+   [
+    "Keychain, 1Password and eight other password managers",
+    "Keychain, 1Password and five other password managers"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "4b "
+ },
+ {
+  "navn": "042r2-F5-enpass-butik-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'in.sinew.Enpass-Desktop'\n]);",
+    "]);"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "2 "
+ },
+ {
+  "navn": "042r2-F5-enpass-butik-ikke-sloeret",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "        \"in.sinew.Enpass-Desktop\"\n    ]",
+    "        \"in.sinew.Enpass-Desktop.x\"\n    ]"
+   ]
+  ],
+  "proeve": "test/app-lister.mjs",
+  "forventet": "3 "
+ },
+ {
+  "navn": "042r2-F8-sloering-uden-loft",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        return min(budget, sloeringVindueLoft)",
+    "        return budget"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2c "
+ },
+ {
+  "navn": "042r2-F8-faldbag-raat-budget",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "                if Date().timeIntervalSince(start) > vindueFrist {",
+    "                if Date().timeIntervalSince(start) > tidsgraense {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "3c "
+ },
+ {
+  "navn": "042r2-F8-gennemgang-raat-budget",
+  "fil": "helper/Sources/cmcp-helper/Accessibility.swift",
+  "par": [
+   [
+    "                gennemgangFrist = start.addingTimeInterval(vindueFrist)",
+    "                gennemgangFrist = start.addingTimeInterval(tidsgraense)"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "3c "
+ },
+ {
+  "navn": "042r2-F10-swift-uden-moenster",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        guard !t.isEmpty, erDecimaltal(t),\n",
+    "        guard !t.isEmpty,\n"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-swift-platformens-trim",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        let t = trim(r)\n",
+    "        let t = r.trimmingCharacters(in: .whitespacesAndNewlines)\n"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-server-sender-eksponent",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  env.CMCP_BUDGET_SEK = t;",
+    "  env.CMCP_BUDGET_SEK = String(v);"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "1 CMCP_BUDGET_SEK=\"0.0000001\""
+ },
+ {
+  "navn": "042r2-F7-menu-grund-gammel",
+  "fil": "mcp-server/index.js",
+  "par": [
+   [
+    "'This may delete, clear, discard, replace, close, quit or sign out something - a guess from its name or shortcut.",
+    "'This looks like it deletes or clears something - a guess from its name or shortcut."
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "23 "
+ },
+ {
+  "navn": "042r2-F4-boejede-former-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  + [...FARLIGE_HELE_ORD, ...BOEJEDE_FORMER].map(",
+    "  + [...FARLIGE_HELE_ORD].map("
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8a "
+ },
+ {
+  "navn": "042r2-F4-do-not-save-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'purging', 'purged', 'destroying',\n  'do not save'\n",
+    "  'purging', 'purged', 'destroying'\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8b "
+ },
+ {
+  "navn": "042r2-F10-swift-trimmer-200B",
+  "fil": "helper/Sources/cmcp-helper/Budget.swift",
+  "par": [
+   [
+    "        for k in 0x2000...0x200A {",
+    "        for k in 0x2000...0x200B {"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-F10-server-js-trim",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  const t = raa.replace(BUDGET_TRIM, '');",
+    "  const t = raa.trim();"
+   ]
+  ],
+  "proeve": "test/budget-graense.mjs",
+  "forventet": "2b "
+ },
+ {
+  "navn": "042r2-D1-fraser-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6h "
+ },
+ {
+  "navn": "042r2-D1-knap-ord-fraser-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)', 'u');"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "24 "
+ },
+ {
+  "navn": "042r2-D1-sti-led-ikke-delt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (HELT_NAVN_RE.test(udenKanter(udenAccenter(p)))) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6c "
+ },
+ {
+  "navn": "042r2-D1-ellipse-glemt",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const udenKanter = (led) => led.trim().replace(/^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$/gu, '');",
+    "const udenKanter = (led) => led.trim().replace(/^[^\\p{L}\\p{N}]+/gu, '');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6i "
+ },
+ {
+  "navn": "042r2-D1-hele-navne-slaaet-fra",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (false) return true;"
+   ]
+  ],
+  "proeve": "test/knap-ord.mjs",
+  "forventet": "26 "
+ },
+ {
+  "navn": "042r2-D2-s-former-tilbage",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'wiping', 'wiped', 'replacing',\n",
+    "  'wiping', 'wiped', 'wipes', 'replacing', 'replaces',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8d "
+ },
+ {
+  "navn": "042r2-D2-datid-hvor-som-helst",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'purging', 'purged', 'destroying',\n",
+    "  'purging', 'purged', 'destroying', 'replaced', 'overwritten', 'destroyed',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "8d "
+ },
+ {
+  "navn": "042r2-R4-tilbage-til-gemt-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'tilbage til gemt', 'tilbage til original',",
+    "  'tilbage til original',"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6j "
+ },
+ {
+  "navn": "042r2-R4-log-navn-ud-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + ')$', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6l "
+ },
+ {
+  "navn": "042r2-R4-uden-kanter-vaek",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(udenKanter(led)))) return true;",
+    "  if (udenAccenter(p).split('>').some((led) => HELT_NAVN_RE.test(led.trim()))) return true;"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6m "
+ },
+ {
+  "navn": "042r2-R5-annuller-aendring-som-ord",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "  'annuller ændring',\n",
+    ""
+   ],
+   [
+    "  'annuller ændringer',\n",
+    "  'annuller ændringer', 'annuller ændring',\n"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6o "
+ },
+ {
+  "navn": "042r2-R5-log-ind-spoerger",
+  "fil": "mcp-server/policy.js",
+  "par": [
+   [
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log (?!ind\\\\b|pa\\\\b).{1,80} ud)$', 'u');",
+    "const HELT_NAVN_RE = new RegExp('^(?:' + HELE_NAVNE.map(somMoenster).join('|') + '|log .{1,80} ud)$', 'u');"
+   ]
+  ],
+  "proeve": "test/farlige-ord.mjs",
+  "forventet": "6l "
+ },
+ {"navn": "C2-menu-grund-glemt", "fil": "mcp-server/index.js", "par": [["menuUlaest: menuFarlig === 'unread',", "menuUlaest: false,"]], "proeve": "test/menu-genvej.mjs", "forventet": "6 spørgsmålet"},
+ {"navn": "C3-knap-grund-glemt", "fil": "mcp-server/index.js", "par": [["knapGrund: knapFarlig ? (knapGrundUd.v || null) : null, filPanelReturn: filPanelReturn || filPanelTypeReturn })", "knapGrund: null, filPanelReturn: filPanelReturn || filPanelTypeReturn })"]], "proeve": "test/knap-ord.mjs", "forventet": "28"},
+ {"navn": "C3-navnloes-kaldt-farligt-navn", "fil": "mcp-server/index.js", "par": [["const g = n.length ? 'risky-name' : 'nameless';", "const g = 'risky-name';"]], "proeve": "test/knap-ord.mjs", "forventet": "28"},
+ {"navn": "C3-traek-som-klik-tekst", "fil": "mcp-server/index.js", "par": [["const hvor = name === 'computer_drag' ? 'the start of the drag' : 'that point';", "const hvor = 'that point';"]], "proeve": "test/knap-ord.mjs", "forventet": "30"},
+ {"navn": "C4-filter-fjernet", "fil": "helper/Sources/cmcp-helper/Accessibility.swift", "par": [["wins = wins.filter { Vindue.passer(titel: string($0, kAXTitleAttribute as String), oensket: vindue) }", "wins = wins.filter { _ in true }"]], "proeve": "test/vindue-filter.mjs", "forventet": "B2"},
+ {"navn": "C4-regel-skelner-store-smaa", "fil": "helper/Sources/cmcp-helper/Vindue.swift", "par": [["return t.lowercased().contains(o.lowercased())", "return t.contains(o)"]], "proeve": "test/vindue-filter.mjs", "forventet": "A1"},
+ {"navn": "C4-vindue-uden-titel-passer", "fil": "helper/Sources/cmcp-helper/Vindue.swift", "par": [["guard let t = titel, !t.isEmpty else { return false }", "guard let t = titel, !t.isEmpty else { return true }"]], "proeve": "test/vindue-filter.mjs", "forventet": "A3"},
+ {"navn": "C4-press-uden-vindue", "fil": "helper/Sources/cmcp-helper/main.swift", "par": [["        limit: 25,\n        vindue: _soeg.window\n", "        limit: 25\n"]], "proeve": "test/vindue-filter.mjs", "forventet": "C1"},
+ {"navn": "C4-intet-vindue-siges-ikke", "fil": "helper/Sources/cmcp-helper/main.swift", "par": [["        if AX.vinduerRamt == 0 {\n            Out.fail(\"no window of this app", "        if false {\n            Out.fail(\"no window of this app"]], "proeve": "test/vindue-filter.mjs", "forventet": "C3"},
+ {"navn": "C4-js-trim-glemt", "fil": "mcp-server/index.js", "par": [["const w = typeof args.window === 'string' ? args.window.trim() : '';", "const w = typeof args.window === 'string' ? args.window : '';"]], "proeve": "test/vindue-filter.mjs", "forventet": "D1"},
+ {"navn": "C4-find-uden-vindue", "fil": "mcp-server/index.js", "par": [["      medVindue(args, soeg);\n      return textResult(await callHelper(a, { stdin: JSON.stringify(soeg) }));", "      return textResult(await callHelper(a, { stdin: JSON.stringify(soeg) }));"]], "proeve": "test/vindue-filter.mjs", "forventet": "D1"},
+ {"navn": "C4-tryk-uden-vindue", "fil": "mcp-server/index.js", "par": [["  medVindue(args, soeg);\n  return { a, soeg };", "  return { a, soeg };"]], "proeve": "test/vindue-filter.mjs", "forventet": "D3"},
+ {"navn": "C4-setvalue-uden-app-ser-ikke-vindue", "fil": "mcp-server/index.js", "par": [["(args.role || args.title || args.contains || args.window)", "(args.role || args.title || args.contains)"]], "proeve": "test/vindue-filter.mjs", "forventet": "D4"},
+ {"navn": "C1-G2-return-uden-panel-id", "fil": "mcp-server/index.js", "par": [["const filPanelReturn = name === 'computer_key' && targetBundleId === PANEL_ID && erReturnTast(args.combo);", "const filPanelReturn = name === 'computer_key' && targetBundleId === PANEL_ID + '.x' && erReturnTast(args.combo);"]], "proeve": "test/fil-panel.mjs", "forventet": "F3"},
+ {"navn": "C1-G1-to-paneler-tjek-fjernet", "fil": "mcp-server/index.js", "par": [["    if (paneler.length >= 2) {", "    if (paneler.length >= 99) {"]], "proeve": "test/fil-panel.mjs", "forventet": "F7"},
+ {"navn": "C1-hint-ubetinget", "fil": "mcp-server/index.js", "par": [["  if (!paneler.length) return '';", "  if (false) return '';"]], "proeve": "test/fil-panel.mjs", "forventet": "F2"},
+ {"navn": "C1-hint-ikke-paa-afvisningen", "fil": "mcp-server/index.js", "par": [["const panelHint = beskedSlags(sendeBid) === 'browser' ? filPanelHint(args.app || sendeBid) : '';", "const panelHint = '';"]], "proeve": "test/fil-panel.mjs", "forventet": "F8"},
+ {"navn": "C1-G2-modifikator-glemt", "fil": "mcp-server/index.js", "par": [["  return tast === 'return' || tast === 'enter';", "  return dele.length === 1 && (tast === 'return' || tast === 'enter');"]], "proeve": "test/fil-panel.mjs", "forventet": "F3b"},
+{"navn": "C3R-forfader-kortsluttet", "fil": "mcp-server/index.js", "par": [["const b = c ? egen([c.title, c.description], c.role) : false;", "const b = c && !a ? egen([c.title, c.description], c.role) : false;"]], "proeve": "test/knap-ord.mjs", "forventet": "31"},
+{"navn": "C3R-navnloes-vinder-over-navn", "fil": "mcp-server/index.js", "par": [["(grund.v === 'nameless' && g === 'risky-name')", "false"]], "proeve": "test/knap-ord.mjs", "forventet": "31"},
+{"navn": "C3R-farligt-navn-uden-replace", "fil": "mcp-server/index.js", "par": [["'Its name looks like it may delete, clear, discard, replace, close, quit or sign out something - a guess from the name.'", "'Its name looks like it may delete, clear, close or quit something - a guess from the name.'"]], "proeve": "test/knap-ord.mjs", "forventet": "32"},
+{"navn": "C2R-menu-fejl-som-ulaest", "fil": "mcp-server/index.js", "par": [["  } catch { return 'fejl'; }", "  } catch { return 'unread'; }"]], "proeve": "test/menu-genvej.mjs", "forventet": "8 et menu-opslag"},
+{"navn": "C2R-menu-fejl-tekst-glemt", "fil": "mcp-server/index.js", "par": [["menuFejl: menuFarlig === 'fejl',", "menuFejl: false,"]], "proeve": "test/menu-genvej.mjs", "forventet": "8 et menu-opslag"},
+{"navn": "C1R-type-kun-cr", "fil": "mcp-server/index.js", "par": [["/[\\r\\n]/.test(String(args.text ?? ''))", "/\\r/.test(String(args.text ?? ''))"]], "proeve": "test/fil-panel.mjs", "forventet": "F9"},
+{"navn": "C1R-type-uden-for-porten", "fil": "mcp-server/index.js", "par": [["|| filPanelReturn || filPanelTypeReturn\n", "|| filPanelReturn\n"]], "proeve": "test/fil-panel.mjs", "forventet": "F9"},
+{"navn": "C1R-type-grund-glemt", "fil": "mcp-server/index.js", "par": [["  if (name === 'computer_type' && filPanelReturn) return '", "  if (name === 'computer_type' && false) return '"]], "proeve": "test/fil-panel.mjs", "forventet": "F9"},
+{"navn": "C23-hvorfor-linje-tom", "fil": "mcp-server/index.js", "par": [["const hvorforLinje = altidGrund ? ", "const hvorforLinje = false ? "]], "proeve": "test/menu-genvej.mjs", "forventet": "9 agentens svar"},
+{"navn": "C23-menu-raad-glemt", "fil": "mcp-server/index.js", "par": [["? ' Call computer_menus on the app to see the paths it really has.' : '';", "? '' : '';"]], "proeve": "test/menu-genvej.mjs", "forventet": "9 agentens svar"},
+{"navn": "C23-menu-raad-ogsaa-ved-genvej", "fil": "mcp-server/index.js", "par": [["const menuRaad = name === 'computer_menu' && (menuFarlig === 'unread' || menuFarlig === 'fejl')", "const menuRaad = name === 'computer_menu'"]], "proeve": "test/menu-genvej.mjs", "forventet": "10 agentens svar"},
+{"navn": "C23-grund-uden-vilkaar", "fil": "mcp-server/index.js", "par": [["const altidGrund = (menuFarlig || knapFarlig || filPanelReturn || filPanelTypeReturn) && (verdict.asked || verdict.koe)", "const altidGrund = (verdict.asked || verdict.koe)"]], "proeve": "test/fil-panel.mjs", "forventet": "F6"},
+{"navn": "C23-afvist-uden-linje", "fil": "mcp-server/index.js", "par": [["(hvorforLinje ? hvorforLinje.slice(1) + '\\n' : '') +", "'' +"]], "proeve": "test/fil-panel.mjs", "forventet": "F3"},
+{"navn": "C23-svaret-har-sin-egen-grund", "fil": "mcp-server/index.js", "par": [["&& (verdict.asked || verdict.koe) ? spoergGrund : null;", "&& (verdict.asked || verdict.koe) ? 'It may be a dangerous button.' : null;"]], "proeve": "test/knap-ord.mjs", "forventet": "33"},
+{"navn": "C23-traek-regel-vaek-fra-vaerktoejet", "fil": "mcp-server/tools.js", "par": [[", so a drag that starts on an element that has no name of its own and could be a button (a button, an image, or an element of unknown kind) asks the person every time, also in allow mode - plan it for when they are there.", "."]], "proeve": "test/knap-ord.mjs", "forventet": "34"},
+{"navn": "CONN-gammel-regel-starter", "fil": "remote-panel/Sources/ConnLogic.swift", "par": [["return tunnelState == \"error\" ? .offline : (notAnswering ? .notResponding : .starting)", "return tunnelState == \"error\" ? .offline : .starting"]], "proeve": "test/remote-panel-conn.mjs", "forventet": "CN1"},
+{"navn": "CONN-90s-groensen-inklusiv", "fil": "remote-panel/Sources/ConnLogic.swift", "par": [["now - startedAt > gatewayStartingMs", "now - startedAt >= gatewayStartingMs"]], "proeve": "test/remote-panel-conn.mjs", "forventet": "CN2"},
+{"navn": "CONN-sen-puls-overses", "fil": "remote-panel/Sources/ConnLogic.swift", "par": [["if alive && notAnswering { return .notResponding }", "if false && notAnswering { return .notResponding }"]], "proeve": "test/remote-panel-conn.mjs", "forventet": "CN1"},
+{"navn": "CONN-lukkende-gateway-svarer-ikke", "fil": "remote-panel/Sources/ConnLogic.swift", "par": [["let notAnswering = ranLong && !closing", "let notAnswering = ranLong"]], "proeve": "test/remote-panel-conn.mjs", "forventet": "CN1"},
+{"navn": "CONN-genberegnes-ikke-hvert-sekund", "fil": "remote-panel/Sources/Panel.swift", "par": [["s.ranLong = gatewayRanLong(startedAt: snap.startedAt, now: Double(nowMs()))", "s.ranLong = snap.ranLong"]], "proeve": "test/remote-panel-conn.mjs", "forventet": "CN5 refresh() recomputes"},
+{"navn": "KOE-oversigten-giver-ikke-traaden-tilbage", "fil": "mcp-server/remote/overview.js", "par": [["chats.push(oneChat(s)); yield; }", "chats.push(oneChat(s)); }"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H6c"},
+{"navn": "KOE-enkeltloeb-vagten-slap", "fil": "mcp-server/remote/slice.js", "par": [["if (busy) return SKIPPED;", "if (false) return SKIPPED;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H6a"},
+{"navn": "KOE-ventelisten-laeses-igen-for-hvert-hoved", "fil": "mcp-server/remote/tools.js", "par": [["if (!waiting) waiting = yield* this.waitingSteps();", "waiting = yield* this.waitingSteps();"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H5b"},
+{"navn": "KOE-tavlen-tager-skrivelaas-igen", "fil": "mcp-server/remote/control-board.js", "par": [["const order = readOnly ? yield* bridge.queueOrderSteps() : bridge.queueOrder({ write: true }), mode = bridge.mode();", "const order = bridge.queueOrder({ write: true }), mode = bridge.mode();"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H9"},
+{"navn": "KOE-delvist-indeks-items-open-mangler", "fil": "mcp-server/remote/bridge.js", "par": [["CREATE INDEX IF NOT EXISTS items_open ON items(id) WHERE status = 'open';", "SELECT 1;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H7"},
+{"navn": "KOE-raekke-formatter-bygges-igen-for-hver-levering", "fil": "mcp-server/remote/tools.js", "par": [["since: hmText(d.created_at)", "since: new Date(d.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H10"},
+  {"navn": "KOE-livscyklus-laeser-ikke-raekken-igen", "fil": "mcp-server/remote/tools.js", "par": [["      let d = b.delivery(d0.id);\n      if (!d || d.completed_at || d.blocked_kind === 'answer' || !['pending', 'handed_over', 'confirmed', 'delivered'].includes(d.status)) continue;\n", "      let d = d0.blocked_kind === 'unreachable' ? b.delivery(d0.id) : d0;\n"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H11"},
+  {"navn": "KOE-opmaerksomhed-kaster-efter-foerste-runde", "fil": "mcp-server/remote/gateway.js", "par": [["      const m = await chatOverviewAsync({ db, live, discovered: discoveredNow() }, slice);\n      if (stopping || !m) return;", "      if (status.s.attention !== undefined) throw new Error('mutant: the attention round fails after its first one');\n      const m = await chatOverviewAsync({ db, live, discovered: discoveredNow() }, slice);\n      if (stopping || !m) return;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H3"},
+  {"navn": "KOE-enkeltloeb-vagten-slap-i-gatewayen", "fil": "mcp-server/remote/slice.js", "par": [["if (busy) return SKIPPED;", "if (false) return SKIPPED;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H6b"},
+  {"navn": "KOE-taeller-skriver-aldrig", "fil": "test/fixtures/stor-koe-formatter-count.cjs", "par": [["const flush = () => { try {", "const flush = () => { return; try {"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H10"},
+  {"navn": "KOE-wakeneeded-spoerger-pr-levering", "fil": "mcp-server/remote/tools.js", "par": [["const s = sessionOf(d.session_id); if (!s || headOf(d.session_id) !== d.id || b.modActive(s)", "const s = b.session(d.session_id); if (!s || b.pendingFor(d.session_id)?.id !== d.id || b.modActive(s)"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H12b"},
+  {"navn": "KOE-wakeneeded-laeser-hele-raekken", "fil": "mcp-server/remote/tools.js", "par": [["SELECT id, session_id, blocked_kind, created_at, retry_at, wake_count FROM deliveries WHERE status = 'pending' AND agent = 'claude' ORDER BY id", "SELECT * FROM deliveries WHERE status = 'pending' AND agent = 'claude' ORDER BY id"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H12b"},
+  {"navn": "KOE-wakeneeded-navngiver-ikke-kun-hovedet", "fil": "mcp-server/remote/tools.js", "par": [["if (!s || headOf(d.session_id) !== d.id || b.modActive(s)", "if (!s || b.modActive(s)"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H12"},
+  {"navn": "KOE-skiven-giver-aldrig-traaden-tilbage-maalt-i-cpu", "fil": "mcp-server/remote/slice.js", "par": [["    if (used >= budgetMs) {", "    if (used >= budgetMs * 1e9) {"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13"},
+  {"navn": "LOCK-timerview-uden-kort-ventetid", "fil": "mcp-server/remote/bridge.js", "par": [["(...a) => b.quick(() => b[k](...a))", "(...a) => b[k](...a)"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "U1a"},
+  {"navn": "LOCK-start-skriver-med-5-s-ventetid", "fil": "mcp-server/remote/gateway.js", "par": [["try { q.quick(() => q.ownBackground(record)); }", "try { q.ownBackground(record); }"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "G1b"},
+  {"navn": "LOCK-start-fortsaetter-under-laasen", "fil": "mcp-server/remote/gateway.js", "par": [["postbudTry = triedBefore; if (jobStats.postbud) jobStats.postbud.locked++; return false; }", "postbudTry = triedBefore; if (jobStats.postbud) jobStats.postbud.locked++; }"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "G1a"},
+  {"navn": "LOCK-pausen-bruges-op-naar-laasen-holdes", "fil": "mcp-server/remote/gateway.js", "par": [["postbudTry = triedBefore; if (jobStats", "if (jobStats"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "G1d"},
+  {"navn": "LOCK-efterkald-skriver-bart-i-haandteringen", "fil": "mcp-server/remote/gateway.js", "par": [["await writeKept(b => b.ownBackground({ ...record, launching: false }));", "tools.bridge().ownBackground({ ...record, launching: false });"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "G1f"},
+  {"navn": "LOCK-opgavesvep-skriver-med-5-s-ventetid", "fil": "mcp-server/remote/tools.js", "par": [["const b = this.bridge().timerView();", "const b = this.bridge();"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "U4a"},
+  {"navn": "LOCK-reapen-skriver-med-5-s-ventetid", "fil": "mcp-server/remote/gateway.js", "par": [["} else await reapBackground(tools.bridge().timerView(), { waitMs: 60_000 });", "} else await reapBackground(tools.bridge(), { waitMs: 60_000 });"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "W3"},
+  {"navn": "LOCK-begivenheder-skriver-i-pumpen", "fil": "mcp-server/remote/gateway.js", "par": [["const a = tools.bridge().openApprovalFor(itemId); return a ? { id: a.id, risk: a.risk } : null; },", "const a = tools.bridge().approvalForItem(itemId); return a && a.status === 'pending' ? { id: a.id, risk: a.risk } : null; },"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "W5"},
+  {"navn": "LOCK-aaben-anmodning-regnes-ikke-udloebet", "fil": "mcp-server/remote/bridge.js", "par": [["return a && a.status === 'pending' && a.expires_at >= now() ? a : null;", "return a && a.status === 'pending' ? a : null;"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "U2"},
+  {"navn": "KOE-tavlen-laeser-koeen-i-et-stykke-igen", "fil": "mcp-server/remote/control-board.js", "par": [["const order = readOnly ? yield* bridge.queueOrderSteps() : bridge.queueOrder({ write: true }), mode = bridge.mode();", "const order = bridge.queueOrder({ write: !readOnly }), mode = bridge.mode();"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13b"},
+  {"navn": "KOE-tavlen-giver-aldrig-traaden-tilbage", "fil": "mcp-server/remote/control-board.js", "par": [["export function boardModelAsync(args, slice) { return sliced(boardModelSteps(args), { budgetMs: BOARD_SLICE_MS, ...slice }); }", "export function boardModelAsync(args, slice) { return Promise.resolve(drain(boardModelSteps(args))); }"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H6c"},
+  {"navn": "KOE-tavlen-kalder-den-hele-model-i-gatewayen", "fil": "mcp-server/remote/gateway.js", "par": [["import { ControlBoard, boardModelAsync } from './control-board.js';", "import { ControlBoard, boardModel } from './control-board.js';"], ["const model = await boardModelAsync(", "const model = await boardModel("]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H15"},
+  {"navn": "KOE-tavlen-taber-en-leveringsraekke", "fil": "mcp-server/remote/control-board.js", "par": [["for (const d of bridge.recentDeliveries(6)) {", "for (const d of bridge.recentDeliveries(6).slice(0, -1)) {"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14b"},
+  {"navn": "KOE-tavlen-dobler-en-leveringsraekke", "fil": "mcp-server/remote/control-board.js", "par": [["for (const d of bridge.recentDeliveries(6)) {", "for (const d of [...bridge.recentDeliveries(6), ...bridge.recentDeliveries(6).slice(-1)]) {"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14b"},
+  {"navn": "KOE-koeen-taber-et-punkt-mellem-skiverne", "fil": "mcp-server/remote/bridge.js", "par": [["for (const i of line) { if (open.get(i.id) && !way.get(asked, stale, i.id)) items.push(i); yield; }", "for (const i of line.slice(1)) { if (open.get(i.id) && !way.get(asked, stale, i.id)) items.push(i); yield; }"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14"},
+  {"navn": "KOE-koeen-dommer-ikke-punktet-som-det-er-nu", "fil": "mcp-server/remote/bridge.js", "par": [["if (open.get(i.id) && !way.get(asked, stale, i.id)) items.push(i);", "if (!way.get(asked, stale, i.id)) items.push(i);"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14c"},
+  {"navn": "KOE-koeen-tager-skrivelaas-i-skiverne", "fil": "mcp-server/remote/bridge.js", "par": [["const t = now(), line = yield* this.lineOfSteps({ write: false });", "const t = now(), line = yield* this.lineOfSteps();"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H9"},
+  {"navn": "KOE-skiven-taber-et-trin-ved-tilbagegivelsen", "fil": "mcp-server/remote/slice.js", "par": [["      if (stop && stop()) { gen.return(); return undefined; }\n      start = performance.now();", "      if (stop && stop()) { gen.return(); return undefined; }\n      start = performance.now(); gen.next();"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14"},
+  {"navn": "KOE-tavlen-giver-aldrig-traaden-tilbage-ved-sit-eget-budget", "fil": "mcp-server/remote/control-board.js", "par": [["export const BOARD_SLICE_MS = 5;", "export const BOARD_SLICE_MS = 5e9;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13d"},
+  {"navn": "KOE-linjen-laeser-kun-foerste-side", "fil": "mcp-server/remote/bridge.js", "par": [["if (rows.length < LINE_PAGE) return line;", "return line;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13e"},
+  {"navn": "KOE-linjen-dobler-hver-raekke", "fil": "mcp-server/remote/bridge.js", "par": [["if (newest.get(i.session_id) === i.id || asks.has(i.id)) line.push(i);", "if (newest.get(i.session_id) === i.id || asks.has(i.id)) line.push(i, i);"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13e"},
+  {"navn": "KOE-linjen-giver-ikke-traaden-tilbage-mellem-siderne", "fil": "mcp-server/remote/bridge.js", "par": [["      after = rows[rows.length - 1].id;\n      yield;", "      after = rows[rows.length - 1].id;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H13e"},
+  {"navn": "KOE-linjen-laeser-siden-med-sidegraensen-to-gange", "fil": "mcp-server/remote/bridge.js", "par": [["AND id > ? ORDER BY id LIMIT ?", "AND id >= ? ORDER BY id LIMIT ?"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H7"},
+  {"navn": "KOE-koeen-dobler-et-punkt-mellem-skiverne", "fil": "mcp-server/remote/bridge.js", "par": [["if (open.get(i.id) && !way.get(asked, stale, i.id)) items.push(i); yield;", "if (open.get(i.id) && !way.get(asked, stale, i.id)) { items.push(i); if (items.length === 3) items.push(i); } yield;"]], "proeve": "test/remote-healthz-stor-koe.mjs", "forventet": "H14"},
+  {"navn": "LOCK-R10-kick-laas-siger-intet-kan-starte", "fil": "mcp-server/remote/tools.js", "par": [["this.rt.postbudDeferred?.() === true ? `NOT activated yet", "false ? `NOT activated yet"]], "proeve": "test/remote-panel-overview-porte.mjs", "forventet": "P1b"},
+  {"navn": "LOCK-R10-kick-laas-glemmes", "fil": "mcp-server/remote/gateway.js", "par": [["if (force) postbudDeferredAt = Date.now(); ", ""]], "proeve": "test/remote-timer-lock.mjs", "forventet": "W7"},
+  {"navn": "LOCK-R10-reap-fejl-ties-ihjel", "fil": "mcp-server/remote/gateway.js", "par": [["!(e.busy ?? Bridge.isBusy(e))", "!e.busy && !Bridge.isBusy(e)"]], "proeve": "test/remote-timer-lock.mjs", "forventet": "W6"}
 ]

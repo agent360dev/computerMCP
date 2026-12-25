@@ -3,7 +3,764 @@
 Newest first. Where a claim has a test, the test is named; what is not measured
 says so.
 
-## Unreleased
+## 0.5.0
+
+**On npm this version follows 0.4.1.** 0.4.2 (below) was not on npm on 23 December 2026, so its changes come with this version.
+The numbers 0.5.1 to 0.5.5 in the text below are internal builds. None of them was published, and what they changed is in 0.5.0.
+
+**A settings file that cannot be read stops the start instead of giving the defaults.** Remote reads the owner's choices in
+`config.json`. A file that was there but could not be used (a typo, a half-written file, no read permission) gave the defaults
+without a word: the whole home folder as project folder, no ceiling on Terminal's hours, two agent runs, the postbud on demand.
+Now only a missing file gives the defaults. Otherwise `computer-mcp-remote serve` ends with code 78 and one line that names the
+file and never quotes it, nothing listens, and the panel says which file to correct and leaves Remote off. A gateway that already
+runs goes on with what it read at its start; a call that reads the file again (`claude_code_run`, `codex_run`,
+`bridge_decisions`, a start of the postbud) refuses and says why. `computer-mcp-remote stop` still works, also for a postbud in
+the owner's own folder. (`test/remote-config-ulaeselig.mjs`, new: 39
+checks, 26 of the first 36 red on the code before; five mutants, all caught.) Not closed: a valid file with a value of the wrong kind, such
+as a text where `projectRoots` needs a list, still gives the default for that value.
+
+**Emergency STOP deletes a login that a client renews in the same moment.** The STOP deletes the two files that hold the
+logins, but the gateway still had them in memory: a running one until its next look for a STOP (it looks every 400 ms), a
+closing one until it was gone. A renewal under way at that moment wrote the file again, and the old logins worked when the
+owner switched Remote on. Now the gateway asks for a waiting STOP before and after every save, deletes what it had just
+written, and clears its memory when it closes on a STOP. An ordinary Quit keeps the logins, as before.
+(`test/remote-stop-logins.mjs`: 23 checks, 14 of them red on the code before; three mutants, all caught.) Not measured: the
+same moment with the real panel and the gateway as its own process. Not closed, read in the code and not provoked: logins
+can still be left by a STOP during an update that is restoring them (`update.sh`), and by a STOP while a closing gateway
+waits for the queue's lock with a renewal under way.
+
+**The push gate sees an open panel as open, also when the disk is slow.** (Reported 23 December 2026.) The panel said that it was open
+by rewriting a file, `skubport/panel.alive`, every second on its main thread. With the disk under pressure that write hung for up to
+46 seconds: the window hung with it, the file grew older than the 5 seconds the push gate accepts, and three pushes the owner had
+approved were refused with «the panel was closed before it answered». Now the panel answers the push gate itself, from memory, on a
+Unix socket (`skubport/panel.sock`, reachable only by the owner's own account) and a thread of its own; nothing is written every second. The
+limits are the same: no whole answer within 5 seconds is «not open», a waiting push is given up after 10 seconds without an answer,
+and any error, half answer or dead process is «not open». A STOP is in the panel's answer before `control.json` is written, a stop
+epoch in `control.json` that the panel has not taken up yet refuses a push too, and a STOP is looked at before a yes that already lies
+there. A quit closes the gate first, before it writes anything. The gate asks whether the panel's process answers, not whether its
+window is free: a yes still needs Touch ID or the Mac's password in the window, and the panel's signature. The panel and the push gate
+must be of the same version: a mixed pair refuses every push. (`test/v051-livstegn.mjs`; `test/remote-skubport.mjs`, K3, K13 and K23. Part N of the
+first test holds the push gate's own rules against stand-ins for the panel; part S runs the panel's own code with a slowed disk and with a
+main thread that is blocked for 20 seconds.)
+
+**The panel's window comes back when something waits for a yes.** A window that was minimised, hidden or ordered out was not found: the
+panel looked for a window that can become main, and in those states macOS answers that it cannot (measured 24 December 2026). A request
+then waited behind a window nobody could see. The window is now found by its title alone, when a new request arrives and before Touch ID.
+A window on a desktop that is not shown, for example behind a full-screen app, stayed there; when a new request arrives, it now comes to
+a desktop that is shown (measured with a small test app on 24 December 2026, with one screen not in full screen; not measured when every
+screen shows a full-screen app). (`test/remote-panel-navigation.mjs`, N5e.)
+
+**The panel's automatic «off» never goes out without the queue's lock.** (Review R9b KAN 2, 9 December 2026; round 5.) Round 4 let the
+panel's own «off» for an ended platform (`clearEndedTerminal`) go out at once, without the lock, when it tightened and the queue's
+write lock was held. `cli.js stop` holds that lock while it writes the STOP file and revokes the credentials, and the panel's write
+re-reads the file shortly before its rename: a STOP landing in those few milliseconds would have been overwritten in the file by the
+panel's own state (the old stop epoch, Remote on). The revocation and the stop epoch in the database still commit, and the panel's next
+write takes the database's epoch up again (Control.swift) - but until then the STOP file would not have said STOP. Now an automatic write that cannot get
+the lock throws «busy» at once: the panel keeps its state, shows no notice, and tries again on its next read of the status. It costs
+nothing: the gateway already shows the platform off, and the queue's Terminal gate needs both the gateway's status and the file
+(`bridge.js`, `gated`), so the platform's stale end in the file opens nothing. A write the owner presses (STOP, Remote off, a platform
+off) that tightens still goes out without the lock, as before. The window itself was never provoked - only the two fixed orders were
+measured by the reviewer (STOP file written before and after the panel's clear). (`test/remote-panel-terminal-ryd.mjs` L3 now asserts
+the opposite of round 4's L3 - control.json byte for byte as it was, R kept in the panel's own ends, no notice - and L4: the next read
+writes it when the lock is let go; L3 red on e310303's panel, 16 checks green; mutant PANELRYD7, caught; PANELRYD1 and PANELRYD2 now name
+the new L3. The panel's «off» mutants PANELRYD1-7 and TERMSLUT15-17: 10 of 10 caught, in three runs of the mutant tool, the machine being
+restarted in between.)
+
+**An automatic «off» that fails for another reason than a held lock no longer makes the panel forget the platform.** (Review R9b KAN 1,
+9 December 2026; round 5.) The panel takes the ended platform out of its own ends and counts its sequence number up before it writes.
+After «busy» it put that back (R9 KAN 2); after any other failure - control.json or bridge.sqlite could not be written - it did not.
+The file still had the platform, the gateway had not used up the signed end (only a signed write does), and the next clear found
+nothing, because it reads the platform from the panel's own ends: the owner's first «until I switch it off» was the same signed end
+again - Touch ID, and nothing; the second press worked. Now the panel puts its state back after any failure of an automatic write, and
+tries again on the next read; the notice «control.json kunne ikke skrives» is still shown, on every read while the fault lasts. A write
+the owner pressed keeps what the owner chose. (`test/remote-panel-terminal-ryd.mjs` E1-E2: a folder where the panel's temporary file
+goes, so the write fails with EISDIR and not with «busy» - E1 and E2 red on 735ba8e, 15 checks green; mutant PANELRYD6, caught.) Not
+measured: a failure in `BEGIN IMMEDIATE` that is not «busy» still counts as «busy» and is retried without a notice (Control.swift reads
+every failure of BEGIN as a held lock; the reviewer's optional narrowing is not made).
+
+**The panel's automatic «off» is tested by what it does.** (Review R9 KAN 4, 9 December 2026.) Two of its mutants - `refresh()` no
+longer calling `clearEndedTerminal`, and the clear without its key guard - were caught only by a text match on `Panel.swift`.
+`test/remote-panel-terminal-ryd.mjs` now runs R9's sequences C1 and C5 with the real panel and a real gateway: a connection runs out
+at the gateway (its clock moved past the grant's end by a test-only preload), the panel writes «off» for that platform only, and
+«until I switch it off» chosen again switches it on; and K: with a gateway it did not start (no key) the panel writes nothing. Both
+mutants (TERMSLUT15, TERMSLUT16) are now caught by that behaviour; 13 checks in the file.
+
+**The panel's automatic «off» never waits for the queue's lock.** (Review R9 KAN 2, 9 December 2026; new in round 3.) The panel
+writes «off» by itself for a platform the gateway shows off (R8 BØR 1, `clearEndedTerminal`) - on its main thread, on every read of
+the gateway's status, without the owner pressing anything. While another process held the queue's write lock, that write waited:
+5 s when a foreign writer had already taken the platform out of the file, and then the panel said «control.json kunne ikke skrives»;
+1 s when the file still had it. Now it does not wait at all: it is left for the next read, with nothing changed in the panel and no
+notice (round 4 let a write that tightens go out at once without the lock; R9b KAN 2, above, took that back). The write is still
+made when the file already lacks the platform: since R9 KAN 1 it is what uses up the end the panel signed, so R9's proposal (merge
+the file first and skip the write) would leave «until I switch it off» doing nothing after a foreign «off» - kept as mutant
+PANELRYD5, and caught. (`test/remote-panel-terminal-ryd.mjs`, new: the real `Panel.swift` and `Control.swift` in the no-window
+harness against a real gateway the panel started; F1-F2 and L1-L3; with 39f1242's panel L1 (5.1 s, with the notice), L2 and L3
+(1.4 s) are red; 5 mutants PANELRYD1-5, all caught.) Not in `test/run-all.sh`, like the other tests that compile the panel.
+
+**A foreign «off» for a platform with Terminal on no longer lets the panel's next file switch it back on.** (Review R9 KAN 1,
+9 December 2026; older than round 3.) An unsigned write without a platform (`cli.js stop` writes one; any local writer can), or a
+replayed older signed file, switches that platform's Terminal access off - and it also used up the end the panel had signed for it.
+The panel's next signed file with that end still in it (one written before the panel read the «off», or its last file put back)
+was then a new end: Terminal back on, without Touch ID. Now only a signed write uses the signed end up; the applied end still always
+goes down. The panel's own signed «off» for it (`clearEndedTerminal`) still uses it up, so «until I switch it off» can be given again.
+(`test/remote-terminal-adgang-slut.mjs` T7: R9's three sequences S6, S6b and C2b, all three red on 39f1242; and the same choice again
+after the panel's «off», green on both; mutant TERMSLUT17, caught. With the real panel: `test/remote-panel-terminal-ryd.mjs` F1-F2.)
+
+**The gateway keeps answering `/healthz` and its heartbeat while the queue is large (the freeze of 8 December 2026).** Measured on a test copy
+of a queue the size of the live one (43 MB): the gateway with the eight session indexes still answered
+`/healthz` 0 of 11 times within 8 s, the longest gap 304 s; a sample of its main thread was 1 957 of 2 069 samples in one row loop,
+mostly in `toLocaleTimeString` building a new ICU formatter per row, with the queue's own reads under it. Its timers (the chat overview,
+the lifecycle sweep, the board, the agents round, the postbud check) each ran in ONE synchronous stretch. Now each long job is written
+once as a generator (`mcp-server/remote/slice.js`) that is run at once for a tool's answer and in slices for the timer - the event loop
+goes round between chats, rows and deliveries - and a round that finds the previous one still going is skipped. The sweep reads the
+waiting list once, not once per head of line; the board reads the queue without a write lock and gives up a round that meets one; the
+clock texts of every row loop use one cached `Intl.DateTimeFormat` per zone, language and shape (the same text); four partial indexes
+serve the questions that are not about one chat (`CREATE INDEX IF NOT EXISTS`, ignored by an older version of the file). `status.json`
+now carries `loopDelayMaxMs`, `loopDelayP99Ms` and `timerJobs` (runs, skipped, longest stretch without a hand-back per job), and a
+job whose longest stretch is over 500 ms leaves a `slow-tick` line in the log. A sweep step now reads its delivery again by id, so a
+delivery a hook handed over or gave back between two slices is not given a false «queued for N min» or loses its pause's reason. What a
+tool returns does not change. (`test/remote-healthz-stor-koe.mjs` runs the real gateway on a queue of 120 chats, 40 000 items, 12 000
+deliveries of which 2 000 pending, with every heavy job on a round of 0.5-2 s and a second process writing, and judges it by the real
+limits: no `/healthz` answer slower than 8 s, never 45 s without one, 99 % within 5 s; a heartbeat never 6 s old, 99 % under 5 s; every
+job did its work in the window; sync and sliced answers equal, also through the tool; a delivery changed between two slices; the formatters
+not rebuilt; nine mutants. Measured 8 December on the internal disk at load 15-34: the fix `/healthz` at most 1.8 s, heartbeat at most 2.2 s (3.7 s in
+a 30-s window at load 30, where the postbud check's first pass over 2 000 pending deliveries held the thread 3.6 s);
+the gateway before it on the same queue 17 answers in 60 s, 44 s without one, heartbeat 45 s old. On a machine too busy to tell (a
+5-chat gateway already late) the two timing lines are SKIPPED, printed with their numbers, and everything else still decides.) Still
+synchronous in one piece: the postbud check's list of deliveries that need waking (1.3-1.7 s with 2 000-3 600 pending), and a single SQLite
+statement cannot be cut; the fix on the live Remote itself is not measured.
+
+**A held write lock no longer holds the postbud's round for 5 s per list.** (Review R8 KAN 6, 9 December 2026.) The round reads the
+stop list once at the start and again before each `claude stop` (R1 F3), and that read can write - on the gateway's own thread, with
+the queue's full 5-s wait. Both reads now use the queue's short wait, and a busy lock reads as «no list»: nothing is stopped as idle,
+the record is kept, there is no error, and the next round asks again. The same round also runs in the Stop hook's cleanup
+(`bridge-hook.js postbud-cleanup`, a process of its own): it too now waits 250 ms, not 5 s, and under a held lock stops nothing as
+idle - the gateway's 15-s round does it instead (R9 KAN 3). A close or STOP is unchanged. (`test/remote-postbud-genkontrol.mjs`
+L0-L2, 12 checks in all: with a second connection to the queue holding the write lock the round is back in about 0.3-0.5 s; on d14b310 L0-L2 are red
+at 5.4-5.6 s with «database is locked»; 4 mutants PBLAAS1-4, all caught, and the 4 earlier ones still caught.)
+
+**The log no longer says Terminal access «expired» when it was ended before its time.** (Review R8 KAN 4, 9 December 2026.) When
+the last platform's Terminal access went, the tick always wrote «terminal access expired» - also when the panel switched it off,
+Remote was switched off, or the last platform's connection ended (then next to that platform's own line with the reason). It now
+says «expired» only when the end it last had did run out, and «terminal access ended» otherwise. (`test/remote-terminal-udloeb-timer.mjs`
+L1-L2, L1 red on 0a39b77; 3 mutants UDLOEB4-6, all caught.)
+
+**A connection that runs out loses its Terminal access within a minute.** (Review R8 KAN 3, 9 December 2026.) The gateway itself
+never swept: a connection that ran out was removed, and its Terminal access ended, only when a token was issued or a «keep» was let
+go. Until then its end still counted - in `status.json`, for the postbud and the hooks' Terminal gates, and for the platform's own
+running job, which the tick does not cancel while its platform has Terminal access. The gateway's minute round now sweeps too, and a
+sweep that ended a connection saves `tokens.json`. (`test/remote-terminal-udloeb-timer.mjs`: a real gateway, its clock moved past the
+grant's end by a test-only preload, nobody asking for a token - the platform is off within the round, with the log line that says
+why, and the grant is gone from the saved file; U2 and U3 red on c868f2b; 3 mutants UDLOEB1-3, all caught.)
+
+**«Until I switch it off» can be given again after a platform's connection ended.** (Review R8 BØR 1, 9 December 2026.) Since the
+change below, the gateway ends a platform's Terminal access when its connection ends, and keeps the end the panel signed, so the
+same end written again switches nothing on. «Until I switch it off» is always the same end (1 January 2100), so when the owner chose
+it again after the platform was approved again, the gateway saw the same signed end: Touch ID, and the switch stayed off. Only a
+period with a new end worked, or Remote off and on. Now the panel writes «off» for a platform once the gateway has read the panel's
+latest write and shows that platform off while the panel's own end still lies ahead (`terminalEndsToClear`, `clearEndedTerminal`),
+and a signed «off» for a platform whose Terminal access the gateway already ended now also uses up the end the panel signed. The
+next choice, also «until I switch it off», is then a new end, with Touch ID as before. The same file again, a write for another platform, and an
+unsigned write followed by the panel's file (the old end still in it) still switch nothing on - for a platform whose Terminal access had
+already ended; for one that was still on, only since R9 KAN 1 above. (`test/remote-terminal-adgang-slut.mjs`
+T2b and T6b, 4 new checks, 2 red on c868f2b; `test/remote-terminaltid.mjs` T5 and T6, the panel's logic compiled alone and its use in
+`Panel.swift`; 8 mutants TERMSLUT9-16, all caught.)
+
+**A platform's Terminal access now ends with its connection, so approving it again starts with Terminal off.** (Review R2 F1,
+8 December 2026.) Terminal access is kept per platform (its OAuth client id) and only the panel's «Remove» cleared it. A connection
+that died outside the panel - a reused refresh token revoked it, it ran out, a STOP wiped it - left its Terminal end in place, and when
+the same platform asked again and the owner pressed «Approve with execution» (a Touch ID for the connection) it could run code on the
+old Terminal time without a Touch ID of its own. Now the gateway ends a platform's Terminal access when it has no live connection left:
+at a revocation, at the sweep of a connection that ran out, and before every new connection (a connection that ran out stays stored
+until the next sweep). The end the panel signed is kept, so the panel writing the same end again switches nothing on; a new end, with
+Touch ID, does. A platform whose connection is alive keeps its Terminal access when it is approved again. With a fresh gateway the
+panel shows the lower of its own and the gateway's end (`terminalShownUntil`), so the switch reads off; that the same «until I switch
+it off» could then not be given again is the entry above.
+(`test/remote-terminal-adgang-slut.mjs`, 12 checks, 8 mutants, all caught; 7 of the 12 red on e68ec5a.)
+
+**Cursor / Grok Bot can no longer close an approval request, and a closed item names who closed it.** (Review R2 F2, 8 December
+2026.) Cursor's agents may answer an ordinary queue item with `bridge_decide`; the owner's rule for an approval request
+covered «approve» and «deny» only, so «close» went through - the request expired and left the owner's queue before he saw it, and the
+item said «closed by the owner in ChatGPT». «close» on an approval request now follows the same rule (ChatGPT and Claude only; others
+are refused and told to use «later», which stays open to them), and a close names the caller's platform from its registration: «the
+owner in ChatGPT», «the owner in Claude», «Cursor / Grok Bot», or «another platform» when none is given. An ordinary item Grok Bot may
+still close. (`test/remote-afsender.mjs` A11, 6 checks, 8 mutants, all caught; 5 of the 6 red on e68ec5a.)
+
+**A gateway that starts while another process holds the queue's write lock now starts.** (Review R1 F1, the gateway's half, 8 December
+2026.) Right after it opens the queue the gateway records STOP (`observeStop`, gateway.js); with the write lock held past `busy_timeout`
+that threw, `serve()` rejected and Remote did not start. Now a busy lock there is passed over and said in the gateway's log; STOP holds
+meanwhile (every claim and gated write records it under the lock before it acts), and each 400-ms tick tries again without waiting
+(`Bridge.observeStopNow`: `busy_timeout` 0 for that one try, then set back) until it is recorded, with a line in the log - a 5-s wait on
+every tick would have held up /healthz for as long as the lock is held. Any other error still ends the start.
+(`test/remote-gateway-laast-stop.mjs`, 9 checks, 9 mutants, all caught; on e68ec5a the gateway exited with «database is locked».)
+
+**A queue whose write lock is held no longer keeps the queue from opening, and a chat's report is no longer lost when it cannot be
+queued.** (Review R1 F1, 8 December 2026.) Recording STOP at open (`observeStop`) needs the write lock; held past `busy_timeout` by
+another process, it made the `Bridge` constructor throw «database is locked» - after the index build had already been made to survive
+the same lock. Now a busy lock there is passed over and said in the log (STOP is still recorded by every claim and by the next open),
+and a Stop hook whose queue cannot be opened, or written before its report, keeps the report in `hook-errors.jsonl` - for a bridge chat
+only, asked read-only. `test/remote-bridge-indeks.mjs` I5 now also requires that STOP is recorded at open when the lock comes free
+within the wait (mutant INDEKS4). (`test/remote-bridge-laast-stop.mjs`, 9 checks, 6 mutants, all caught.) The gateway's own
+`observeStop()` right after it opens the queue (gateway.js): the entry above.
+
+**The postbud's round no longer stops a chat that got work while the round waited.** (Review R1 F3, 8 December 2026.) The round chose
+the idle chats to stop on one list and then stopped them one after another, each stop waiting for a new list (up to 60 s in the
+gateway's 15-s round) - a chat that turned busy or got a delivery meanwhile was stopped on the old verdict. `stopPostbud` now asks
+again on each new list, right before each `claude stop`: a chat no longer on the stop list is left running and its record kept for
+the next round. A close or STOP still stops everything owned. (`test/remote-postbud-genkontrol.mjs`, 9 checks, 4 mutants, all caught.)
+
+**STOP, Remote off and Terminal off are no longer overtaken by a call that was already waiting.** (Review R2 F3, 8 December 2026.)
+The gates in `RemoteTools.call` ran once, when a call arrived. `bridge_start`, `bridge_open_visible` and `claude_code_run` (resume)
+then waited up to 15 s for Claude Code's list, and `task_send` and a project chat's board write waited for the whiteboard - and then
+opened a Terminal window, an IDE tab, a job or an approval request without asking again. Each now asks again right before it starts
+anything (`recheckFor`: the STOP the call arrived under, the gateway closing, Remote on, this platform's Terminal on), and the job runner
+refuses every start once STOP or shutdown has closed it (`Jobs.close`). (`test/remote-stop-ventende-kald.mjs`, 19 checks, 13 mutants, all caught.)
+
+**Remote panel: a gateway that has run for a while and does not answer says SVARER IKKE («NOT RESPONDING»), not STARTER («STARTING»).**
+Measured on the live Remote on 8 December 2026: the gateway had run for 23 hours, but its main thread was blocked in synchronous
+SQLite reads, so its probe of the public address failed (`online` false) and its heartbeat sometimes came more than 6 s late. The word
+at the top said STARTING, and the owner believed Remote kept starting and stopping; nothing was starting. Now, when `status.json`'s
+`startedAt` is more than 90 s ago and the gateway does not answer - either alive with a fresh heartbeat but not online (the tunnel's
+own «error» still reads OFFLINE), or alive with a heartbeat that is late - the word is SVARER IKKE, in orange, with the line «Remote
+kører, men svarer ikke lige nu. Sidste svar: 10.04.» (the time from `tunnel.lastProbeOkAt`; left out when it never answered). The first
+90 s, a status file without `startedAt`, a gateway that says it is closing, and a heartbeat silent for more than 10 minutes (the pid may
+belong to another process by now) keep the word they had. The rule is a pure function, `remote-panel/Sources/ConnLogic.swift`.
+(`test/remote-panel-conn.mjs`, 24 checks, with five mutants.) Not measured yet: the panel app itself, rebuilt and looked at on a gateway that really blocks.
+
+**`deploy-local.sh --rollback` to an older commit no longer empties `node_modules` for a version number, and does not rebuild a
+whiteboard that is not used.** Measured on 8 December 2026 in a copy of the live folder: going back from 0.5.0 to the 0.4.1 commit
+handed steps 4-7 to that commit's own script, which runs `npm ci` whenever the lock file differs at all. Between the two, the
+`mcp-server` lock file differs only in the package's own version line, and 0.5.0 has no whiteboard at all, so its lock file counts
+as changed. `npm ci` empties `node_modules` before it fetches, and offline it failed in both folders (`npm ci --offline`, exit 1,
+ENOTCACHED): without the network, the way back stopped with `node_modules` emptied. Now, when the target's own script has no
+`same_deps`, the script you started runs steps 4-7 itself, with `same_deps`. When the target's whiteboard runs the release in
+`~/.local/share/warroom/current` (`chooseRelease`), and that release is valid (a 40-character SHA, `ROEGTEST_OK` naming the same SHA,
+an entry file, and `ws` and `@tldraw/sync-core` installed), the bundled whiteboard is neither installed nor built, and the output says
+which release runs. Updates forward are unchanged. (`test/remote-deploy-local-programmer.mjs` D17, with five mutants.) Not measured
+yet: a rollback on the live Mac.
+
+**A file open/save panel is reached through its own id, and the answer now says so.** Measured on 7 December 2026 (the audit log of
+that day): the panel a browser opens for an upload runs as its own process, `com.apple.appkit.xpc.openAndSavePanelService`, and
+keys sent to Google Chrome went to Chrome, not to the panel (`cmd+shift+g` opened Chrome's search bar). Keys sent with `app` set to
+the panel's id did reach it - `escape`, `right` and `return`, 8 calls over two sessions - and setting the «Go to folder» field
+through Chrome with `computer_set_value` worked. Now, when the app list the gate has already fetched for the call shows such a
+process, the answer to a key, text, click or scroll sent to another app ends with that route, and so does the refusal the
+send-guard gives a Return to a browser; the guard itself is not loosened. Two small gates come with it: a key or text for the
+panel's id is refused, naming the processes, when two or more panel processes run (the helper delivers to the first of them, which
+may not be the panel in front of the person), and `return` or `enter` sent to the panel - also with a modifier - asks every time,
+even in `allow`, because the same key opens the highlighted file, saves, or replaces a file and the key does not say which. Text
+with a line break typed into the panel's id (`computer_type`) asks the same way, because the line break is a Return.
+`escape`, arrows, other keys and text without a line break are not asked. (`test/fil-panel.mjs` F1-F9, with eight mutants.) Not measured yet:
+`cmd+shift+g`, `/`, `~` and text typed into the panel's id are not claimed to work; whether the panel process
+goes away when the panel closes; two real panels at once; and the wait that keeps a step out of the app the person is using still
+looks at the named app - the panel's process, not the host app. That is unchanged here and not measured.
+
+**`computer_find`, `computer_wait_for`, `computer_press` and `computer_set_value` take `window`: only the windows whose title
+contains that text are searched.** Measured on 7 December 2026: `computer_find` in Google Chrome spent its 10 seconds in another
+Chrome window (a claude.ai page) and never reached the window the agent meant (`stopped_early`). The filter is applied before the
+walk, so the time goes to the window you name. It matches the same title `computer_windows` lists, case does not matter, and in a
+browser that title carries the tab group name. No window matching is its own answer - `window_not_found`, nothing searched - not an
+empty result. For a press, the consent gate's lookup and the press itself search the same window. The text travels on stdin like
+`title` and `contains`, and the audit log does not keep it in clear. (`test/vindue-filter.mjs`: the rule compiled on its own, the
+helper's call sites, and the server sending it to a stand-in helper.) Not measured yet: a search in a real Chrome with two windows.
+
+**The consent question says the real reason it asks.** When a menu item could not be found in the app's menu, the question said
+the item might delete or quit something, «a guess from its name or shortcut»; now it says the item was not found and is treated as
+one that may, and when the app's menu could not be read at all, it says that. A click or a drag on an element without a name of its
+own, on a page that could not be ruled out as a password manager page, or on an element whose name looks like it may delete, clear,
+discard, replace, close, quit or sign out something now says which, and for a drag it speaks of the start of the drag. A nameless
+icon inside a button with such a name is asked about with the button's name, not as nameless. The agent's answer to such a call -
+refused, or still waiting for the person - now carries the same reason (`Why it needs the person's yes: …`), and for a menu item that
+could not be found or read it adds that `computer_menus` shows the paths the app really has; before, the agent only learnt that the
+person said no. The `computer_drag` description now says that a drag starting on an element that has no name of its own and could
+be a button (a button, an image, or an element of unknown kind) asks every time, also in `allow`. Which calls ask and which go
+through is unchanged. (`test/menu-genvej.mjs` 6-10, `test/knap-ord.mjs` 28-35, `test/fil-panel.mjs` F3 and F6.)
+
+**Remote: an update no longer reads Remote as off because the gateway was slow to answer.** `update.sh` decides whether Remote
+was on before the update by asking the gateway's `/healthz` (3 s at most), and only then opens the new panel with Remote on. The
+gateway it replaces stalls: measured on 7 December 2026, its `status.json` heartbeat had gaps up to 24 s, and 34 of 59 s were older
+than 6 s, and under memory pressure its longest gap was 32 s - one question could read Remote as off while it was on, and the
+update then left it off. Now a gateway that runs and does not answer is asked again until 90 s have passed: each question waits up
+to 3 s, then 1 s before the next, so under load one round takes 4-10 s and the last answer can come a few seconds after the 90. One
+that still has not answered stops the update before anything is done (exit 2), and the line says the way through: «the gateway
+(pid …) runs, but /healthz did not answer within 90 s … nothing done - try again in a moment, or switch Remote off in the panel,
+run the update, and switch it on again». What counts as on is unchanged: the gateway answers as itself with Remote on.
+`status.json` alone never counts, because it lags the owner's switch (the panel writes «off», then stops the gateway; a stalled
+gateway still says on). No gateway running, one that answers off, and one whose `status.json` says it is closing (`shuttingDownAt`:
+its port closes at once, and its cleanup can take up to 30 s more) are off at once, as before; a gateway that goes away during the
+wait is off as soon as it is gone. (`test/remote-update-slow-healthz.mjs`, the real `update.sh` with a stand-in gateway: one that
+answers only 40 s after the first question counts as on, also when its `status.json` says off (W1); one that never answers while `status.json` says on stops the update
+after the 90 s, with the way through, and nothing is deployed or opened (W2); no gateway (nothing asked) and an answer of off stay
+off (W3); an answer of on at once is on, asked once (W4); a closing gateway is off at once (W5); one that dies 12 s into the wait is
+off once it is gone (W6); the same stop reads word for word in Danish, with a window of 5 s (W7); mutants PROBE1-PROBE10. Not measured: an update against
+the owner's own stalling gateway.)
+
+**Remote: `update.sh` no longer spends 10-15 s or more each time it looks for the panel on a busy Mac.** Measured on 7 December
+2026: the list of every process was 2 MB, its longest lines 75-78 KB (chats with long command lines), and bash's `read` takes a
+pipe one byte per system call - one look for the panel took 14.5 s, and an update looks at least three times. Under load each
+`update.sh` call in `test/i18n-bash.mjs` took over 80 s, and the staging run of this release timed out on that test (2705 s,
+against 116 s a few hours before). `awk` now picks, in one pass, the lines whose command begins with the panel's executable, before
+the loop; the loop decides as before, so the same panels are found. With a 2.3 MB stand-in list, the shell's own CPU time for one
+look went from 0.94-1.04 s to 0.01 s, and one look from 10.8 s to 0.6 s at normal priority. Nothing else changes for the user.
+(`test/remote-update-ps-scan.mjs`: exactly the panels of the app in Applications are found - with arguments, after a tab, with
+blanks at the end, one listed twice counted once, under UTF-8 and `LC_ALL=C` (P1); a longer path that begins with the executable,
+the path inside another process's argument (also in a 77 KB line) and the app copy in another folder are not (P2); `ps` is asked
+once, as before (P3); the shell's own CPU time stays under 0.25 s (P4); a `ps` that fails finds what it found before (P5); mutants
+PS-SCAN1-PS-SCAN4.)
+
+**Tests: the board's clock is checked on both sides of midnight.** `test/i18n-overview.mjs` expected the time alone for a chat
+that had been quiet for 25 min, so it went red between 00.00 and 00.25, when that time is yesterday and the board rightly shows the date
+(staging on 7 December 2026 at 00.08). The expected text now follows the board's own rule, and a new check reads the board two days
+later, so the date is tested at any time of day (one day later is still the same date between 00.25 and 01.00 on the night the
+clocks go back; mutant OVERBLIK-DATO1 is caught). Nothing changes for the user.
+
+**Remote: a chat with a long history of completed deliveries no longer costs the overview more than a short one - what stayed of the freeze.**
+Measured on 6 December 2026: with the indexes below, the gateway kept answering under memory pressure (82 of 84 /healthz within
+8 s, longest gap 32 s), but 37 % of its main thread was still in one kind of call, a single row read from the queue. Five of the
+overview's per-chat questions asked for a status or a newest time, and SQLite answered them by walking that chat's whole history
+back through the chat index: the newest open item (when none was open, as for most chats), the newest word, the deliveries waiting,
+the one on its way and the failed or held one - 32 to 705 times slower for a chat with 20 000 items and 6 000 deliveries than for
+one with 200 and 60. The queue has five more indexes (status and time per chat, id last, so the newest is read off the index), and
+the three questions that combine states are asked one state at a time; the newest open item is asked the same way by the doorbell,
+by an instruction's carried questions and by `bridge_take`. Same answers as before. Not cured: a chat's old failed, blocked or
+never-completed deliveries are still walked back, as before (a review measured 88-136 times slower for 6 000 such deliveries than
+for 60, as before the change). The first start after the update builds the five indexes: 3.4 s on a 49.7 MB queue, the next start
+12 ms (measured). (`test/remote-bridge-indeks.mjs`: for confirmed and completed deliveries, no per-chat statement costs more for a
+long chat than for a short one (I6, measured, as a query plan reads the same for a walk and a lookup),
+the rewritten questions give the same row as the forms they replace on a queue with every combination (I7), no file asks for the
+newest open item by walking back (I8), and the five indexes exist on a new queue and are built on an existing one; mutants
+INDEKS5-INDEKS11. Not measured: the gateway on the owner's own queue under memory pressure with the fix.)
+
+**Remote: the chat overview no longer reads whole tables for every chat - a large queue froze the gateway.**
+Seen on the owner's Mac on 4 and 5 December 2026: Remote stopped answering, also on 127.0.0.1 (/healthz silent for 20 s, the panel
+showed «starting»), and a sample of the gateway had its main thread in the chat overview's per-chat queries, each reading a whole
+table from disk (a 44 MB queue, about 100 chats). The overview runs every 10 seconds, on the board and for `bridge_overview`. The
+queue now has three indexes by chat (`items`, `deliveries`, `approvals`), built at the first open after the update; if the write
+lock is busy for longer than the queue waits (5 s), that open goes on without them and says so in the log, and the next open of
+the queue - a chat's hook, a command or the next start - builds them (a lock still held through the open's next 5-s wait stops
+the open, as before the update). The old code runs unchanged with them. (`test/remote-bridge-indeks.mjs`: on a queue of that size no per-chat query reads a whole table, the indexes exist on a new
+and an existing queue, the overview is the same with and without them and at least 5 times faster with them, and a write lock
+held past the wait does not stop the queue from opening, and the open says so in the log; mutants INDEKS1-INDEKS4 and INDEKS12. Not measured: the build time on the owner's own queue.)
+
+**Remote: the gateway, the board adapter and the staging runner survive «setTypeOfService EINVAL» inside Node's own fetch.**
+Seen on the owner's Mac on 3 December 2026: the gateway died once (gateway.log: «setTypeOfService EINVAL … at writeH1», Node
+25.9.0), and every connection went with it. undici 7.x - the fetch in Node 24 and 25 - calls `socket.setTypeOfService()` in
+`writeH1` without a try/catch; a connection reset at that moment throws from undici's own path, where no caller can catch it
+(nodejs/undici#5547, fixed in undici 8.8.0, not in 7.x). `mcp-server/remote/tos-vaern.js` wraps that one call: EINVAL from it is
+swallowed, every other error is thrown as before, and on Node 22 (undici 6, no such call) nothing changes. The gateway and
+`tavle-mcp.js` switch it on first; `staging-run.mjs` does when `tos-vaern.js` is beside it, and a lone copy of it runs without
+the guard and says so (S3). (`test/remote-tos-vaern.mjs`: a real reset connection ends a process
+without the guard and not one with it, the real gateway lives on and answers /healthz, a successful call still returns the socket;
+mutants TOS1-TOS7, all caught. Not measured: the owner's own Mac after the change.)
+
+**Remote: `bridge_start` no longer reports a chat that is up as «verified live: NO» when its check runs to the deadline.**
+Found by a new test before release. `verifyStart`'s last round sleeps past the deadline and asks for the list of Claude chats with
+no time left, which answers «not known»; that overwrote the list read a second before, and a chat seen and still alive was reported
+as a failed start. A round whose list is not known now keeps the last list read in the same window; an empty list still counts as
+the chat gone. Codex starts are unchanged. (`test/remote-bridge-start-deadline.mjs`: the real gateway over HTTP with a stand-in
+claude, four checks of one start - red on the old code, green on the new; a precondition not met under load answers «UMÅLT», not a
+verdict; mutant BRO1, caught. Not measured: a real Claude Code start.)
+
+**Remote: a chat that asked and then went on into a long tool call stands as working, not «kræver dig».** Seen on the
+owner's Mac on 1 December 2026: of 8 chats under «Kræver» in the panel, 1 had its process at work. In the overview (`overview.js` chatOverview) the rule «an
+unanswered question» stood before the rule «the process works in a long tool call» (busy, the conversation quiet for over 10
+minutes, a tool call open for at most 2 hours), so the question won. The tool-call rule now stands first and, when a question waits, carries the mark the
+10-minute rule already gives («dens seneste besked ventede på ejeren»): the panel's «Chats og kø», the voice and the board show the
+chat as working, and no notification is made for it. The question is back as «kræver dig» when the chat is busy and quiet with no call open, or when its
+turn has ended - under the same notification key (`i:<item>`), so a question never announced is announced then. A conversation
+written again while the process is busy is the 10-minute rule, as before: working. A pending approval is never passed
+by: it stays «kræver dig» with its notification. The chats outside the bridge have no question rule and are unchanged.
+(`test/remote-overview.mjs` L32: 7 checks, 3 of them red before the change; mutants L32-spoergsmaalet-foer-vaerktoejskaldet and
+L32-godkendelse-skjules-af-vaerktoejskald, both caught. Not measured: the owner's own Mac after the change. Not changed: an approval in a chat
+that is busy and wrote within 10 minutes stands as ARBEJDER under «Venter på dig», as before, and the notification does not
+announce it while so.)
+
+**Remote: an item answered in a Codex chat comes back when Codex has answered, or at once when its run fails.** Codex has no
+Stop hook, so a delivery its `codex exec resume` run confirmed after 15 seconds never got an outcome, and the item the owner had
+answered stayed out of the queue's order for the full 6 hours of the 0.5.4 rule - also when the run failed after those 15 seconds,
+with nothing saying why (found by an independent review, R19b). Codex's notify hook now gives a finished turn the receipts a Claude
+turn gets from its own hooks: started, then the turn's message as the outcome of the newest instruction it started on (completed
+with a 🟢 anchor, answered without one, blocked on the owner when it asks). A run that ends without exit 0 after its delivery was
+confirmed - an exit code, a STOP, its 30-minute limit - blocks that delivery with why («codex exited 3»), unless it already has an
+outcome. (`test/remote-next-in-reply.mjs` N22: the real codexDeliver and job runner with a stand-in codex that runs past the 15
+seconds, and the real notify hook; 2 checks, both red before; mutants NEXT23 and NEXT24, both caught. Not measured: a real Codex. Not changed: a
+run that is still going when the gateway stops has no end the gateway sees; the 6-hour limit still brings its item back.)
+
+**Remote: the queue's view counts and offers every item still being discussed, never reads -1, and never stands still or writes.**
+Found by independent reviews (R19, R19b) of 0.5.4:
+- `history_open` in `bridge_status` was one too low - -1 when nothing else was open - while the owner's answer to the item being
+  discussed was on its way; it is now the open items that are not in the line (R19 F5).
+- When `bridge_next` went past the item being discussed because the answer to it was on its way, and presented the next, the first
+  was neither counted nor offered again when its delivery failed - not until its presentation lapsed 30 minutes later, and not at all
+  once the newer one was approved. Every item still being discussed (presented, undecided, under 30 minutes) is now counted in
+  `awaiting_delivery` while its answer is on its way, counted in `waiting` behind the newest one once its answer has an outcome, and
+  offered again, newest first, before a new item is taken (R19 F6).
+- The view at the end of an answer (`Bridge#peek`) waits at most 250 ms for the queue's write lock - not the connection's 5 seconds -
+  on the gateway's one thread; a writer elsewhere makes it say «could not be read just now». It no longer marks run-out approval
+  requests after its rollback (one SELECT instead), and the order reads the line - which marks them - before it asks which items an
+  instruction answers, so a run-out request does not let its item be offered once while a free instruction to its chat is on its way
+  (R19 F8). An index on `deliveries` was measured and not added: on a queue of 3,000 items, 230 open and 2,000 deliveries, SQLite
+  already builds an automatic index for the query, `queueOrder` took 7 ms and `peek` 21 ms without one (one run at load 31,
+  with a probe kept outside this repository).
+- The texts the AI reads no longer say the person «has already answered» a skipped item: any instruction to its chat made after it
+  counts as its answer, whatever it says, and the texts say so (R19 F9).
+- A hand-over the chat's own mod holds while the chat is working (it goes in when the turn ends) is no longer marked «delivered but
+  the chat showed no sign of starting» after 3 minutes - that mark brought the item back as `next` until the turn ended (R19b F3).
+(`test/remote-next-in-reply.mjs` N12d, N18b, N23 (4 checks), N24 (3), N25 and N16c (R19 F7: a mark from before the start is no outcome once the chat
+started - already so since 0.5.4's round 5, locked here); mutants NEXT25-NEXT33, and NEXT20 re-anchored: all ten
+caught. Not measured: the live queue, ChatGPT or Grok Bot reading the new words.)
+
+**Remote: `bridge_status` counts the items being discussed the way `bridge_next` offers them.** When the owner's answer to
+the item being discussed was on its way, `bridge_next` went past it and presented the next; if that answer then failed, the first
+waited again behind the new one - `bridge_next` said «1 waits after it», but `bridge_status` showed `waiting` 0 and left it out of
+`questions` and `oldest_waiting_since`. And `being_discussed` named the newest item being discussed even when its answer was on its
+way and `bridge_next` offered an older one. Both now come from the same rule as `bridge_next`. Found by the review of the queue.
+`test/remote-next-in-reply.mjs` N23b, N23d (red on the code before), control mutants K1-status-taeller-kun-ordenen,
+K1-nyeste-diskuterede.
+
+**Tests: the checks that compared two moments, or waited a fixed time under load, no longer turn red without a fault.**
+Staging of 0.5.4 on 1 December 2026 (load about 50) was red on checks whose minutes moved while the run took over a minute, or
+whose wait ran out under load. Each now compares at one moment, or waits for a state, and still turns red on a real fault:
+`test/remote-overview-a43.mjs` A4, A5, A6, A9 and A12 compare the answer with the queue's own speech computed at the answer's
+own `at`; `test/remote-panel-koe.mjs` Q4, Q5 and Q10 compute the panel's and the voice's lines each at its own moment and compare
+them word for word, clock words too; `test/remote-next-in-reply.mjs` N1 and N9 allow the minutes the run itself took (R19 F11),
+and N21 rewrites and reads each row inside one transaction, so the gateway's sweep cannot mark it in between (R19b F5);
+`test/remote-c-stop.mjs` waits for the gateway to listen, to record the postbud and for the launch to show (60 s each, ending
+at once if the gateway exits) instead of 8 s from the spawn; `test/remote-stop-e2e.mjs` waits on through macOS' EPERM for a
+process group that holds only ended processes, until kill(2) says the group is gone. The mutants A43-saetningen-med-andet-ur,
+PANEL-KOE-stemmen-med-andet-ur, PANEL-KOE-svarets-tid-passer-ikke, NEXT34, NEXT35 and C-STOP-postbuddet-starter-aldrig
+(all six caught) are there to show that each can still be red. `test/remote-stop-e2e.mjs` (it builds a Swift harness) passed all its checks with the change and without it, run one after the other on 2 December 2026 at load about 25; at load 74 two of its five
+scenarios had failed in their set-up, waiting for the postbud to start. Two
+mutants, G2 and G4, named code changed on 25 November 2026 (Terminal access per platform; «until switched off») and could not
+run; they are anchored on the same lines again, and both are caught.
+
+**Remote: the same refresh sent twice within 60 seconds no longer disconnects the AI, and every refresh is logged.**
+Until now the first second use of a refresh token revoked the whole connection (`oauth.js`); ChatGPT and Grok Bot were both
+disconnected that way on 29 November. Why they sent a used token again is not known: an answer lost on the way under load is a
+hypothesis, not proven. Now the same client sending the refresh token it has just used again, within 60 seconds of that use
+(`REFRESH_REPEAT_MS`, its length set by the security review), gets the same answer - the same new access and
+refresh token - and nothing new is issued; two requests at once both get it. The answer is kept only in the gateway's memory, for
+those 60 seconds and at most 64 at a time, never on disk; after a restart none is kept, and a repeat then revokes, as before. A refresh whose new tokens could not be
+saved (a full disk) hands nothing out and leaves the refresh token unused, so the client's retry is a first use, not a reuse.
+Everything else is the rule from before: another client with the token gets «Invalid refresh token», and a second use after the
+window, after the answer's new refresh token has been used, after the connection ended, or asking for a wider scope or another
+resource revokes the connection; a connection revoked or stopped on the Mac answers no repeat at all. Every refresh is now a line in the activity log - its time, the client, the connection
+and the outcome (renewed, repeated, revoked and why, refused, failed), never a token or a hash of one - so the next revocation can
+be explained. The monitor's alert says «not as a repeat within its window». `test/remote-oauth-refresh.mjs` (F0-F10, G1-G4),
+`test/remote-gateway.mjs`.
+
+**Remote: a revocation while the disk is full is still logged and still raises its alert; a pair that could not be saved is not kept.**
+When a reused refresh token revoked a connection and the revocation could not be saved (a full disk), neither the
+error line «refresh token reused» nor the refresh's «revoked» line was written, so the monitor raised no HIGH alert. Both are now
+written whether or not the save succeeds. And a new pair whose save failed no longer stays in memory: it reached no one, and before, each
+retry on a full disk added one more. Found by the review of the refresh window. `test/remote-oauth-refresh.mjs` F10b, F10c (red
+on the code before), control mutants OR-O2-ugemt-par, OR-O1-fejl-efter-gem, OR-O1-linje-uden-finally.
+
+**Remote panel: five pages, and everything that waits for the owner on one of them, «Nu».** Seven pages became five: «Nu»
+(Now), «Forbindelser», «Tavle & TV», «Fejl og advarsler» and «Mere» (More). «Nu» is the start page: on top, «Venter på dig» holds a
+request to connect or to push (the window jumps to «Nu» when a new one comes), a HIGH alert with the way to «Fejl og advarsler», a
+macOS permission that is missing with its own button, a stopped whiteboard with «Start tavlen», and then the chats that wait - the
+first marked «NÆSTE», the order the voice reads aloud. Under it «Arbejder» (Working): a chat whose state cannot be told stands last
+there with a grey UKENDT mark and its reason, counted apart in the heading («Arbejder 3 + 1 ukendt») - not under «Venter på dig», not
+in the number in the sidebar, and without sound; when Claude Code's process list cannot be read at all, one orange line on top of
+«Nu» says so. Then «Inaktive» folded, and the open chats the bridge does not know as one folded line that opens by itself when one of
+them waits. Above every page: the state, the Remote switch, the address, the terminal in one line, a platform without a connection
+with its switch, and Emergency STOP with one line under it. «Tilladelser» and the activity are under «Mere»; the guide to connect a
+new AI is one closed fold under «Forbindelser». What ChatGPT cannot do is said in words, once, and on a chat only where it differs; a
+delivery's whole chain only when it is blocked; the diagnosis' ok checks fold away. One number in the sidebar for «Nu» and one for
+«Fejl og advarsler». The request card, Touch ID, Revoke, the terminal per platform, the trash and the push card keep their logic and
+their steps. No press that matters for safety takes more presses than before (`test/remote-panel-navigation.mjs` N10 measures the
+click table). (`test/remote-panel-nu.mjs`, `test/remote-panel-navigation.mjs`, `test/remote-panel-koe.mjs` Q12-Q14,
+`test/remote-panel-fejl.mjs` F7, `test/remote-panel-whiteboard.mjs` W7.)
+
+**Remote: an open chat the bridge does not know that waits for the owner in its own window is shown as waiting, and announced
+with sound.** The panel made Claude Code's «waiting» «idle» for such a chat, and the notification left it out, while
+ChatGPT's `bridge_overview` (0.5.4) already said «heraf 1 kræver dig». The panel's overview now takes these chats from the same
+rule as ChatGPT's `not_registered` (`outsideBridge`, with the same list of conversations), each with its state and one line, and the
+gateway's attention round announces one that waits. (`test/remote-panel-koe.mjs` Q13, red with the three files of 0.5.4.)
+
+**Remote panel: one language.** With Danish chosen, about 30 of the panel's own texts stood in English beside the Danish
+(the section names, the STOP lines, «Remote access», «Revoke», the notices, the Touch ID questions, the notification for a new
+connection). Every text the panel shows now goes through its translation; «Emergency STOP» keeps its name in both languages. The
+English is what the panel said before. The diagnosis' checks come from the tools and stay as they are. (`test/i18n-panel.mjs` I1
+reads every place the panel shows a text and fails on one outside the translation.)
+
+**Panel: Emergency STOP and the approve buttons stay visible when the panel's window is not the active one; Touch ID comes at once after a press.** The buttons used `.borderedProminent`, which draws its colour only in the key window. macOS 14 brings the panel forward for a new request without activating it, so the bezel turned light grey under a white label and STOP and «Godkend» were nearly invisible until a click into the window. They now use one solid style (`SolidButton.swift`: STOP red, approve blue, fixed colours) in every window state. Pressing a button that asks for Touch ID now makes the panel active first, because macOS shows the Touch ID sheet for the active app; a new request still never makes the panel active by itself. Proof: the page drawn off screen (an inactive window) before and after; the Touch ID part is measured live in the accept-test window, not before.
+
+**Panel: «Nu» no longer says «Intet venter på dig.» while a chat outside the bridge waits for the owner.** An open chat the bridge does not know, waiting in its own window, gave the notification with sound and a 1 in the sidebar, while the page itself said «0 venter på dig» on top and «Intet venter på dig.» in the first group; the chat stood only in the folded line at the bottom. The sentence on top, the heading's «N chats» and the sidebar now count ONE number: the presses, the chats in the queue that wait, and the open chats outside the queue that wait. When only such a chat waits, «Venter på dig» says where it stands, in the folded line's own words («1 åben chat står uden for køen · 1 venter på dig», orange), instead of «Intet venter på dig.». The chat is counted, not moved: it stays in the one folded line that opens by itself, so nothing is shown twice. The voice's summary is unchanged (it names these chats apart). (`test/remote-panel-koe.mjs` Q15, Q2; `test/remote-panel-nu.mjs` T10.)
+
+**Panel: «Intet venter på dig.» is said only when the overview is read.** «Nu» is the start page, and the first reading of the overview can take up to 30 seconds under load. In that time, and after a first reading that failed, «Venter på dig» said «Intet venter på dig.» although a chat could be waiting. The group now says «Læser …» until the overview is read, and «Overblikket kunne ikke læses: …» with the reason when the first reading failed. A press that waits (an approval, a permission) is shown at once as before, because it does not come from the overview. (`test/remote-panel-nu.mjs` T11.)
+
+**Panel: the orange line on «Nu» follows the switch at once.** After the owner switched Remote (or the Terminal) on, the top of the window said ONLINE / «Terminal: til …» at once, but the orange line «ChatGPT kan ikke se chats, sende til dem eller vække dem: Remote er ikke tændt …» stood until the overview was read again, up to 60 seconds later: two lines on one page that contradicted each other. The window now reads the overview again when Remote changes (the owner's switch, and what the gateway itself says), when the connection changes (OFFLINE / STARTER / ONLINE), and when a Terminal end changes. Nothing that moves by itself is in that key, so there is no extra reading without a reason. (`test/remote-panel-nu.mjs` T12.)
+
+**Panel: no English tail in the Danish line when Remote is off.** The orange line on «Nu» read «ChatGPT kan ikke se chats, sende til dem eller vække dem: Remote er ikke tændt: Computer MCP Remote is closed.» (or «Remote access is off», «Emergency STOP is active»): the gateway's reason for that rule ends in a fixed English text, set into the Danish sentence after a second colon. Remote off now has short words in the panel, as Terminal off already had: «… : Remote er slukket.» («Remote is off.» in English), for every reason the gateway gives. The test feeds the line the gateway's own answers for four states (nothing runs, Emergency STOP, switched off, closing), not a text written in the test. (`test/remote-panel-nu.mjs` T6.)
+
+**Panel: «Start tavlen» on «Nu» says what happened.** The row «Tavlen kører ikke.» on «Nu» has the button «Start tavlen». When the start failed, the reason stood only on the page «Tavle & TV»; on «Nu» nothing happened, and the row just stayed, as if the press did nothing. The board's own message is now drawn right under the row with the button, from the same place «Tavle & TV» reads it. (`test/remote-panel-whiteboard.mjs` W8.)
+
+**Panel: an UKENDT chat in «Arbejder» has no queue number.** The rows in «Arbejder» were numbered by their place in the list, so a chat whose state cannot be told, standing last there, got the next number («4», «5» …) as if it stood in line, while the heading counts it apart («Arbejder 3 + 1 ukendt») and the voice numbers only the chats that work. Now only the chats that work are numbered, 1..n without gaps, the same numbers as the voice's; an UKENDT row has an empty place of the same width, so the rows still stand in line. Where it stands, its grey mark and that it gives no sound are unchanged. (`test/remote-panel-nu.mjs` T13; `test/remote-panel-koe.mjs` F8.)
+
+**Remote: a start no longer fails without a word when the port is still taken.** A gateway that was closing stopped its heartbeat at once but let go of its port only at the very end, after a cleanup that can take up to 30 seconds (`claude agents` and `claude stop` for the postbud). A gateway the panel started in that time died on «listen EADDRINUSE», said only in gateway.log, and the switch fell back to off: «STARTER» for a second, then «OFFLINE», nothing at the top. The gateway now lets go of the port right after it has said it is off; everything is refused from that moment anyway. When the port is still taken (another program, or an old gateway that hangs), `serve` ends with its own exit code (48), and the panel says «Remote kunne ikke starte: porten er optaget. Prøver igen om et øjeblik …» and tries once more five seconds later, unless the owner switched off; a second failure is said too («… porten er stadig optaget. Slå Remote til igen om lidt.»), and the panel stops there. The panel also waits for a closing gateway before it starts a new one (the next paragraph). (`test/remote-gateway.mjs` G15 holds the cleanup and binds the port during it; `test/remote-panel-port.mjs` P1-P3, the real Panel without a window, as in `test/remote-stop-e2e.mjs`.)
+
+**Remote: the panel never starts a gateway beside the previous one while it is closing.** Since the gateway lets go of its port before its cleanup, a new one could start while the old one was still cleaning up; the old one could then stop a postbud the new one had started, and its last write to status.json could stand over the new one's. When the owner switches Remote on, the panel now looks at the process in status.json first: as long as it still lives, is the same process (its pid and its start time, so a pid the system has given to another program does not count) and is not the panel's own, the panel starts nothing - also when its heartbeat is old - and says «Den forrige Remote er ved at lukke - starter om et øjeblik.» It starts by itself as soon as the process is gone. If it is still there after 35 seconds, the panel says «Den forrige Remote er ikke lukket efter 35 sekunder, så Remote er ikke startet. Slå Remote til igen om lidt.» and starts nothing. A gateway that runs normally (fresh heartbeat, not closing) is refused as before; the port retry above stays as a safety net. (`remote-panel/Sources/GatewayStartLogic.swift`; `test/remote-panel-port.mjs` P4 measures the decision case by case, P5-P6 the real Panel without a window.)
+
+**Remote: `bridge_send` gives its receipt within seconds when Claude Code's list of sessions is slow to read - and a list that has
+not answered is said as «not known yet» and starts nothing.** The call waited for the list twice, each time up to the
+reader's 15 s: before it chose the receipt's wording, and before it decided whether to ask for the postbud. With every read at
+20 s the receipt - the delivery's number and its state - came after 33 s, 3 s of them the wait for the chat's own hook. And when a
+wait ran out, «not known» was read as an empty list: the receipt said the chat «is not open on the Mac right now» and «NOT
+activated: nothing can start …», and the postbud was asked for on whatever list the gateway had, up to 30 s old. Now the first
+list is read while the call waits those 3 s for the hook, and the list after the hand-over - still a read started after that
+point, as in 0.5.3 - is waited for at most 3 s (`RECEIPT_LIST_MS` in `remote/tools.js`); so is the read after the wait for the
+start. A list that has not answered by then is «not known yet», and the receipt says that: «Whether <chat> is open on the Mac is
+not known yet: Claude Code's list of sessions has not answered» and «NOT decided yet: nothing is started for <chat> on a list that
+is not known - delivery #N stays queued, and whether something must start the chat is decided when the list has been read». No
+postbud is asked for on it. The same question is put when a read started after the send has answered (`whenClaudeSessions` in
+`remote/bridge.js`), by the rule the call itself uses: only while the delivery still waits, never for a chat that is working, has
+the mod or waits for a usage limit, and not while a postbud checks the queue. A list that stays unknown starts nothing; the
+gateway's own 30-s round decides, as before. With a list that answers in time the call decides and says what it did before.
+`bridge_decide` and a task approval use the same receipt text; they ask for no postbud. Not changed: the reader's 15-s wait for
+every other caller (`bridge_delivery`, `bridge_status`, `bridge_decisions`, `bridge_start`, the hook, the CLI), the wait for the
+chat's hook (3 s; 20 s for a chat with the mod or one registered as waiting) and `wait_seconds` (default 45, at most 90).
+`test/remote-send-receipt-slow-list.mjs` now judges the time. K1: the receipt within 10 s while every read sleeps 20 s - 3 s for
+the hook and at most 3 s for the list, 4 s to spare on a loaded Mac; one wait of the old length gives 18 s. New: K1c (the receipt
+says «not known yet», and does not call the chat closed, open or working), K6 (no postbud is asked for when the receipt comes, nor
+before a read that started after the send has ended - the postbud is a stand-in that writes one line, and the gateway's own round
+is switched off in the test) and K7 (once that list is read, the postbud is asked for: postponed, not dropped). K2-K5 now cover
+the 25 s after the instruction is sent; «while the instruction is being sent», as the paragraph below has it, is about 6 s now.
+Measured on 2 December 2026: red on `d8f6251` with this test (K1 33.0 s, K1c and K7; load 6), green with the fix (K1 6.0 s; the
+postbud was asked for 35 s after the send, after two reads had ended; load 7). Four new mutants in
+`.github/mutanter-gateway.json`: SLOW3 (15 s again: K1, the receipt after 30.0 s), SLOW4 («not known» read as closed: K1c), SLOW5
+(the postbud asked for on a list that is not known: K6) and SLOW6 (the postponed decision dropped: K7); SLOW1 and SLOW2 name K2-K5
+by their new labels. 6 of 6 caught, and the test green again each time the file was restored. Sister tests on this build: 21 of 21
+passed - `remote-bridge`, `remote-bridge-withdraw`, `remote-gateway`, `remote-next-in-reply`, `remote-stop-e2e`,
+`remote-agents-async`, `remote-postbud-ondemand`, `remote-koe-k2`, `remote-koe-http`, `remote-koe-791`,
+`remote-panel-overview-porte`, `remote-afsender`, `remote-decisions-http`, `remote-doorbell-e2e`, `remote-gateway-gates`,
+`remote-b11-delta`, `remote-bridge-b11`, `remote-questions`, `remote-tasks`, `remote-whiteboard-not-installed` and
+`remote-postbud-zombie`; the two `-live` tests, which need a real Claude Code, were not run. This replaces the sentence in the
+paragraph below that the time of `bridge_send` is shown and not held fast. Not built: an upper limit for the whole call - with the
+defaults it can still wait 3 + 3 + 45 + 3 = 54 s, and 20 + 3 + 45 + 3 = 71 s for a chat with the mod (computed from the code, not
+measured; 93 s and 110 s before). Not changed either: `bridge_delivery` waits up to 15 s for the list (K1b shows 15.0 s and does
+not judge it). Not measured: ChatGPT or Cursor against the live gateway.
+
+**Tests: the gateway keeps answering - a request to connect, a token refresh, the connection's next call - while every read of
+Claude Code's list of sessions takes 20 s.** Reported by the owner on 1-2 December 2026: an AI connected to Remote
+repeatedly showed no visible approval and gave no receipt for an instruction it had sent. Counted in the gateway's own log
+(`activity.jsonl`, 1 December 12:00 to 2 December 03:00, local time): 13 calls reached the tunnel and got no answer - 11 to
+`/mcp`, 2 to `/token`, 8 of them between 01:27 and 01:44. The log does not say why, and nothing here claims that those 13 calls
+met a slow read. The build running then (`fe76cdc`, deployed on 28 November) read the list synchronously (`claude agents --json`,
+15-s timeout) from its timers and twice inside `bridge_send`; 0.5.3 reads it with one asynchronous process at a time (the
+paragraph on that below). `test/remote-send-receipt-slow-list.mjs` holds the consequence fast, on the real gateway (`cli.js serve
+--enable`, port 0, its own folders) with a scripted `claude` whose `agents` sleeps 20 s on every read and a connected AI
+(OAuth/PKCE, the SDK's client) that sends an instruction to a closed chat. While the instruction is being sent: `/healthz` answers
+within 1.5 s in at least 80 % of the probes and never twice slow in a row (K2; a plain node server beside it is the control); a
+new AI's request to connect, made 2 s in, is in `status.json` - what the panel shows under «Venter på dig» - within 5 s (K3); the
+connected AI's next call, 4 s in, is answered within 3 s (K4); another AI's token refresh, 6 s in, within 3 s (K5). The receipt of
+`bridge_send` (K1: the delivery's number and its state) and `bridge_delivery(N)` (K1b) are checked for what they say; their time
+is shown, not judged. Measured on 2 December 2026: red on `fe76cdc` (K2: 9 of 10 probes slow; K3: no request in 120 s; K4: 71.8 s;
+K5: 84.8 s), green on `20e5203` and on `5bad6ee` and on this build. Two control mutants in `.github/mutanter-gateway.json`: SLOW1
+(the reader switched off, so every read is the old synchronous one) and SLOW2 (the awaited read of a tool call synchronous again,
+as `bridge_send` has it twice) - both are red on K2, K3, K4 and K5 and green again once the file is restored (2 of 2 caught on 2
+December 2026; the other mutants in the file were not run for this change, no product code was touched). Not changed, not
+promised: the time `bridge_send` takes to answer - with every read at 20 s it still comes after about 33 s on this code (45 s on
+`fe76cdc`) because it waits for the list twice; K1 shows that time and does not hold it fast. Not measured: ChatGPT or Cursor
+against the live gateway, and what held the gateway at the 13 failed calls - the log has no trace of the reads themselves.
+
+**`terminal_run` without a project starts in an empty folder of its own, not in the home folder.** One command started that way (a `find` with no path) walked through the home folder for nine minutes and touched Music, Photos, the Desktop, Contacts and other apps' data; macOS stopped it at a permission window for each, on the Mac, while the conversation went on elsewhere. The folder is made with `mkdtemp` in the temp folder (mode 700, a new name, the same folder for as long as the gateway runs) and deliberately not inside Remote's own state folder, so a relative path cannot step around the guard on Remote's controls. A path the AI names (`~/Documents`, `cd ~`) is reached as before, and macOS still asks when something asks for a protected folder. The tool description says so, and so does the Remote page. Test: `remote-gateway.mjs` M1-M6; mutants MAPPE1 (back to the home folder) and MAPPE2 (the description stays silent).
+
+**Remote: `bridge takeover` waits up to 60 seconds for the list of running chats on a loaded Mac, instead of failing closed after
+15.** On 2 December at 00.52, two dry runs in a row said «cannot see which chats are running right now - not taken over
+(fail closed)» at load 109; one `claude agents --json` had taken 19 s at load 72-106 the day before. Takeover decides on that list (a
+chat that still runs is never taken over) and runs in its own short process, so it used the synchronous read with its 15-s limit. It
+now starts one asynchronous read of its own (never a cached list), waits up to 60 s, says on stderr after 5 s that the read is slow,
+and ends the read's process at the limit. A read that fails or never answers still fails closed with the same line and exit 3. The
+hooks keep their 15-s read, so they never hold Claude Code for a minute. `test/remote-takeover-slow-list.mjs` T1-T6, C1, C2 (red on
+20e5203: T1, T2, T5, T6), control mutants TAKEOVER1-TAKEOVER6 (6 of 6 caught); `remote-bridge`, `remote-b11-delta` and
+`remote-doorbell-e2e` green at load 12-16.
+
+**computer_click's description no longer promises that a menu it opened is always closed.** It said «it is closed again
+with Escape and the answer says so». The helper tries Escape and answers one of three things: closed; closing did not work, so the
+menu may still be open; or whether it is still open could not be checked (`helper/Sources/cmcp-helper/Skaerm.swift`). The
+description now says that, in the README's own words. Found by an independent review of 0.4.2 (R16); the sentence had stood
+since 0.4.1. Only the description changed, not what the tool does.
+
+**Remote: an item the owner has already answered is not offered again while his instruction is on its way - `bridge_next` skips it too.**
+An instruction to a chat closes the item it is tied to only when its delivery is confirmed, and an instruction that names no item (the
+way ChatGPT mostly sends one) closes nothing - the chat's own next report replaces the item. So for a chat that was closed or had no
+mod, the question the owner had just answered stayed in the queue and was put to him again, by `bridge_next` and as `next` at the end
+of the answer (measured before this change: `test/remote-next-in-reply.mjs`, the first N15). Now `queueOrder` - the one order that
+`bridge_next`, the `next` at the end of an answer and `bridge_status` read, and in the code also the board's queue and the
+count of waiting items in the events - leaves out an open item, and the item being discussed, when an instruction to its chat was
+made after it, is free or tied to it or to a newer item, and has no outcome yet: it waits, is handed over, or it has been confirmed
+(by the mod, a hook or Codex) and the chat is working on it (with the mod, a free instruction is confirmed at the start of the chat's turn and closes nothing,
+so without that the item the owner had just answered came back as `next` in the very answer of `bridge_send`). It is back in the
+order by itself, with no new state, the moment the instruction has an outcome - completed, answered, blocked as «recovery» or,
+before it started, as «unreachable», «stale» or «delivery» (the marks the failure events and the overview already read), failed
+or withdrawn - and at the
+latest 6 hours after the instruction was made (the queue's own STALE_MS), so an instruction nothing hands over again, or a chat that
+died after it started, cannot hide an item for good. The skipped items are counted, so none disappears: `awaiting_delivery` in the
+`next` view, in `bridge_status` and, in words, in `bridge_next`'s answer (also when nothing else waits: «The queue is empty. 1
+answered item(s) are not offered again …»). `waiting` in `bridge_status` no longer counts them (nor does `history_open`). An approval request is never
+skipped: only its own decision answers it. A free instruction that has nothing to do with the item hides it too until that
+instruction has an outcome - the same risk the queue already accepts for its other rules. The overview, which works out a chat's
+state by itself, is not changed. (`test/remote-next-in-reply.mjs` N15-N21: N20 with a mod-confirmed instruction, N21 the 6-hour
+limit with a 5-hour control, both red before; mutants NEXT13-NEXT22 in `.github/mutanter-gateway.json`. All 22 NEXT mutants were run on this code
+on 1 December 2026 and caught; NEXT18 (an instruction tied to an older item hides a newer one) is caught by N4, the first check
+the rule reaches, where it had named N17, which the mutated run never gets to. Found by independent reviews (R19, R19b). Not measured: the live queue, the board, the events' count, and the time `queueOrder` takes on 230 open items.)
+
+**Remote: the answers of bridge_send, bridge_decide and bridge_close end with the next item of the queue.** `bridge_next`
+exists, but the connected AIs hardly ever call it: counted in the gateway's own log on 30 November 2026 (calls since 7 November),
+4 calls of `bridge_next` against 2,009 of `bridge_send` (not re-counted here). So the next item now stands in an answer the AI gets
+anyway. Each of the three answers ends with one more text block, fenced as data (`text` is a chat's own words): `next` - `item_id`,
+`chat`, `type` (`question` or `report`), `text` (the item's own summary, at most 140 characters), `age_minutes` and
+`being_discussed` - or `null`, and `remaining`: how many wait after it (as bridge_next's «N more wait after it»). It is the item
+`bridge_next` would present at that moment: `Bridge#peek` runs `present()` itself inside a transaction that is rolled back - the
+way `bridge tidy --dry-run` is built - so the order (questions first, oldest first, never the same chat twice in a row while
+another waits), the 30-minute lapse and the PAUSED answer are `bridge_next`'s own, not a copy. While the queue is PAUSED the view
+says so, in `bridge_next`'s own sentence, `next` is `null` and `remaining` is the whole count. An item the person has already
+answered, whose instruction to its chat has no outcome yet, is not `next` (the paragraph above). It is only a view: nothing is taken, sent, closed or decided, no presentation id exists until `bridge_next` is called, and it carries no
+session id, path, command or body; an approval request is named as one, without its action (only `bridge_next` shows that). The
+tool descriptions and the server's instructions tell the AI to put `next` to the person and discuss it with them, unless they stop,
+and that `next` is not an answer or an approval: only the person decides it. A view that cannot be read says so; it never reads as
+an empty queue. `bridge_close` now returns a chat's words, so it left the list of tools that return nothing from the Mac: its
+answer taints the connection, as `bridge_send`'s does. (`test/remote-next-in-reply.mjs`, through a started gateway on port 0:
+27 checks for this paragraph (the file has more, for the paragraph above), 23 of them red without the change (on `db0c917`) and all
+green with it, and 12 mutants for it in `.github/mutanter-gateway.json` (all 12 caught on the build of this paragraph; NEXT5 and NEXT6 were re-anchored for the
+paragraph above and have not been run since). Not measured: ChatGPT or Grok Bot following `next`, and how often an AI goes on to the next item
+because of it.)
+
+**Remote: the diagnosis' alerts line says how the alerts split.** On 29 November 2026 «50 unacknowledged alert(s)», with
+only the newest one's title («Risky terminal command: osascript») below it, was read as 50 osascript alerts; there were 2, among
+10 HIGH, 19 MEDIUM and 21 INFO. The line now reads «10 HIGH · 19 MEDIUM · 21 INFO · newest: …»: the unacknowledged alerts by
+severity. alerts.json keeps the newest 50, acknowledged ones included; when it holds 50, older alerts may have fallen off, so the
+count of unacknowledged ones gets a «+» - «50+», or «47+» when 3 of the 50 are acknowledged. `cli.js diagnose` shows the whole
+line; the panel's «Fejl og advarsler» shows at most 2 lines of the detail, so a long «newest: …» can be cut there;
+`computer_mcp_status` carries the title (and the fix), not the detail. (`test/remote-robust.mjs`: 3 checks, red before the change.
+Not measured: the panel's window itself.)
+
+**Remote: ChatGPT's overview names the open chats the bridge does not know, apart from the queue.** Measured on one Mac:
+on 28 November 2026 the panel listed 60 chats, 9 of them not registered in the bridge; on 29 November the «Agenter» board carried
+97 to 100 cards (52 chats were registered when counted the night after). `bridge_overview` answered "all my chats" with the registered ones and no word
+that more existed. It now carries `not_registered`, computed as the board computes its cards (the same list of conversations, the
+same number read, observed states only - never green on a guess): `count` is the number of cards the board marks as not
+registered; `chats` names the open ones - those in Claude Code's own list of sessions (an entry there counts as open even without
+a pid), the panel's «Ikke i køen» - in the board's state; `without_process` counts the rest, the conversations of the last 24 hours
+that are not in that list: a closed chat, a `codex exec` run, but also an open Codex chat (its process cannot be seen, and the
+panel's «Ikke i køen» does not list it either), and every Claude chat while Claude Code's list cannot be read
+(`process_list_known: false` at the top). On 30 November 34 of the 42 unregistered among the 60 newest conversations were
+`codex exec` runs, so they are counted, not named. The postbud's own background sessions in Claude Code's list are
+not chats: by the panel's own rule (the same function, so the two cannot drift apart) they are never named or said aloud, only
+counted (`postbud_sessions`), so `count` stays the board's. The postbud runs only as a background session, so its name alone
+hides nothing: a chat Claude Code lists as another kind - one the owner named «computer-mcp-postbud-rettelse» - is shown, in the panel
+as in ChatGPT's answer (before, the panel hid it too). The sentence to read aloud ends with the open ones: "…; 9 open
+ones are not registered in the bridge, 1 of them needing you." The queue itself - `chats`, `counts`, `queue`, `actions` and the
+count line outside the data fence - is computed without them and is unchanged, so the voice and the panel still count the same
+queue; with no open one to name, the sentence is word for word the one before. A list of conversations that cannot be read is said
+(`known: false`, and in the sentence), never shown as 0; that answer has every field the readable one has, each null or
+empty (`postbud_sessions: null` too). The same answer comes when Claude Code's process list is unknown - every chat outside the
+bridge would be «unknown», and `open: 0` would read as «none» (found by independent reviews, R12 and R19; `test/remote-overview-a43.mjs`
+A9c). `cli.js bridge overview --json` carries the same `not_registered`.
+(`test/remote-overview-a43.mjs`: 27 checks, 21 of them red before the change, and 6 with the postbud running, 5 of them red
+before the postbud rule, and 2 for the `known: false` answer (its fields, A9b; an unknown process list, A9c), both red before, and 4 for a chat with a postbud-like name, 3 of them red before; `test/remote-panel-koe.mjs`, whose two pinned checks
+were rewritten for this, 68 of 68 green on 30 November. Not measured: the answer through a started gateway and ChatGPT itself. Not
+changed: the board still shows `codex exec` runs and the postbud's own background sessions as cards.)
+
+**Remote: the gateway answers while Claude Code's list of sessions is slow.** Measured on one Mac on 30 November 2026 (load
+about 62, swap 8.4 of 9.2 GB): one `claude agents --json` took 24.6 s, and the gateway read it synchronously from its timers with a
+15-s timeout, so it listened on its port but answered nothing - `/healthz` silent, the public address 502, the panel «starting».
+The gateway now reads the list with one asynchronous process at a time (60-s timeout), and no reader holds the gateway: a tool
+call waits for a list as fresh as before (read after the call began, or within 5 s), the timers take a list read within the last
+30 s, and a stop, a launch or a reopen is judged on a list read after it - else «not known», and nothing acts on a list that is
+not known. Two places that read «not known» as «nothing listed» now start nothing: the
+gateway's postbud on demand and `cli.js bridge postbud start`. Short-lived commands and the hooks keep the synchronous read.
+`test/remote-agents-async.mjs`: `/healthz` and `/mcp` answer within 1.5 s while every read sleeps 20 s (red before this change),
+and a list that is not known starts no postbud, adopts no session and stops nothing (with a positive control). Not changed and not
+measured under load: the gateway's other synchronous calls (`lsof`, `ps`, `open`).
+
+**Remote: one list of the questions that wait for the owner, with hints, and a one-off tidy of old piles.** Measured on
+one Mac on 27 November 2026: 47 open questions sat among 227 open reports, some 19 days old, from chats that never reported again -
+a chat's older items close only at its next turn. `bridge_questions` (read only: it writes nothing) lists every open item whose own
+message asks the owner and every item with a pending or approved approval request: one entry per row of its «Dit valg» or «Your
+choice» tables, else one, with the chat's own recommendation, its `answer_word` (only when the chat quoted exactly one), its age,
+"urgent" over 20 minutes, and `flags` - hints found in the text after Unicode, invisible-character and HTML-entity normalisation:
+payment, mitid, mail_out, login, press, deletion, refused, approval, the same outside a status table (`_outside`), `clipped` (the
+middle of a long message was not stored) and `unclear` (no answer word). Flags are hints, never permission: an entry without a flag
+is not one a helper may answer by that fact. The questions a chat's newer turns carry come as ONE entry per chat, with every one of
+their `item_ids` and `carried_on` (the chat's newest open item without a pending or approved approval request, when it is newer
+than all of them and the chat is registered; else null), found by the queue's own rule - so a question stays listed when the item
+that carried it is closed. The list shows how things stand; it never says how or whether to answer. Besides the hints, each entry
+has its chat's `session_id`, `registered` (the chat is registered for the bridge), `successor_session_id` (the session that took the
+chat over, or null) and `approval`: the newest approval request's state as stored - for carried questions the newest among them -
+with a pending one past its expiry read as expired and an approved one as lapsed, or null when there is none; nothing is expired
+or written to read it. An instruction to a chat closes every row of its item and every question it carries; if any of them is not
+yours to answer, leave the whole chat to the owner. A chat is read with `bridge_read(session_id)`, which writes nothing; it also
+finds a Claude chat older than the 100 newest by its own file name, never through a symlinked file. Oldest first, so urgent first;
+`limit` (default 100, at most 500) and `cursor` (the last entry's place in the order) page the list, every page carries the whole
+list's `fingerprint` and the cursor carries it too, so a page asked after the list changed says so in its header. The hint patterns
+read a long message in linear time (20,000 dashes took 7.3 s before; every shape found is under 300 ms on 20,000 characters, Q11):
+a listed word's further letters are at most four parts joined by `-` or `'`, the rest of a token after «prod» at most 80
+characters, and an amount starts only at the first digit of its run. Known limits: the queue counts only an instruction to the
+question's own session as its answer, so a taken-over chat's questions stay listed after its successor got one; and a chat taken
+over twice shows no successor for its first session (the link went with the middle session's registration).
+`cli.js bridge tidy [--dry-run]` closes every chat's older open items onto its newest by the queue's own rule (an item whose
+approval request is pending or approved stays, every unanswered question is carried, nothing is deleted) and names each question it
+closes without carrying it - one that an instruction reached the chat after; `--dry-run` is the same run rolled back.
+`test/remote-questions.mjs` Q0-Q15; since 0.5.4 also through the gateway's HTTP ingress on a read-only
+connection, the whole list page by page (`test/remote-questions-http.mjs`).
+
+**Remote: an instruction that waits behind another one says so, and one that landed another way can be withdrawn.**
+The bridge hands a chat only its oldest waiting instruction. When that one waits for an earlier instruction that is
+blocked (the chat needs the owner's answer), every younger instruction to the same chat waits too - and until now their
+reason said "the postbud wakes it within about 10 seconds". Measured on one Mac, 23-26 November 2026: four instructions
+waited 2.5 days behind one whose dependency was blocked. Now the waiting list and the sweep say "it waits behind
+delivery #N, and #N waits for delivery #M, which is blocked", and the instruction at the front says what it waits for.
+`cli.js bridge withdraw <id> [<id> ...] --why "<reason>"` withdraws instructions that were never handed over: the same
+state a replacing instruction gives (read as "withdrawn"), with the reason kept. One that went in is history and is not
+changed, and neither is one that was handed over and came back to the queue after an API error or a limit (it may be in
+the chat's conversation; send a replacing instruction instead). One that another waiting instruction depends on is
+withdrawn only together with it, because alone it would hold that one for good. Behind an instruction that is merely in
+progress, an old "postbud" reason is cleared instead of kept. `test/remote-bridge-withdraw.mjs` W1-W12.
+
+**Remote: only ChatGPT and Claude speak to the chats in the owner's name.** Measured on one Mac on 26 November 2026:
+Grok Bot, connected through Cursor's callback, sent instructions that opened as the owner's own answer to a chat's open
+choices and settled a chat's choices. The nine tools that speak to the chats in the owner's voice (`bridge_send`,
+`bridge_decide`, `task_send`, `bridge_start`, `bridge_open_visible`, `bridge_close`, `bridge_pause`, `bridge_resume`,
+`bridge_register`) now work only for ChatGPT and Claude, with one exception the owner chose: Cursor's agents, such as Grok
+Bot, may send answers (`bridge_send`, and `bridge_decide` on an ordinary item), each named in the chat as from Cursor / Grok
+Bot, not approved in ChatGPT; they do not decide an approval request. A client counts as ChatGPT or Claude only when every callback it
+registered is that vendor's exact one. A client chooses its own callbacks, so any Cursor callback makes it Cursor, and a
+loopback callback (Claude Code, or a program such as Grok Bot on this Mac) or any other address gets no voice. A yes through
+Claude Code is refused too. This is a default, not proof: a client that sets out to pose as ChatGPT can register ChatGPT's
+callback and, once approved on the Mac, read as ChatGPT. Every instruction records its sender on every path (send, decide,
+task, start), and one written before senders were recorded is handed over as from another platform. A headless run
+another platform asks for names it. A withdrawal is all or none. Not covered by this: Terminal access and the tools that
+click and type can still reach a chat as a program on this Mac. `test/remote-afsender.mjs` A7-A9, `test/remote-klient-slags.mjs` K1c and K7,
+`test/remote-bridge-withdraw.mjs` W13.
+
+**Remote: an instruction says which platform sent it.** Every instruction a chat received read "Instruction from <owner>,
+approved in ChatGPT", also one that another connected platform sent. Measured on one Mac on 26 November 2026: an agent
+connected through Cursor's callback sent four. The bridge now stores the sender's platform with the instruction (the one
+its login's callback shows, not the name it gives itself), and the header and the postbud's wake line say "Instruction
+from Cursor / Grok Bot, not approved in ChatGPT - sent through <owner>'s connection". ChatGPT's own instructions keep
+their header. The word fence now also catches a forged approval header that names another platform.
+`test/remote-afsender.mjs`, `test/remote-bridge.mjs`.
+
+**Remote: Grok Bot is shown as «Cursor / Grok Bot», and its login is measured.** Measured on one Mac on 26 November
+2026: Grok Bot (xAI's agent app) registered with Cursor's callback and `http://localhost:8787/callback`, was approved on
+the Mac and used the tools. With a loopback callback beside Cursor's, the gateway named it Claude Code. It is now its own
+kind, «Cursor / Grok Bot», and keeps the project chats' rules that a loopback callback gives. `test/remote-klient-slags.mjs`
+K1b, `test/remote-oauth-redirect.mjs` R2c.
+
+**Remote: `cli.js bridge register` no longer sets a 20-minute wait by accident.** Every register from the command line
+gave a chat 20 minutes of waiting after each turn - also a register that only meant to fix its name - while
+`bridge_register` (the tool) defaults to 0. Now a new chat gets 0, a registered chat keeps its own wait, and
+`--wait 0-55` sets it. The same holds for a chat started with `CMCP_BRIDGE=1`, which registered itself with 20 minutes
+at every session start. `test/remote-cli-register.mjs`, `test/remote-bridge.mjs`.
+
+**Tests that no longer depend on this Mac.** `test/remote-permissions.mjs` read the Mac's real system log, so a fresh
+"older build" line from macOS turned two checks red whatever the code did. The test now gives its own log lines (the
+gateway still reads the real log). In `test/remote-panel-koe.mjs` one comparison used the wrong owner word (`the owner`
+instead of `owner`), so that part of the check could not fail. It is corrected, but it follows from the first part of
+the same check (a chat stands in one group only), so no test change can make it fail on its own.
 
 **One stderr line, once, asking for a star.** The first run prints a single line to stderr and writes a marker at `~/Library/Application Support/agent360/computer-mcp/.star-hint` (Linux: `~/.config/agent360/computer-mcp/.star-hint`, or `$XDG_CONFIG_HOME` when that is set to an absolute path). It does not touch stdout, does not call the network, and does not send anything. `COMPUTER_MCP_NO_HINTS=1` turns it off, and so does `CI`. `test/stjerne.mjs` checks that stdout stays empty and that the line shows up only on the first run.
 
@@ -30,6 +787,269 @@ With 10 agents at once, Finder's menu step got one unreadable lookup and
 stopped (`could not be seen which app the person is in just before acting`).
 The same step passed with 5 agents and with 15. An unreadable lookup is tried
 twice more. A lookup that says the person is in that app still stops the action.
+
+**The npm package changes beyond 0.4.2** in the server's own files (`mcp-server/index.js` and `mcp-server/audit.js` among
+them) and in the helper (0.4.2 is below). Some of it is in the entries above. Also:
+- `computer_type`, `computer_paste` and `computer_key` (when the key writes text) answer `focus-unknown` and write nothing
+  when the app names only itself (`AXApplication`) as the thing with focus. Before, that counted as an ordinary field, also
+  when the focus was in a password field (seen on a locked screen, 23 December). `test/fokus-program.mjs` checks the rule and
+  that these three tools use it; no real app on an unlocked screen has been measured.
+- `computer_menu` judges the field with focus before it chooses an item that pastes, and answers `focus-unknown` or
+  `secure-field` like `computer_paste`. The item is known by its shortcut (Cmd+V, also with Shift, Option or Control) or by
+  its action (`paste:`), not by its title, so the language does not matter. Before, «Edit > Paste» was chosen without that
+  check. An item that pastes and has neither mark is still chosen without it. `test/menu-indsaet.mjs` checks the rule and that
+  the focus is judged before the item is chosen; no real app has been measured.
+- `computer_inspect` with JSON output now passes on the helper's `tree_building` and `note`, so an agent can tell a
+  Chrome page that is still being built from an empty one. `test/inspect-json.mjs` (8 checks); with `--mutant` it
+  removes the fix in an isolated copy, and four checks fail.
+- The Computer MCP Remote panel (below) is on the same never-touch list as the menu bar icon. A `computer_press` on
+  `Computer MCP Remote` or `dk.agent360.computer-mcp.remote` gets the icon-protection refusal, also when ChatGPT
+  sends it through Remote, and the audit line names the panel with its own bundle ID. `test/remote-gateway.mjs`, the two
+  "hardening" checks, and `test/status-ikon.mjs` for the audit line.
+- `computer_launch` with `background: true` no longer hides the app it starts. A hidden app refused `computer_type` and a
+  screenshot of itself, and a lookup in it took 10.7 s against 0.4 s (Calculator, 10 December 2026). The answer's `hidden`
+  is measured after the start: true only when the app is hidden anyway, and then a note says what that means.
+  `test/launch-uskjult.mjs` checks the source and the texts; it starts no app.
+
+**The local usage counter** (`usage-local.json`, numbers and dates only) no longer counts a call whose answer is an
+error; the audit log records such a call as before. Several processes write the counter, so a write takes a lock file
+first, without sleeping while the server runs; a lock left by a dead process, one that cannot be read and one over
+2 seconds old are broken. A count that has waited 30 seconds, or 1 second at exit, is written without the lock and can
+then overwrite another. SIGKILL loses the counts still waiting. `test/audit-taeller.mjs`.
+
+**Computer MCP Remote is in this repository, not in the npm package.** It is an opt-in add-on in `mcp-server/remote/`
+and `remote-panel/`, described in `REMOTE.md`. ChatGPT reaches a gateway on the Mac (127.0.0.1, behind a
+Cloudflare tunnel, OAuth 2.1). From there it can read your projects, hand work to Claude Code or Codex and use Computer
+MCP. Terminal commands run only after you switch the terminal on in the panel. It
+is off by default, also for a connection that has the execute permission (`test/remote-gateway.mjs`, test 5). Setup,
+and the live tests only a person can do, are in `REMOTE.md`.
+The whiteboard is not included in this version; it is installed separately when it is available. Without it the panel
+says «The whiteboard is not installed», and the whiteboard tools answer the same (`test/remote-whiteboard-not-installed.mjs`).
+- Cursor's agents (cursor.com/agents) may register: their callback `https://www.cursor.com/agents/mcp/oauth/callback` is
+  allowed exactly, like ChatGPT's and Claude's (no other path, no query), and the board names a registration with that callback «Cursor (…)». The callback
+  is the one Cursor sent; the login after it is not measured. `test/remote-oauth-redirect.mjs` R2c, `test/remote-klient-slags.mjs` K1.
+- Terminal access can stay on longer: the panel offers 1, 2, 4, 8 and 24 hours, 7 and 30 days, and «Until I switch it off»,
+  each with Touch ID. The gateway keeps the period (until now it cut it to 12 hours); `config.json` `terminalMaxHours` is a
+  ceiling you may set (1-720 hours). The board, the panel and the diagnosis show the date when it ends on a later day.
+  `test/remote-terminaltid.mjs`.
+- Terminal access is set **for each connected client**, in its row under Connected clients. One client having it gives no
+  other client anything: every tool call asks for its own caller's access, and a client's switch-off or run-out cancels only
+  its own jobs. Revoke ends that client's access; Remote off, STOP and quitting end it for every client; nothing is switched
+  on while Remote is off. Touch ID's question names the client. An instruction a client already put in the queue does not record
+  who put it there: switching every client's Terminal access off stops the postbud from waking or reopening a chat for it, but
+  a chat that is already open takes it at its next turn while Remote is on. Remote off or STOP holds it. `test/remote-terminaltid.mjs` T7 and T8, `test/remote-gateway-gates.mjs`
+  G9 (a client without its own access is refused while another client has it), `test/remote-panel-quit.mjs` T (two clients
+  through the real panel and gateway).
+- **Keep connected until I remove it**, per client, with Touch ID: such a connection ends after 30 days (`grantDays`) without
+  use instead of 30 days after its approval. Switching it off brings back the normal end at once. A keep request in
+  `control.json` that the panel did not sign is ignored, and the panel never signs one on. `test/remote-forbindelse-pr-platform.mjs`,
+  `test/remote-stop-e2e.mjs` (the real panel, gateway and OAuth grant).
+
+**The bridge: instructions from ChatGPT to your Claude Code chats.**
+- An instruction counts as completed only when the chat ends its turn with a 🟢 status line. A turn that ends without
+  one marks the instruction "answered" and keeps the reply text. Instructions that wait for it stay closed, and its
+  whiteboard card stays open until it is completed. `test/remote-koe-http.mjs` (116 checks over real HTTP and OAuth against `cli.js serve`),
+  `test/remote-koe-k3-mutanter.py` and `test/remote-bridge-k3-mutanter.py` (every changed lifecycle check red, then
+  green).
+- `bridge_decisions` reads the manager's exported decisions (off by default). It gives an exact chat only when
+  exactly one live registered chat has that label. A mixed, negated or ambiguous target gets no chat, so approved
+  words are not routed by a guess. `test/remote-decisions-http.mjs`, `test/remote-decisions-mutanter.py`.
+- The receipt is honest when Terminal access is off. It says so, instead of saying the work continues in the
+  background. An instruction blocked by another one keeps the reason it waits. `test/remote-koe-http.mjs`
+  (TerminalOff), with two mutants in `test/remote-koe-k3-mutanter.py`.
+- The header a chat sees names the Mac's owner from `config.json` `ownerName` (letters, spaces and . ' ’ -, at most 40
+  characters); without it the header says "the Mac's owner". A free instruction or whiteboard task that carries the
+  bridge's approval header is refused whatever the name or case, while an ordinary sentence about approval is not.
+  `test/remote-bridge.mjs` (owner name), `test/remote-tasks.mjs` (N12, N14).
+- A delivery's error text reaches the chat fenced as untrusted data, with the hook's own instructions outside the
+  fence, and only for that chat's own pending delivery. `test/remote-koe-http.mjs` (HookReason, on both deliveries).
+- The postbud starts under load. When the gateway was too busy to answer its health check within a second, the
+  starter took "could not be checked" as "the gateway is closing" and exited without starting anything. It now
+  decides from its files and process ids. `test/remote-postbud-zombie.mjs` (T1c, deterministic with a constructed
+  delay; the mutant is red).
+- The postbud's folder is `config.json` `postbud.dir` (or `CMCP_POSTBUD_DIR`), an absolute path or one that begins with
+  `~/`; without either it is a folder in Remote's own state folder. Whether Claude Code asks once to trust a new folder
+  before a background session runs there is not measured. A start replaces `<folder>/mod` only when that is the
+  postbud's own copy or is not there: a folder of yours with that name stops the start and is not touched.
+  `test/remote-bridge.mjs` (#17).
+- The gateway's log says why a postbud did not start: the reason on one line (its first 300 characters), also when Claude Code's own error
+  has more than one, and when the start itself fails (a folder that cannot be written). The old copy of the mod is
+  moved aside in one step, so a start that dies half-way leaves no copy the next start would refuse.
+  `test/remote-postbud-zombie.mjs` (T1a, T2b).
+- The agents' cards on the whiteboard name the Mac's owner by the word «owner», never by a name. A whiteboard from
+  before that word refuses the snapshot while a chat waits for the owner; the gateway says so once in plain words and
+  tries the same snapshot again every 10 minutes. `test/remote-agents.mjs` (D13, D14), `test/remote-agents-gateway.mjs`.
+- The gateway's log says "no start needed (a postbud checks the queue)" only when the postbud reported that it is
+  already running. `test/remote-postbud-ondemand.mjs`.
+- The bridge database waits for a lock instead of failing at once with "database is locked". The wait is set before
+  the journal mode, so it also covers that step. `test/remote-bridge-db-lock.mjs`: on a fresh database the old order
+  fails with "database is locked", and the new one waits about two seconds and opens.
+- An instruction reaches a chat as quoted lines. The bridge's header and one rule line are the only unquoted lines, and
+  every line of the instruction begins with «> » - in the hook's text, the chat module's prompt, a Codex resume, the
+  first prompt of a new chat, a headless run and a whiteboard task. A line inside an instruction therefore cannot pass
+  as a bridge header or as an approval, whatever it looks like. Control characters and characters a reader cannot see
+  (the Unicode TAG block, zero-width space, byte-order mark, bidi controls) arrive as U+FFFD. A hand-over is known by
+  the bridge's label on an unquoted line only. `test/remote-bridge.mjs` (the #20 checks), `test/remote-tasks.mjs` (#20).
+
+**A plugin you approved can ask again after Emergency STOP.** The STOP still deletes every client's login. What an
+approved client said about itself when it registered (its name, its callback addresses and the id it was given - no secret, no
+contact address, no token, no permission) is kept for 90 days from your last approval, for at most 30 clients, in a
+sealed file of its own. The same client can then ask again with the id it has: its registration comes back as a public
+client with nothing granted, and it gets nothing until you approve it on the Mac again. A client you revoke on the Mac
+is forgotten, also when you revoked it while the gateway was not running, and it is refused when it asks again. Without
+this, ChatGPT's «Reconnect» answered `invalid_client` after a STOP and the plugin could not be used again (measured
+24 November). `test/remote-oauth-redirect.mjs` (R9, C1-C7).
+
+**The panel's build takes its helper from the same code, and its signature from the installed panel.**
+`remote-panel/build.sh` builds the Computer MCP helper from `helper/` on every run and puts it inside the app. Before,
+it took a helper that was already built as it stood, so an update that changed `helper/` left the older helper inside
+the new panel. A helper that does not build stops the panel's build. Without `CMCP_SIGN_IDENTITY` the panel is signed
+with the identity that signed the panel in `/Applications`, so an update needs no name, and macOS keeps the panel's
+permissions while the panel is signed with the same certificate. If no valid identity of that name is in the keychain
+(also when another identity's name only contains it), or no panel there is signed with a certificate, the build stops
+and says how to name one. A new certificate made under the old name is used, and macOS then asks for the permissions
+again. `test/remote-panel-build-helper.mjs`
+(the real script with stand-ins for the compilers, `codesign` and `security`; a mutant of each rule fails it).
+
+**Updating with the repository's scripts** (`deploy-local.sh`, `update.sh`, `staging.sh`; the developers' own way, see
+`REMOTE.md`).
+- Packages are installed only when the dependencies changed. Every release changes the package's own version line in
+  the lock file, and `npm ci` empties `node_modules` before it fetches; a download that failed then left the folder
+  without packages. `test/remote-deploy-local-programmer.mjs` (D16).
+- When `helper/` differs between the two commits, the helper built in `helper/.build` is moved aside before the switch,
+  so the build of an older commit builds its own (D15). A helper that `scripts/build-release.sh` left in
+  `mcp-server/vendor/` is not moved, and a `build.sh` from before this release takes that one first.
+- What an earlier build left in `whiteboard/` is ignored by the repository's own rules. Before, only a private global
+  ignore file hid it, and an update stopped right after the switch (D15).
+- Staging runs the language tests and the name guard too, and counts a skip wherever a test says it, also on a long
+  last line. The caller's switches are left out of the tests' environment and the live-like run's: every `CMCP_*` name,
+  the tests' own switches, and the names git, bash, node and the loader take code or a repository from (`GIT_*`,
+  `BASH_ENV`, `NODE_*`, `DYLD_*`); a test that reads a new name turns S9 red. The tests staging could not measure are written into the receipt, and the deploy names them. `test/remote-staging.mjs` (S9), `test/remote-staging-tavle.mjs` (S4),
+  `test/remote-deploy-local-programmer.mjs` (G18).
+
+**The panel shows what was deleted, and sends who approved it.** The deletion log reads `/api/purge/log` with the
+purge key, and the panel's connection refuses every redirect. A permanent deletion carries who approved it - the
+owner's name from `ownerName`, the channel (the panel's Touch ID prompt; macOS also accepts the Mac's password there,
+and the line says «Touch ID» either way) and the request - and the panel cannot send one without it; the log shows
+that line when the whiteboard stores it. `test/remote-panel-purge.mjs`,
+`test/remote-panel-purge-log-mutanter.py` and the Swift harnesses `test/remote-panel-purge-harness.swift` (15 redirect
+callbacks, no network) and `test/remote-panel-purge-chain-harness.swift`.
+
+**Measured, and not measured.** Measured on 26 November, on the release as one commit, in a clone without the history it
+was made in (as a stranger gets it): the whole Remote suite passed, 74 of 74 tests, and the live-like run passed against
+the installed whiteboard release. The npm package and the Claude Desktop bundle were built from a clean clone of the release
+on top of `main` and started (`test/pakke-filer.mjs`, `test/pakken-starter.mjs`, `test/mcpb-start.mjs`); the helper inside
+is universal and says 0.5.0; `claims-offline`, `readme-log`, the page check and `ingen-personnavne` passed on that tree. The
+server's own suite (`test/run-all.sh`) passed with the built helper on 25 November: 83 test files and 1,631 checks; 58 checks
+that need the screen, a real recording or a dialog were not run, and the code has changed since (see above). Several
+independent reviews read the release and the fixes after them; every finding is fixed or written down with a reason. Each
+rule for Terminal access and «keep connected» per client has a mutant that turns its check red, with one exception: the
+panel's own merge of a file it re-reads is masked by the gateway's rule that the same signed end never switches anything on.
+`test/remote-koe-http.mjs` and `test/remote-permissions.mjs` are timing- or machine-sensitive: the first failed now and then
+under load on the release before these changes too; the second reads the Mac's real permission log. Not measured: the live
+tests in `REMOTE.md` that only a person can do (ChatGPT, Claude, Claude Code and Cursor through the tunnel, and MCP Events
+reaching a ChatGPT Work chat), the panel on a Mac other than the one it was built on (the app is not notarised), and macOS's
+own dialog contract for the server's questions (`CMCP_DIALOGS=1`, run once before the release).
+
+**Known limits.**
+- Opening a closed chat in the IDE gives up after 15 seconds. Under heavy memory pressure the bridge test saw that
+  refusal once (24 November). The rerun passed.
+- The panel app is not notarised. How macOS treats it on another Mac is not measured.
+- The header a chat sees for an instruction names ChatGPT, whichever client the instruction came through.
+
+## 0.4.2
+
+**A typo in `CMCP_MODE` no longer hands over the controls.** `read-only`,
+`readonly ` (with a space) and `ask ` all ran as `allow` in 0.4.1 - every write
+tool listed and carried out without a question - because the value was not
+trimmed and anything unknown fell back to `allow`. Now case and surrounding
+spaces do not matter, unset or empty is still `allow`, and any other value runs
+`readonly`. The server says so in one stderr line that names the value and the
+valid ones, in `computer_permissions` (`modeWarning`), in the reason a refused
+write gives, and in its instructions to the model.
+`test/tilstand-tastefejl.mjs` checks all of it through a stub helper, including
+the refusal a write call gets.
+
+**More buttons that lose work now ask.** "Discard All Changes", "Discard All 3
+Files", "Forkast ændringer", "Kassér", "Empty Bin", "Move to Bin", "Papierkorb
+entleeren", "Replace", "Erstat", "Revert" and "Wipe" went through in 0.4.1: for
+a button the name is the only thing the gate can judge. A second word list,
+matched on whole words without regard to case or accents, adds discard, revert,
+wipe, replace, overwrite, empty, bin, purge, destroy and don't save, the Danish
+forkast, kassér, erstat, overskriv, tøm and gem ikke, and German words for the
+same and for delete, remove, reset, quit, close, sign out and uninstall. The
+English words also count in their -ing and past forms ("Discarding…",
+"Overwriting", "Wiped", "Discarded" and so on), and "Do Not Save" asks like
+"Don't Save"; whole words still, so "Replacement" and "Reversed" do not ask.
+"Replaced", "Overwritten" and "Destroyed" ask only as the whole name, so a status
+such as "Replaced 3 occurrences" does not, and the -s forms are not on the list:
+"Baby Wipes" and "Replaces part #123" are nouns and descriptions, not buttons. On
+purpose, "Replace All" in a find bar and "Don't Save" in a save dialog ask too:
+one question too many is cheaper than lost work. It is still a word list - a
+destructive button with a name it does not know goes through - and the README
+now says exactly that instead of "Anything that deletes or clears asks every
+time". `test/farlige-ord.mjs` holds the names and the near misses that must stay
+quiet (Reverse, Combine, Tømrer, Erstatning); `test/knap-ord.mjs` 17-22 presses
+and clicks them through the server.
+
+**macOS's own Danish and German buttons are on the list.** AppKit names "Discard
+Changes" "Annuller ændringer" in Danish, the Revert button "Vend tilbage" and
+"Letzte Version", and the Revert To menu "Tilbage til" - and those went through.
+They are matched as whole phrases, so "Annuller" (Cancel) and "Tilbage" (Back)
+alone still do not ask. "Vend tilbage", "Tilbage til" and "Letzte Version" ask
+only when the phrase is the whole name of the button or a whole step of the menu
+path, so a link such as "Tilbage til forsiden", "Gå tilbage til login" or "Letzte
+Version herunterladen" does not. macOS's own Revert commands with a longer name
+are on the list as whole names too: "Tilbage til gemt", "Tilbage til original",
+"Vend tilbage til snapshot…", "Zurück zur letzten Version", "Zurück zum Original"
+and the like, the Apple menu's "Log <name> ud…" (not a login such as "Log ind
+for at tjekke ud"), and "Annuller ændring" (Discard Change), which a longer name
+such as Notes' "Annuller ændring af rækkefølge på kolonne" (Cancel reorder
+column) does not trigger. Punctuation around a name does not make it another
+name ("Vend tilbage." still asks, and so does a back link with an arrow, "←
+Vend tilbage"). Where Apple
+translates Revert as "Tilbage", "Zurück", "Abbrechen" or "Standard" alone, a word
+list cannot tell it from Back, Cancel and Default, and it does not ask.
+`test/farlige-ord.mjs` 6 checks the list against the words of AppKit and of the
+apps in /System/Applications, AppKit, HIToolbox and Finder on the Mac it runs on
+(6g, 6n: every title whose English is a Revert command); `test/knap-ord.mjs` 24-27 presses and clicks such links and buttons
+through the server.
+
+**A name is compared the way a person reads it.** "Gem ikke", "Don't Save" and
+"Nicht sichern" went through when written with a no-break space (macOS uses one
+in some German buttons), two spaces, an invisible character such as a zero-width
+space or a soft hyphen, or full-width letters - and so did "Delete" and "Slet"
+from the older list. Names are now NFKC-normalised, invisible characters are
+tried both removed and as a space, and runs of spaces count as one. Letters from
+another alphabet that look Latin (a Cyrillic "с" in "Discard") are not folded.
+The consent question for a menu item now says it may delete, clear, discard,
+replace, close, quit or sign out something, instead of only "deletes or clears".
+
+**`CMCP_BUDGET_SEK` can no longer switch off or weaken a redaction fallback.**
+`nan` and `inf` were accepted, and a comparison with `nan` is never true, so a
+window the scan had not reached in time was not blacked out whole, and a very
+large number did the same. The server now accepts a plain number of seconds from
+0 up (digits and one decimal point, nothing else), uses 30 for anything above 30
+(the time a helper call may take), and the default 10 for anything else, with
+one stderr line. The helper applies the same rule to the same characters itself,
+so `1e2`, `0x10`, `+5` and `-0` get the default in both, and so does a value with
+an invisible character in it, such as a zero-width space; only ordinary spaces,
+tabs and line breaks around the number are ignored. Up to 30 s counts for
+`computer_find` and `computer_inspect`. Redaction keeps its own 10 s, whatever
+the value: a window it reaches later than 10 s into the scan is blacked out
+whole, so a higher budget cannot bring back the precise but possibly incomplete
+scan that was rolled back on 24 September 2026. A lower value still makes
+redaction stricter: 0 blacks out every window whole. `test/budget-graense.mjs`.
+
+**Programs added to the lists.** Ask once per session: Alacritty under its real
+ID `org.alacritty` (0.4.1 only had `io.alacritty`, so Alacritty never asked),
+IntelliJ IDEA and PyCharm Community, VSCodium and VSCodium Insiders. Ask every
+time and black out: KeePassXC, Enpass (both the download from enpass.io and the
+Mac App Store version, which has its own ID) and the Proton Pass app. Each ID is
+taken from the maker's own source, listed in `test/app-lister.mjs`. GoLand, Rider,
+CLion, PhpStorm, Android Studio, Strongbox, Keeper and NordPass are not on the
+lists yet: their IDs could not be confirmed from such a source. None of the new
+IDs has been measured on a running copy of the app.
 
 ## 0.4.1
 

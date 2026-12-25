@@ -66,10 +66,10 @@ function ekstraFra(parsed) {
 }
 
 /// Hjaelper-processer der koerer lige nu. Naar et skaerm-laan slutter, draebes
-/// dem der TAGER skaermen (runde 1 30/9, Astra 4): «tag skaermen tilbage» skal
+/// dem der TAGER skaermen (runde 1 30/9, review 4): «tag skaermen tilbage» skal
 /// ogsaa stoppe et traek eller en skrivning der er i gang.
 const levende = new Map();
-// ⛔ Runde 2 30/9 (Astra 1, Fable 3): kun «skaerm-tagende» blev draebt - en stille
+// ⛔ Runde 2 30/9 (review 1, review 3): kun «skaerm-tagende» blev draebt - en stille
 //    skrivning i det forreste program, `paste`, `launch` og vindueskald fortsatte.
 //    Nu draebes ALT denne server har i gang, som ikke er et rent opslag.
 const OPSLAG = new Set(['apps', 'displays', 'find', 'focused', 'inspect', 'menus', 'permissions', 'redact',
@@ -78,7 +78,7 @@ export function afbrydSkaermKald() {
   let n = 0;
   for (const [child, argv] of levende) {
     // Et opslag (ogsaa `press --dry`) draebes ikke. `paste` faar SIGUSR1 i stedet for
-    // SIGTERM (runde 4, Astra 4): den stopper FOER Cmd+V og laegger personens
+    // SIGTERM (runde 4, review 4): den stopper FOER Cmd+V og laegger personens
     // udklipsholder tilbage; har den allerede trykket, bliver gendannelsen faerdig.
     if (OPSLAG.has(argv[0]) || argv.includes('--dry')) continue;
     child.afbrudtAfLaan = true;
@@ -95,7 +95,7 @@ function draebBlidt(child) {
   const ur = setTimeout(() => {
     if (child.exitCode !== null || child.signalCode !== null) return;
     try { child.kill('SIGKILL'); } catch { return; }
-    // R49 (Astra, MAALT med SIGSTOP: 1 ned, 0 op): et traek der maatte draebes haardt, kunne ikke selv slippe
+    // R49 (review, MAALT med SIGSTOP: 1 ned, 0 op): et traek der maatte draebes haardt, kunne ikke selv slippe
     // knappen - en ny hjaelper slipper den. Et slip uden et tryk foer er harmloest.
     if (argv[0] === 'drag') {
       // R50 (Opus N3): slip ved trækkets startpunkt - og hjaelperen slipper kun, hvis knappen faktisk er nede.
@@ -107,10 +107,10 @@ function draebBlidt(child) {
   ur.unref?.();
 }
 
-/// R4 (Astra P1): naar serveren lukker, startes ingen NY skrivende hjaelper - kun opslag.
+/// R4 (review P1): naar serveren lukker, startes ingen NY skrivende hjaelper - kun opslag.
 let nedlukning = false;
 export const nedlukningIGang = () => nedlukning;
-/// R3/R4 (Astra P1, Opus MAALT 7/7 mod SDK 1.32.1): til en server der skal LUKKE. Stop alt der skriver - og VENT: SIGTERM (paste:
+/// R3/R4 (review P1, Opus MAALT 7/7 mod SDK 1.32.1): til en server der skal LUKKE. Stop alt der skriver - og VENT: SIGTERM (paste:
 /// SIGUSR1), et nyt oejebliksbillede hver runde (en hjaelper der naaede at starte, kommer med), SIGKILL efter `maksMs`, og et traek der
 /// maatte draebes, slippes af en ny hjaelper. 600 ms - en MCP-klient giver kun 2 s fra SIGTERM til SIGKILL (og 2 s foer det fra stdin).
 export async function stopOgVent(maksMs = 600) {
@@ -142,7 +142,7 @@ export async function stopOgVent(maksMs = 600) {
 
 export function callHelper(args, { timeout = 30000, stdin = null } = {}) {
   return new Promise((resolve, reject) => {
-    // R4 (Astra P1): under nedlukningen startes intet nyt, der skriver.
+    // R4 (review P1): under nedlukningen startes intet nyt, der skriver.
     if (nedlukning && !(OPSLAG.has(args[0]) || args.includes('--dry'))) {
       return reject(new HelperError('the server is shutting down, so nothing new was started', 'shutting-down'));
     }
@@ -202,7 +202,7 @@ export function callHelper(args, { timeout = 30000, stdin = null } = {}) {
   });
 }
 
-/// ⛔ 9/10 (F1 paa Gustavs Mac): WhatsApp hedder «\u200eWhatsApp» - et usynligt
+/// ⛔ 9/10 (F1 paa ejerens Mac): WhatsApp hedder «\u200eWhatsApp» - et usynligt
 ///    venstre-mod-hoejre-maerke (U+200E) foran navnet, baade paa disken og i
 ///    CFBundleDisplayName. `app: "WhatsApp"` fandt derfor intet, maalet blev
 ///    «ukendt», og hvert skrivende kald i WhatsApp blev afvist i baggrunden.
@@ -215,7 +215,7 @@ export function callHelper(args, { timeout = 30000, stdin = null } = {}) {
 ///      2. ellers navnet uden usynlige formateringstegn (Unicode Cf) - men kun naar
 ///         praecis ét program passer. Passer flere, vaelges intet: et ukendt maal afvises.
 const USYNLIGE = /\p{Cf}/gu;
-/// ⛔ R16 (Astra + Opus, MAALT 9/10): smaa bogstaver TEGN FOR TEGN og sammenligning
+/// ⛔ R16 (review + Opus, MAALT 9/10): smaa bogstaver TEGN FOR TEGN og sammenligning
 ///    paa tegn - som Navne.swift. `toLowerCase()` paa hele strengen bruger graesk
 ///    slut-sigma, Swift goer ikke; tegn for tegn er de ens (proeven tjekker hvert tegn).
 const smaa = (s) => Array.from(String(s ?? ''), c => c.toLowerCase()).join('');
@@ -227,7 +227,7 @@ export function findProgram(apps, want) {
   // ingen store/smaa, ingen navne. Er det vaek, er svaret intet.
   if (w.startsWith('=')) return (w.length > 1 && apps.find(a => (a.bundleId || '') === w.slice(1))) || null;
   // Et program uden bundle-id hedder «pid:<n>» efter oversaettelsen (Navne.id i hjaelperen).
-  // Formatet er reserveret: et program der HEDDER «pid:5», naas aldrig ad den vej (R18, Astra).
+  // Formatet er reserveret: et program der HEDDER «pid:5», naas aldrig ad den vej (R18, review).
   if (/^pid:\d+$/.test(w)) return apps.find(a => !a.bundleId && String(a.pid) === w.slice(4)) || null;
   const lw = smaa(w);
   const viaId = apps.find(a => (a.bundleId || '') === w)
@@ -244,6 +244,17 @@ export function findProgram(apps, want) {
   if (!n) return null;
   const hits = apps.filter(a => navneNoegle(a.name) === n);
   return hits.length === 1 && !deltId(hits[0]) ? hits[0] : null;
+}
+
+/// C1 (8/12): et fil-aabn/gem-panel (NSOpenPanel) koerer som sin EGEN proces med dette id - ikke i vaertsprogrammet.
+///    MAALT 7/12 (audit 10226 m.fl.): en tast med app=<id> naar panelet, mens samme tast til Chrome rammer Chrome selv.
+///    `apps --all` er allerede hentet af porten for hvert kald (resolveBundleId / resolveAppStrict) og kasserede listen;
+///    nu gemmes den sidste, saa index.js kan se om en panel-proces koerer UDEN et nyt opslag. Ingen I/O her.
+export const PANEL_ID = 'com.apple.appkit.xpc.openAndSavePanelService';
+let sidsteApps = [];
+/// Processerne med panelets id i den SIDSTE `apps --all` porten hentede. Tom liste = ingen, eller listen blev aldrig hentet.
+export function filPaneler() {
+  return sidsteApps.filter(a => a && typeof a === 'object' && a.bundleId === PANEL_ID);
 }
 
 /// Oversaetter det program-argument agenten skrev, til et kanonisk bundle-ID.
@@ -287,6 +298,7 @@ export async function resolveBundleId(appArg) {
   //    under load 143, og en timeout maa ikke blive til et tavst ja.
   try {
     const r = await callHelper(['apps', '--all'], { timeout: 15000 });  // samme maengde som leveringen
+    if (Array.isArray(r.apps)) sidsteApps = r.apps;   // C1: listen gemmes til filPaneler()
     const hit = findProgram(r.apps || [], want);
     return hit ? (hit.bundleId || null) : null;
   } catch {
@@ -319,6 +331,7 @@ export async function resolveAppStrict(appArg, timeoutMs = 15000) {
   let r;
   try { r = await callHelper(['apps', '--all'], { timeout: Math.max(200, Math.min(15000, timeoutMs)) }); } catch { return undefined; }
   if (!r || !Array.isArray(r.apps)) return undefined;
+  sidsteApps = r.apps;   // C1: listen gemmes til filPaneler()
   const hit = findProgram(r.apps, want);
   if (!hit) return null;
   const aktivProces = hit.bundleId ? r.apps.find(a => a.bundleId === hit.bundleId && a.active) : null;

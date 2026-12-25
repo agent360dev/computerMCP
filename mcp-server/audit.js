@@ -1,6 +1,6 @@
 import { appendFileSync, mkdirSync, chmodSync, existsSync, readFileSync, writeFileSync, renameSync,
-         openSync, closeSync, writeSync, unlinkSync, statSync, readSync } from 'fs';
-import { join } from 'path';
+         openSync, closeSync, writeSync, unlinkSync, statSync, readSync, lstatSync, rmdirSync, readdirSync } from 'fs';
+import { join, dirname, basename } from 'path';
 import { homedir } from 'os';
 import { createHash, randomUUID, randomBytes } from 'crypto';
 import { AsyncLocalStorage } from 'async_hooks';
@@ -30,6 +30,8 @@ export const SESSION = randomUUID().slice(0, 8);
 const KALD = new AsyncLocalStorage();
 export function iKald(fn) { return KALD.run(randomUUID().slice(0, 8), fn); }
 const CLIENT = process.env.CMCP_CLIENT || null;
+// Set when Computer MCP Remote started this server: its lines are marked, and Remote counts those calls itself.
+const VIA = process.env.CMCP_VIA === 'remote' ? 'remote' : null;
 
 /// Tekst der skrives ind i et program, logges ALDRIG ordret.
 ///
@@ -93,7 +95,7 @@ export const STRUKTUR_NOEGLER = new Set([
   'path',
   // tastekombinationen: et akkord-navn ("cmd+s"), ikke indtastet tekst
   'combo', 'button', 'direction',
-  // optagelsens handling (Fable 25/9: start/stop/status kunne kun skelnes paa
+  // optagelsens handling (review 25/9: start/stop/status kunne kun skelnes paa
   // laengden af et fingeraftryk). Kun de tre ord slipper igennem ordret.
   'action'
 ]);
@@ -128,7 +130,7 @@ function harRigtigForm(k, v) {
 
 /// De argumentnavne vaerktoejerne faktisk har. Serveren melder dem ved opstart.
 ///
-/// ⛔ ASTRA 25/9: VAERDIERNE blev sloeret, NAVNENE aldrig. `{"HEMMELIG": 1}` stod
+/// ⛔ REVIEW 25/9: VAERDIERNE blev sloeret, NAVNENE aldrig. `{"HEMMELIG": 1}` stod
 ///    ordret i loggen - skemaet afviser ukendte felter, men afvisningen logger
 ///    argumenterne foerst. Et navn modellen har fundet paa, er ogsaa modellens tekst.
 const KENDTE_NOEGLER = new Set(STRUKTUR_NOEGLER);
@@ -148,7 +150,7 @@ export function scrubArgs(args = {}, dybde = 0) {
     if (Array.isArray(v)) {
       out[k] = v.map(x => (x && typeof x === 'object')
         ? scrubArgs(x, dybde + 1)
-        // ⛔ FABLE 25/9, MAALT: her stod kun «er noeglen en struktur-noegle?» -
+        // ⛔ REVIEW 25/9, MAALT: her stod kun «er noeglen en struktur-noegle?» -
         //    uden formkravet. `{path: ['HEMMELIG']}` stod ordret i loggen for alle
         //    ni noegler. Et element i en liste skal ligne sig selv, som en enkelt vaerdi.
         : (typeof x === 'string' && !(STRUKTUR_NOEGLER.has(k) && harRigtigForm(k, x)) ? fingerprint(x) : x));
@@ -177,7 +179,7 @@ export function scrubArgs(args = {}, dybde = 0) {
 
 /// Det der venter paa et menneske.
 ///
-/// ⛔ Gustav, 20/9: naar produktet aldrig maa tage skaermen, kan det heller ikke
+/// ⛔ ejeren, 20/9: naar produktet aldrig maa tage skaermen, kan det heller ikke
 ///    banke paa. I dag AFVISES en handling der ville kraeve en dialog, og
 ///    forklaringen gaar til modellen - som skal sige det i chatten. Det virker
 ///    kun hvis nogen laeser praecis den chat.
@@ -254,6 +256,47 @@ const LOCK = FILE + '.lock';
 const SOVEPLADS = new Int32Array(new SharedArrayBuffer(4));
 const sov = (ms) => { try { Atomics.wait(SOVEPLADS, 0, 0, ms); } catch { /* uden SAB: videre */ } };
 
+/// Is there a process with this pid? Only «no such process» (ESRCH) means dead: EPERM is a living process that is not ours.
+function levende(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
+}
+
+/// A lock with no readable pid may be one just created and not yet written - on a loaded machine that was measured to last over
+/// 300 ms. After this it is junk. It must stay under the audit lock's 3 s wait.
+const ULAESELIG_MS = 2000;
+
+/// Is this lock stale? A dead owner: at once. A living owner: only when older than `maxAlder`. A lock that cannot be read
+/// (junk, no permission, a link to nothing, a folder): when older than ULAESELIG_MS.
+function forael(lock, maxAlder) {
+  let alder;
+  try { alder = Date.now() - lstatSync(lock).mtimeMs; } catch { return false; }   // gone already
+  let ejer = NaN;
+  try { ejer = Number(readFileSync(lock, 'utf8').trim()); } catch { /* unreadable: judged by age */ }
+  if (Number.isInteger(ejer) && ejer > 0) return !levende(ejer) || alder > maxAlder;
+  return alder > ULAESELIG_MS;
+}
+
+/// Takes `lock` for this process (O_EXCL, with our pid in it). Throws when it is taken.
+function tagLaas(lock) {
+  const fd = openSync(lock, 'wx', 0o600);
+  try { writeSync(fd, String(process.pid)); } catch { /* the pid is only a hint */ }
+  closeSync(fd);
+}
+
+/// Removes a stale lock. Looking and removing are two steps, so only one process at a time may do them (a second lock,
+/// `.bryd`): otherwise two waiters both decide to break, and the second removes the lock the first one has just taken.
+/// Under it the lock is looked at once more. Returns true when a stale lock was removed.
+function brydLaas(lock, maxAlder) {
+  const vagt = `${lock}.bryd`;
+  try { tagLaas(vagt); }
+  catch { if (forael(vagt, 2000)) { try { unlinkSync(vagt); } catch { /* someone else did */ } } return false; }
+  try {
+    if (!forael(lock, maxAlder)) return false;
+    try { unlinkSync(lock); } catch { try { rmdirSync(lock); } catch { return false; } }
+    return true;
+  } finally { try { unlinkSync(vagt); } catch { /* gone already */ } }
+}
+
 /// Koerer `fn` med skrive-laasen taget. Kan laasen ikke faas, koeres `fn`
 /// ALLIGEVEL: en tabt linje er vaerre end en linje der braekker kaeden, for
 /// den foerste er usynlig og den anden siger det selv.
@@ -266,9 +309,7 @@ function medLaas(fn) {
     //    uden laas. En dublet-revisionslinje den dag noget kaster.
     let laast = false;
     try {
-      const fd = openSync(LOCK, 'wx');
-      try { writeSync(fd, String(process.pid)); } catch { /* ligegyldigt */ }
-      closeSync(fd);
+      tagLaas(LOCK);
       laast = true;
     } catch (err) {
       if (err.code !== 'EEXIST') return fn(false);
@@ -285,19 +326,10 @@ function medLaas(fn) {
       //       for at fjerne.
       //    3. Pid'et blev SKREVET i laasen og aldrig laest.
       //
-      //    Nu: laasen braekkes kun hvis processen bag den er vaek, eller hvis
-      //    den er over 30 sekunder gammel. Og ingen gren springer sov() over.
-      let braek = false;
-      try {
-        const alder = Date.now() - statSync(LOCK).mtimeMs;
-        const ejer = Number(readFileSync(LOCK, 'utf8').trim());
-        let lever = true;
-        if (Number.isInteger(ejer) && ejer > 0) {
-          try { process.kill(ejer, 0); } catch (e) { lever = e.code !== 'EPERM'; }
-        }
-        braek = !lever || alder > 30000;
-      } catch { /* ikke stat-bar: fald igennem til tidsgraensen */ }
-      if (braek) { try { unlinkSync(LOCK); } catch { /* en anden naaede det */ } continue; }
+      //    Nu: laasen braekkes kun hvis processen bag den er vaek, hvis den er
+      //    over 30 sekunder gammel, eller hvis den ikke kan laeses. Og kun et
+      //    lykkedes brud springer sov() over.
+      if (forael(LOCK, 30000) && brydLaas(LOCK, 30000)) continue;
       if (Date.now() - start > 3000) return fn(false);
       sov(5);
       continue;
@@ -341,9 +373,11 @@ function haleHash() {
 }
 
 export function record(entry) {
+  // `taellesIkke` is a note to the call counter only (the call ran, but its answer was an error). It is never written to the log.
+  const { taellesIkke, ...post } = entry ?? {};
   const uden = JSON.stringify({
     ts: new Date().toISOString(), session: SESSION, ...(KALD.getStore() ? { call: KALD.getStore() } : {}),
-    ...(CLIENT ? { client: CLIENT } : {}), ...entry, l: 1
+    ...(CLIENT ? { client: CLIENT } : {}), ...(VIA ? { via: VIA } : {}), ...post, l: 1
   });
   return medLaas((harLaas) => {
     const forrige = haleHash();
@@ -373,6 +407,8 @@ export function record(entry) {
         const n = Number.isInteger(anker?.n) ? anker.n + 1 : linjerILoggen();
         skrivAnker(h, n);
       }
+      // Count the call (numbers only, never content): only the line with outcome "ok", once per call id.
+      if (post.outcome === 'ok' && !VIA && !taellesIkke) taelKald();
     } catch (err) {
       sidsteSkrevet = false;
       if (!warned) {
@@ -420,7 +456,7 @@ function heleFilenHash() {
 ///    stilhed.
 const ANKER = join(DIR, 'kaede-anker.json');
 
-/// ⛔ ASTRA, runde 1 (23/9): mit foerste anker kunne NULSTILLE SIG SELV.
+/// ⛔ REVIEW, runde 1 (23/9): mit foerste anker kunne NULSTILLE SIG SELV.
 ///    Det gemte kun sidste linjes fingeraftryk, og `record()` overskrev det
 ///    ved hver skrivning. Fjernede man halen og lod agenten arbejde videre,
 ///    var sporet «helt» igen efter ét helt normalt kald. Vagten holdt til
@@ -516,3 +552,113 @@ export function kaedenHolder() {
 }
 
 export const AUDIT_PATH = FILE;
+
+// ---------- usage counters (numbers and dates only, never the content of a call) ----------
+
+export const USAGE_PATH = join(DIR, 'usage-local.json');
+const MAX_DAYS = 400;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/// { okCalls, days, since } from a counter file. Never throws; a missing or broken file reads as empty.
+export function readUsageFile(path) {
+  try {
+    const d = JSON.parse(readFileSync(path, 'utf8'));
+    const okCalls = Number.isInteger(d?.okCalls) && d.okCalls >= 0 ? d.okCalls : 0;
+    const days = [...new Set((Array.isArray(d?.days) ? d.days : []).filter(x => typeof x === 'string' && DAY_RE.test(x)))].sort().slice(-MAX_DAYS);
+    const since = typeof d?.since === 'number' && Number.isFinite(d.since) ? d.since : null;
+    return { okCalls, days, since };
+  } catch { return { okCalls: 0, days: [], since: null }; }
+}
+
+const localDay = (ms) => {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+
+/// Removes `<counter>.tmp-<pid>` files left by processes that died between writing and renaming. Only this counter's own names.
+function ryddTmp(path) {
+  const dir = dirname(path), prefix = `${basename(path)}.tmp-`;
+  try {
+    for (const navn of readdirSync(dir)) {
+      if (!navn.startsWith(prefix)) continue;
+      const pid = Number(navn.slice(prefix.length));
+      if (Number.isInteger(pid) && pid > 0 && !levende(pid)) { try { unlinkSync(join(dir, navn)); } catch { /* gone already */ } }
+    }
+  } catch { /* cleaning up must never stop a count */ }
+}
+
+// Counts that wait for the counter's lock, per file: { n, days, at, start, timer }.
+const VENTER = new Map();
+/// How long a count waits for the lock before it is written without it. Nothing is blocked while it waits.
+const VENT_MS = 30_000;
+
+/// How long the exit handler waits for the lock. The event loop is over then, so it may sleep; an MCP client kills 2 s after SIGTERM.
+const EXIT_VENT_MS = 1000;
+
+/// Writes the waiting counts of `path` if the counter's lock can be taken (O_EXCL, like the audit lock), so two processes that
+/// bump the same file do not both read the old number. A lock is broken when its owner is gone, when it cannot be read, or when
+/// it is over 2 seconds old. If it is taken, this comes back a few milliseconds later: it never sleeps on the thread, so a
+/// counter never holds a call or the event loop back. With `nu`, at exit, there is no later: it sleeps and tries again for up to
+/// EXIT_VENT_MS. After that, or after VENT_MS, it counts anyway: a lost count is cheaper than none. SIGKILL runs no exit handler,
+/// so what is waiting at that moment is lost. Written whole and renamed into place; never throws. Returns the written object, or null.
+function skrivVentende(path, nu = false) {
+  const v = VENTER.get(path);
+  if (!v) return null;
+  clearTimeout(v.timer);
+  v.timer = null;
+  const lock = `${path}.lock`;
+  let har = false, optaget = false;
+  const frist = Date.now() + EXIT_VENT_MS;
+  for (;;) {
+    for (let forsoeg = 0; forsoeg < 2 && !har; forsoeg++) {
+      try { tagLaas(lock); har = true; }
+      catch (err) {
+        optaget = err.code === 'EEXIST';
+        if (!optaget || !(forael(lock, 2000) && brydLaas(lock, 2000))) break;
+      }
+    }
+    if (har || !optaget || !nu || Date.now() >= frist) break;
+    sov(5);
+  }
+  if (!har && optaget && !nu && Date.now() - v.start < VENT_MS) {
+    v.timer = setTimeout(() => skrivVentende(path), 2 + Math.random() * 10);
+    return null;
+  }
+  VENTER.delete(path);
+  try {
+    ryddTmp(path);
+    const cur = readUsageFile(path);
+    const days = [...new Set([...cur.days, ...v.days])].sort().slice(-MAX_DAYS);
+    const out = { v: 1, okCalls: cur.okCalls + v.n, usageDays: days.length, days, since: cur.since ?? v.first, updatedAt: v.at };
+    const tmp = `${path}.tmp-${process.pid}`;
+    writeFileSync(tmp, JSON.stringify(out), { mode: 0o600 });
+    renameSync(tmp, path);
+    return out;
+  } catch { return null; }
+  finally { if (har) { try { unlinkSync(lock); } catch { /* gone already */ } } }
+}
+process.on('exit', () => { for (const path of [...VENTER.keys()]) skrivVentende(path, true); });
+
+/// Count one successful call. Returns the new counter, or null when the lock was busy (the count is then written shortly
+/// after) or the file could not be written. Never throws (a counter must not stop a call).
+export function bumpUsage(path, now = Date.now()) {
+  try {
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+    const v = VENTER.get(path) ?? { n: 0, days: new Set(), first: now, at: now, start: Date.now(), timer: null };
+    v.n++;
+    v.days.add(localDay(now));
+    v.at = now;
+    VENTER.set(path, v);
+    return v.timer ? null : skrivVentende(path);   // a retry is already on its way: it carries this call too
+  } catch { return null; }
+}
+
+// The last call ids already counted (a call writes several lines with the same id).
+const TALT = new Set();
+function taelKald() {
+  const id = KALD.getStore();
+  if (!id || TALT.has(id)) return;
+  TALT.add(id);
+  if (TALT.size > 2000) TALT.delete(TALT.values().next().value);
+  bumpUsage(USAGE_PATH);
+}

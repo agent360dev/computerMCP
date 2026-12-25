@@ -1,7 +1,7 @@
 #!/bin/bash
 # Beviskortet. Hver linje UDLEDES - ingen af tallene staar i scriptet.
 #
-# Gustav, 19/9: "de skal ogsaa kunne bevise at tingene virker som rent faktisk
+# Ejeren, 19/9: "de skal ogsaa kunne bevise at tingene virker som rent faktisk
 # bevist". En signoff-tabel er skrevet af den der har mest interesse i at den er
 # groen. Det her er en kommando.
 #

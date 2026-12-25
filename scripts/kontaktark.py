@@ -111,7 +111,7 @@ th{{width:220px;font-size:.85rem}}
 code{{background:#1a1c22;padding:1px 4px;border-radius:3px}}
 </style></head><body>
 <h1>Kontaktark · hver use case, før og efter (B3)</h1>
-<p>Trukket automatisk fra filmene i dette CI-job. Intet er optaget på Gustavs Mac.</p>
+<p>Trukket automatisk fra filmene i dette CI-job. Intet er optaget på ejerens Mac.</p>
 <table><tr><th>Scenarie</th><th>Baggrund</th><th>Forgrund</th></tr>{''.join(rows)}</table>
 <h2>Parallelle agenter</h2>
 <div class="pgrid">{par_rows}</div>

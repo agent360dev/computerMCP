@@ -1,6 +1,6 @@
 import Foundation
 
-/// ⛔ 9/10 (F1 paa Gustavs Mac): WhatsApp hedder «\u{200E}WhatsApp» - et usynligt
+/// ⛔ 9/10 (F1 paa ejerens Mac): WhatsApp hedder «\u{200E}WhatsApp» - et usynligt
 ///    venstre-mod-hoejre-maerke (U+200E) foran navnet, baade i filnavnet
 ///    (/Applications/\u{200E}WhatsApp.app) og i CFBundleDisplayName. `--app WhatsApp`
 ///    fandt derfor intet: opstarten blev «ukendt maal» og afvist i baggrunden, og
@@ -16,7 +16,7 @@ import Foundation
 ///         praecis ét program passer. Passer flere, er svaret «tvetydig», og et
 ///         tvetydigt navn afvises (ogsaa ved opstart: ingen faldbag til disken).
 ///
-/// ⛔ R16 (Astra + Opus, MAALT 9/10): foerste udgave brugte Swifts egne regler -
+/// ⛔ R16 (review + Opus, MAALT 9/10): foerste udgave brugte Swifts egne regler -
 ///    `.whitespacesAndNewlines` (fjerner ogsaa U+0085 og U+200B, men ikke U+FEFF),
 ///    `lowercased()` paa hele strengen og Swifts kanoniske `==` (é = e+U+0301). JS
 ///    goer det modsatte paa alle tre. «Computer MCP\u{85}» blev derfor «ukendt maal»
@@ -87,7 +87,7 @@ enum Navne {
     /// R17: `--app =<id>` er et maal serverens port har bundet - kun det praecise id, og
     /// koerer det ikke (`findesPraecist`), er svaret nil: intet maa ske.
     ///    `bundet` siger at maalet var bundet: saa maa intet senere opslag i hjaelperen
-    ///    falde tilbage paa navne eller paa disken (R18, Astra: programmet kan forsvinde
+    ///    falde tilbage paa navne eller paa disken (R18, review: programmet kan forsvinde
     ///    mellem indgangen og leveringen).
     static func oversaet(_ argv: [String], slaaOp: (String) -> String?,
                          findesPraecist: (String) -> Bool) -> (argv: [String], bundet: Bool)? {
