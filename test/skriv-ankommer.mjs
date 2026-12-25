@@ -13,6 +13,8 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HJAELPER = [process.env.CMCP_HELPER, join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')].find(p => p && existsSync(p));
@@ -69,7 +71,7 @@ try {
   const web = await start({ CMCP_PROEVE_SIKKER: 'web' });
   const r3b = koer('type', '--app', web, '--text', 'hemmelig456');
   check('3b et kodeordsfelt som på en webside får heller ingen tekst', nej(r3b), JSON.stringify(r3b).slice(0, 160));
-  // 3s (runde 3 30/9, Fable R3): set_value er den tredje skrivevej - samme regel.
+  // 3s (runde 3 30/9, review R3): set_value er den tredje skrivevej - samme regel.
   // Et native kodeordsfelt har ROLLEN AXTextField og UNDERROLLEN AXSecureTextField (CI 30/9: --role fandt intet).
   const r3s = koer('set-value', '--app', sikker, '--subrole', 'AXSecureTextField', '--text', 'hemmelig789');
   check('3s set_value i et kodeordsfelt: afvist', r3s.ok === false && r3s.code === 'secure-field', JSON.stringify(r3s).slice(0, 160));
@@ -99,7 +101,7 @@ try {
   check('3c fokus der flytter ind i et kodeordsfelt undervejs stopper skrivningen dér',
         r3c.ok === false && r3c.code === 'secure-field' && r3c.typed > 0 && r3c.typed < 40, JSON.stringify(r3c).slice(0, 180));
 
-  // 4. Sende-portens aflaesning (runde 1 30/9, Fable P4): modtageren er navnet OVER
+  // 4. Sende-portens aflaesning (runde 1 30/9, review P4): modtageren er navnet OVER
   //    feltet i samme kolonne - aldrig sidebarens oeverste navn. Og teksten er feltets.
   const sam = await start({ CMCP_PROEVE_SAMTALE: '1' });
   const s4 = koer('samtale', '--app', sam);
@@ -123,7 +125,7 @@ try {
   check('5r ...men en flytte-tast (tab) skriver ingen tekst og sendes stadig', r5r.ok === true, JSON.stringify(r5r).slice(0, 120));
   try { seiProces.kill(); } catch {}   // signalet slukkes med processen - straks
 
-  // 7. En soegning der loeb toer for tid (R23, Astra): `find` svarede {count: 0} som for
+  // 7. En soegning der loeb toer for tid (R23, review): `find` svarede {count: 0} som for
   //    et tomt trae, og et enkelt fund blev skrevet i, selv om et andet, ens felt ikke var
   //    set. Nu siger `find` det, og set_value vaelger intet af sig selv efter tidsudloeb.
   const tid = await start({ CMCP_PROEVE_VAELGER: '1' });
@@ -164,7 +166,7 @@ print(valg.map { v -> String in switch valgEfterSoegning(antal: v.0, stoppedeTid
     && typeKrop.indexOf('sikkerIndtastning: macosSikkerIndtastning()) == .sikkertFelt') < typeKrop.indexOf('AX.indsaetIFokus(')
     && /switch skriveDom\(fokusSikkert: AX\.fokusErSikkert\(pid: skrivPid\), sikkerIndtastning: macosSikkerIndtastning\(\)\) \{\n\s+case \.maa: return false\n\s+case \.ukendtFokus: ukendtFokus = true; return true\n\s+case \.sikkertFelt: ramteSikkert = true; return true/.test(typeKrop), typeKrop.slice(0, 120));
   const pasteKrop = m.slice(m.indexOf('case "paste":'), m.indexOf('case "window-set":'));
-  check('6c paste (R23, Astra): det forreste felt doemmes af samme skriveDom FOER Cmd+V - ukendt og kodeord afvises',
+  check('6c paste (R23, review): det forreste felt doemmes af samme skriveDom FOER Cmd+V - ukendt og kodeord afvises',
     /switch skriveDom\(fokusSikkert: AX\.fokusErSikkert\(pid: NSWorkspace\.shared\.frontmostApplication\?\.processIdentifier\),\n\s+sikkerIndtastning: macosSikkerIndtastning\(\)\) \{\n\s+case \.maa: break\n\s+case \.ukendtFokus:\n\s+Out\.fail\([^\n]*code: "focus-unknown"\)\n\s+case \.sikkertFelt:\n\s+Out\.fail\([^\n]*code: "secure-field"\)/.test(pasteKrop)
     && pasteKrop.indexOf('switch skriveDom(') < pasteKrop.indexOf('AX.pasteText('), pasteKrop.slice(0, 160));
   const vaelg = m.slice(m.indexOf('func vaelgTraef('), m.indexOf('return first', m.indexOf('func vaelgTraef(')));
@@ -179,7 +181,7 @@ print(valg.map { v -> String in switch valgEfterSoegning(antal: v.0, stoppedeTid
     /if kombiSkriverTekst\(combo\) \{\n[\s\S]{0,200}switch skriveDom\(fokusSikkert: AX\.fokusErSikkert\(pid: fokusPid\), sikkerIndtastning: macosSikkerIndtastning\(\)\) \{/.test(tastKrop)
     && tastKrop.indexOf('kombiSkriverTekst(combo)') < tastKrop.indexOf('Input.hotkey('), tastKrop.slice(0, 160));
   const svKrop = m.slice(m.indexOf('case "set-value":'), m.indexOf('case "at":'));
-  check('6g set_value paa FOKUS (uden soegning): ogsaa macOS-signalet doemmer (R24, Astra)',
+  check('6g set_value paa FOKUS (uden soegning): ogsaa macOS-signalet doemmer (R24, review)',
     /if AX\.isSecure\(t\.el, role: role\)\s*\|\| \(fokusVej && skriveDom\(fokusSikkert: false, sikkerIndtastning: macosSikkerIndtastning\(\)\) == \.sikkertFelt\) \{/.test(svKrop)
     && /fokusVej = true/.test(svKrop), svKrop.slice(0, 120));
   check('7e valget efter en soegning (R24, adfaerd med ÉT fund): efter tidsudloeb vaelges intet uden index - heller ikke med --first; index vinder; tvetydigt overskrives aldrig',

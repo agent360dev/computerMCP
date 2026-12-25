@@ -134,8 +134,22 @@ check('et tryk i ikonets egen menu afvises, ogsaa i allow med et ja-svar klar',
       svar.every(r => r.result?.isError && /status icon can never be the target/.test(r.result.content[0].text)),
       svar.map(r => (r.result?.content?.[0]?.text || '').slice(0, 60)).join(' | '));
 check('...uden at mennesket blev spurgt', jaSpoerger.gangeSpurgt() === 0, `${jaSpoerger.gangeSpurgt()} gange`);
+// 25/11 (kernens proevesaet, claims 6e MAALT paa ejerens Mac): et nej til Remote-panelet stod i revisionsloggen med
+//    STATUSIKONETS ID og kaldte panelet «status icon». Linjen skal baere det ramte programs kanoniske ID, og grunden navngive det.
+const panelSvar = [];
+for (const f of [{ name: 'computer_press', arguments: { app: 'Computer MCP Remote', title: 'Approve' } },
+                 { name: 'computer_press', arguments: { app: 'dk.agent360.computer-mcp.remote', title: 'STOP' } }]) panelSvar.push(await c.rpc('tools/call', f));
+check('et tryk i Remote-panelet afvises og navngiver panelet, ikke ikonet',
+      panelSvar.every(r => r.result?.isError && /the Computer MCP Remote panel can never be the target/.test(r.result.content[0].text)),
+      panelSvar.map(r => (r.result?.content?.[0]?.text || '').slice(0, 70)).join(' | '));
+const afslag = () => readFileSync(join(STATE, 'audit.jsonl'), 'utf8').trim().split('\n')
+  .map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(e => e && e.decision === 'denied');
+{ const maal = afslag().filter(e => e.tool === 'computer_press').map(e => e.target).slice(-4);
+  check('...og revisionslinjen baerer det ramte programs kanoniske ID: ikonets for ikonet, panelets for panelet',
+        JSON.stringify(maal) === JSON.stringify(['dk.agent360.computer-mcp.status', 'dk.agent360.computer-mcp.status',
+                                                 'dk.agent360.computer-mcp.remote', 'dk.agent360.computer-mcp.remote']), JSON.stringify(maal)); }
 
-// ⛔ FABLE (23/9): vagten saa paa `--app` eller det FORRESTE program. Et
+// ⛔ REVIEW (23/9): vagten saa paa `--app` eller det FORRESTE program. Et
 //    koordinatklik navngiver intet, og et statusikon er aldrig forrest - saa
 //    et klik paa ikonets egen menu gik udenom, og «Deny»/«Hide this icon»
 //    kunne trykkes af en agent. Nu spoerger porten macOS hvem der ejer punktet.
@@ -159,6 +173,41 @@ check('...og intet klik naaede hjaelperen',
       !hitAttrap.kald().some(k => k.argv[0] === 'click'),
       JSON.stringify(hitAttrap.kald().map(k => k.argv[0])));
 d.srv.kill('SIGTERM');
+// 25/11 (claims 6e): samme for et koordinatklik paa et punkt, Remote-panelet ejer - panelets ID og navn, ikke ikonets.
+const hitPanel = lavFalskHjaelper('cmcp-status-hit-panel');
+wf2(hitPanel.sti, `#!/bin/sh
+if [ "$1" = "at" ]; then echo '{"ok":true,"found":true,"pid":1,"app":"Computer MCP Remote","bundleId":"dk.agent360.computer-mcp.remote","role":"AXButton"}'; exit 0; fi
+exec "${process.execPath}" "${hitPanel.sti.replace(/w\.sh$/, 'h.mjs')}" "$@"
+`);
+cm2(hitPanel.sti, 0o755);
+const dp = client('chat-delta-panel', { CMCP_MODE: 'allow', CMCP_BACKGROUND: '0', CMCP_HELPER: hitPanel.sti, CMCP_OSASCRIPT: jaSpoerger.sti });
+await dp.ready();
+const klikP = await dp.rpc('tools/call', { name: 'computer_click', arguments: { x: 700, y: 400 } });
+await vent(200);
+{ const sidst = afslag().filter(e => e.tool === 'computer_click').pop();
+  check('et koordinatklik paa Remote-panelet afvises med panelets navn og ID i revisionslinjen',
+        klikP.result?.isError && /belongs to the Computer MCP Remote panel/.test(klikP.result.content[0].text)
+        && sidst?.target === 'dk.agent360.computer-mcp.remote' && !hitPanel.kald().some(k => k.argv[0] === 'click'),
+        `${(klikP.result?.content?.[0]?.text || '').slice(0, 70)} · target ${sidst?.target}`); }
+dp.srv.kill('SIGTERM');
+// 25/11 (genlæsningen R7, A2-3): et navn UDEN for listen, som hjaelperen slaar op til panelets ID, tager den anden vej
+//    (targetBundleId) - ogsaa den skal give panelets navn og ID. Attrappens programliste kender «CMCP Remote» som panelet.
+const resPanel = lavFalskHjaelper('cmcp-status-res-panel');
+wf2(resPanel.sti, `#!/bin/sh
+if [ "$1" = "apps" ]; then echo '{"ok":true,"apps":[{"name":"Finder","bundleId":"com.apple.finder","pid":1,"active":true},{"name":"CMCP Remote","bundleId":"dk.agent360.computer-mcp.remote","pid":7,"active":false}]}'; exit 0; fi
+exec "${process.execPath}" "${resPanel.sti.replace(/w\.sh$/, 'h.mjs')}" "$@"
+`);
+cm2(resPanel.sti, 0o755);
+const rp = client('chat-res-panel', { CMCP_MODE: 'allow', CMCP_BACKGROUND: '0', CMCP_HELPER: resPanel.sti, CMCP_OSASCRIPT: jaSpoerger.sti });
+await rp.ready();
+const prRes = await rp.rpc('tools/call', { name: 'computer_press', arguments: { app: 'CMCP Remote', title: 'Approve' } });
+await vent(200);
+{ const sidst = afslag().filter(e => e.tool === 'computer_press').pop();
+  check('...ogsaa et navn uden for listen, som hjaelperen slaar op til panelets ID: panelets navn og ID',
+        prRes.result?.isError && /the Computer MCP Remote panel can never be the target/.test(prRes.result.content[0].text)
+        && sidst?.target === 'dk.agent360.computer-mcp.remote' && !resPanel.kald().some(k => k.argv[0] === 'press'),
+        `${(prRes.result?.content?.[0]?.text || '').slice(0, 70)} · target ${sidst?.target}`); }
+rp.srv.kill('SIGTERM');
 check('...og uden at noget naaede hjaelperen',
       !aaben.kald().some(k => ['press', 'menu-click'].includes(k.argv[0])),
       JSON.stringify(aaben.kald().map(k => k.argv[0])));

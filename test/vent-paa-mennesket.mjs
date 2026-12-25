@@ -88,7 +88,7 @@ async function server(apps, ventSek, ekstra = {}) {
   s.srv.kill();
 }
 
-// ---- R42 (Opus + Astra) ----
+// ---- R42 (Opus + review) ----
 // V5: mennesket VENDER TILBAGE mens kaldet venter paa en anden agents laas: intet leveres (kontrollen koeres igen inde i laasen).
 {
   const s = await server(BAGVED, 10, { laas: true });
@@ -117,7 +117,7 @@ async function server(apps, ventSek, ekstra = {}) {
   s.srv.kill();
 }
 
-// V7: hele kaldet holder sig inden for sit budget (Astra MAALT 65 s): laasen bliver holdt, budgettet er 3 s.
+// V7: hele kaldet holder sig inden for sit budget (review MAALT 65 s): laasen bliver holdt, budgettet er 3 s.
 {
   const s = await server(BAGVED, 10, { laas: true, env: { CMCP_CALL_BUDGET: '3' } });
   const t0 = Date.now();
@@ -130,7 +130,7 @@ async function server(apps, ventSek, ekstra = {}) {
   s.sover.kill(); s.srv.kill();
 }
 
-// V9: R43 (Astra, MAALT 66 s): laasen frigives taet paa fristen, og opslagene efter laasen er langsomme -
+// V9: R43 (review, MAALT 66 s): laasen frigives taet paa fristen, og opslagene efter laasen er langsomme -
 //     intet sker, og svaret kommer inden for budgettet (ikke efter de faste 5 + 15 s).
 {
   const s = await server({ _vent: 1200, ...BAGVED }, 10, { laas: true, env: { CMCP_CALL_BUDGET: '4' } });

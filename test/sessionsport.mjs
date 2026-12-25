@@ -29,12 +29,12 @@ const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? 
 // ⛔ 7/10: knappen «x» findes ikke. Siden F5 (77ba8b6) er et tryk, hvis maal
 //    `press --dry` ikke kan vise, en farlig handling, der spoerger HVER gang -
 //    med vilje. Proeven maalte derfor F5-vagten, ikke session-rabatten, og faldt
-//    paa enhver Mac hvor et program fra session-listen koerer (Gustavs: hans IDE).
+//    paa enhver Mac hvor et program fra session-listen koerer (ejerens: hans IDE).
 //    GitHubs Mac har intet saadant program og sprang punkt 1-3 over, saa CI saa
 //    det aldrig. Et fast, harmloest dry-svar maaler reglen proeven er navngivet efter.
 function klient(spoerger) {
   const hj = lavFalskHjaelper('cmcp-sesport');
-  // ⛔ R6 (Astra): ogsaa programlisten er fast. Ellers afhang punkt 1-3 af hvad der
+  // ⛔ R6 (review): ogsaa programlisten er fast. Ellers afhang punkt 1-3 af hvad der
   //    koerer: uden session-program sprang hele filen over, og uden Noeglering blev
   //    maalet null, saa `unknownTarget` - ikke adgangskode-reglen - gav dialog nr. 2.
   hj.saetSvar({
@@ -73,7 +73,7 @@ function klient(spoerger) {
 //    «ukendt» - og porten spurgte hver gang af en HELT anden grund. Proeven
 //    sagde «session-rabatten virker ikke»; den maalte ukendt-maal-porten.
 //    Et program skal koere for at kunne opsloes. Vi vaelger derfor et der goer.
-//    7/10 (R6, Astra): «et der koerer» gjorde udfaldet afhaengigt af maskinen -
+//    7/10 (R6, review): «et der koerer» gjorde udfaldet afhaengigt af maskinen -
 //    paa GitHubs Mac koerte intet, og punkt 1-3 sprang over. Nu er maalet fast,
 //    og programlisten svares af attrappen (se `klient`), saa det altid kan opsloes.
 const { SPOERG_PR_SESSION: LISTE } = await import(join(ROOT, 'mcp-server', 'policy.js'));
@@ -140,7 +140,7 @@ console.log(`     (maaler mod ${SESSIONS_APP}, fast programliste)`);
   const c = klient(sp);
   await c.rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'p', version: '1' } });
   c.srv.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
-  // R6 (Astra): taelles efter HVERT kald, saa et forkert foerste eller andet kald
+  // R6 (review): taelles efter HVERT kald, saa et forkert foerste eller andet kald
   //    ikke kan skjules af et samlet tal der tilfaeldigvis rammer 2.
   const efter = [];
   await c.rpc('tools/call', { name: 'computer_press', arguments: { app: SESSIONS_APP, title: 'x' } });
@@ -168,7 +168,7 @@ console.log(`     (maaler mod ${SESSIONS_APP}, fast programliste)`);
   check('intet program staar paa begge lister', begge.length === 0, begge.join(', ') || 'ingen overlap');
 }
 
-// ⛔ ASTRA, runde 1 (23/9): dialogen for en FARLIG handling siger «Allow this
+// ⛔ REVIEW, runde 1 (23/9): dialogen for en FARLIG handling siger «Allow this
 //    one action?» - og et ja gav alligevel hele sessionen i terminalen, fordi
 //    `!alwaysAsk` manglede i netop den gren. Teksten og virkningen sagde ikke
 //    det samme, og det er den vaerste slags samtykke.

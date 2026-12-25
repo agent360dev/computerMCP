@@ -17,7 +17,7 @@
 //   F7 stop foer foerste tryk: intet trykkes · F8 SIGINT/SIGHUP · F9 sikkerhedsnet efter SIGKILL · F10 krogens sti
 import './ryd-op.mjs';
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, chmodSync, existsSync, statSync, symlinkSync, unlinkSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, chmodSync, existsSync, statSync, symlinkSync, unlinkSync, openSync, readSync, writeSync, closeSync, constants } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,15 +32,14 @@ const HJ = process.env.CMCP_FRIGIV_HJ || [join(ROOT, 'mcp-server', 'vendor', 'cm
   .filter(p => existsSync(p)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
 const NED = 1, OP = 2, TRAEK = 6;   // CGEventType: leftMouseDown, leftMouseUp, leftMouseDragged
 
-// `signal`: efter et antal ms, ELLER (`efterFoerste`) saa snart den foerste haendelse staar i loggen.
-async function koer(argv, signalEfterMs = null, { signal = 'SIGTERM', efterFoerste = false, efterType = null } = {}) {
+// `signal`: efter et antal ms, eller naar en bestemt haendelse staar i loggen (`efterType`). F7 bruger `koerHoldt`.
+async function koer(argv, signalEfterMs = null, { signal = 'SIGTERM', efterType = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'cmcp-frigiv-'));
   const log = join(dir, 'haendelser.txt');
   const barn = spawn(HJ, argv, { env: { ...process.env, CMCP_HJAELPER_ATTRAP: log }, stdio: ['ignore', 'pipe', 'pipe'] });
   let ud = ''; barn.stdout.on('data', d => { ud += d; });
   let sendt = null;
   if (signalEfterMs != null) setTimeout(() => { sendt = Date.now(); barn.kill(signal); }, signalEfterMs);
-  if (efterFoerste) (async () => { for (let i = 0; i < 400; i++) { if (existsSync(log) && readFileSync(log, 'utf8').length > 0) { sendt = Date.now(); barn.kill(signal); return; } await vent(2); } })();
   // R51 (flakede under last): stop naar en BESTEMT haendelse er set - ikke efter et fast antal ms.
   if (efterType != null) (async () => { for (let i = 0; i < 2000; i++) { if (existsSync(log) && readFileSync(log, 'utf8').split('\n').some(l => l.startsWith(efterType + ' '))) { sendt = Date.now(); barn.kill(signal); return; } await vent(2); } })();
   const slut = await new Promise(r => barn.on('exit', (kode, sig) => r({ kode, sig, t: Date.now() })));
@@ -50,6 +49,34 @@ async function koer(argv, signalEfterMs = null, { signal = 'SIGTERM', efterFoers
   return { ...slut, h, svar, efterSignal: sendt ? slut.t - sendt : null };
 }
 const antal = (h, t) => h.filter(x => x === t).length;
+
+// F7 (23/12): hjaelperen har kun 30 ms mellem foerste bevaegelse og trykket (20 ms for klik), og under hoej load naaede
+// stoppet ikke frem i tide - saa maalte proeven maskinens fart. Nu HOLDES hjaelperen paa sin foerste haendelse: loggen er
+// et fyldt roer (FIFO), saa dens skrivning venter, stoppet sendes imens, og foerst derefter toemmes roeret. Intet ur.
+// `holdt` = hjaelperen blev set med roeret aabent og levede, da stoppet blev sendt.
+async function koerHoldt(argv) {
+  const dir = mkdtempSync(join(tmpdir(), 'cmcp-holdt-'));
+  const log = join(dir, 'haendelser.txt');
+  execFileSync('/usr/bin/mkfifo', [log]);
+  const fd = openSync(log, constants.O_RDWR | constants.O_NONBLOCK);
+  const proev = f => { try { return f(); } catch (e) { if (e.code === 'EAGAIN') return 0; throw e; } };
+  for (const blok of [Buffer.alloc(4096, 10), Buffer.alloc(1, 10)]) while (proev(() => writeSync(fd, blok)) > 0);
+  const barn = spawn(HJ, argv, { env: { ...process.env, CMCP_HJAELPER_ATTRAP: log }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let ud = ''; barn.stdout.on('data', d => { ud += d; });
+  let faerdig = null; const slut = new Promise(r => barn.on('exit', (kode, sig) => r(faerdig = { kode, sig })));
+  const harAabnet = () => { try { return execFileSync('/usr/sbin/lsof', ['-a', '-p', String(barn.pid), '-Fn'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().includes('haendelser.txt'); } catch { return false; } };
+  let holdt = false;
+  for (const frist = Date.now() + 120_000; !faerdig && !holdt && Date.now() < frist;) { holdt = harAabnet(); if (!holdt) await vent(20); }
+  barn.kill('SIGTERM');
+  let tekst = ''; const buf = Buffer.alloc(65536);
+  const toem = () => { let n; while ((n = proev(() => readSync(fd, buf))) > 0) tekst += buf.toString('utf8', 0, n); };
+  for (const frist = Date.now() + 120_000; !faerdig && Date.now() < frist;) { toem(); await vent(2); }
+  if (!faerdig) barn.kill('SIGKILL');
+  await slut; toem(); closeSync(fd);
+  const h = tekst.split('\n').filter(Boolean).map(l => Number(l.split(' ')[0]));
+  let svar = null; try { svar = JSON.parse(ud.trim().split('\n').pop()); } catch {}
+  return { ...faerdig, h, svar, holdt };
+}
 
 if (!HJ) { console.log('SPR. ingen bygget hjaelper'); process.exit(0); }
 
@@ -83,20 +110,20 @@ if (!HJ) { console.log('SPR. ingen bygget hjaelper'); process.exit(0); }
 
 // F7 (R49 Opus R1, MAALT 15/15): et stop EFTER blokeringen men FOER foerste tryk - intet trykkes (foer: et klik paa startpunktet).
 {
-  const r = await koer(['drag', '--from-x', '10', '--from-y', '10', '--to-x', '300', '--to-y', '300', '--steps', '50', '--hold-ms', '100'], null, { efterFoerste: true });
-  check('F7 et stop lige efter traekkets foerste bevaegelse: knappen trykkes aldrig, svaret er «screen-taken-back»', antal(r.h, NED) === 0 && antal(r.h, OP) === 0 && r.svar?.code === 'screen-taken-back',
+  const r = await koerHoldt(['drag', '--from-x', '10', '--from-y', '10', '--to-x', '300', '--to-y', '300', '--steps', '50', '--hold-ms', '100']);
+  check('F7 et stop lige efter traekkets foerste bevaegelse: knappen trykkes aldrig, svaret er «screen-taken-back»', r.holdt && antal(r.h, NED) === 0 && antal(r.h, OP) === 0 && r.svar?.code === 'screen-taken-back',
     `haendelser=${r.h.join(',')} kode=${r.svar?.code}`);
-  const k = await koer(['click', '--x', '20', '--y', '20', '--count', '1'], null, { efterFoerste: true });
-  check('F7b et stop lige efter klikkets bevaegelse: intet klik, svaret er «screen-taken-back»', antal(k.h, NED) === 0 && k.svar?.code === 'screen-taken-back', `haendelser=${k.h.join(',')} kode=${k.svar?.code}`);
+  const k = await koerHoldt(['click', '--x', '20', '--y', '20', '--count', '1']);
+  check('F7b et stop lige efter klikkets bevaegelse: intet klik, svaret er «screen-taken-back»', k.holdt && antal(k.h, NED) === 0 && k.svar?.code === 'screen-taken-back', `haendelser=${k.h.join(',')} kode=${k.svar?.code}`);
 }
 
-// F8 (R49 Opus R8 + Astra 3/3): SIGINT og SIGHUP midt i et traek slipper ogsaa knappen.
+// F8 (R49 Opus R8 + review 3/3): SIGINT og SIGHUP midt i et traek slipper ogsaa knappen.
 for (const sig of ['SIGINT', 'SIGHUP']) {
   const r = await koer(['drag', '--from-x', '10', '--from-y', '10', '--to-x', '600', '--to-y', '600', '--steps', '200', '--hold-ms', '300'], null, { signal: sig, efterType: TRAEK });
   check(`F8 ${sig} midt i et traek: knappen slippes`, antal(r.h, NED) === 1 && antal(r.h, OP) === 1 && r.h.at(-1) === OP, `ned=${antal(r.h, NED)} op=${antal(r.h, OP)}`);
 }
 
-// F9 (R49 Astra, MAALT med SIGSTOP: 1 ned, 0 op): en hjaelper der staar stille midt i et traek og maa draebes haardt -
+// F9 (R49 review, MAALT med SIGSTOP: 1 ned, 0 op): en hjaelper der staar stille midt i et traek og maa draebes haardt -
 //    serveren lader en ny hjaelper slippe knappen. Gennem den RIGTIGE serverkode (callHelper + afbrydSkaermKald).
 {
   const dir = mkdtempSync(join(tmpdir(), 'cmcp-frigiv-net-'));
@@ -118,7 +145,7 @@ for (const sig of ['SIGINT', 'SIGHUP']) {
   if (gemt.a === undefined) delete process.env.CMCP_HJAELPER_ATTRAP; else process.env.CMCP_HJAELPER_ATTRAP = gemt.a;
 }
 
-// F10 (R49 Astra, MAALT): proevekrogen skriver kun i en midlertidig mappe og aldrig gennem et symbolsk link.
+// F10 (R49 review, MAALT): proevekrogen skriver kun i en midlertidig mappe og aldrig gennem et symbolsk link.
 {
   // R50 (Opus): stien skal ligge UDEN FOR alle tilladte rødder, ogsaa naar repoet selv ligger i /tmp - hjemmemappen.
   //    Og kommandoen er et rul paa 0 (harmloest), saa en krog der fejlede aaben, intet ville goere.

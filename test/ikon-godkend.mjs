@@ -6,7 +6,7 @@
 // kan dukke op paa menneskets skaerm. Det rigtige ikons socket-kode og Touch
 // ID maales kun i den manuelle e2e, af mennesket selv.
 //
-// Konsulentpanelets proevekrav (Fable + sikkerhed), og hvor de maales:
+// Konsulentpanelets proevekrav (review + sikkerhed), og hvor de maales:
 //   P1 tryk mod ikonet selv ............... test/status-ikon.mjs
 //   P4 forkert nonce / uden bekraeftelse .. A6, A7
 //   P5 intet svar i tide ................... A8
@@ -121,7 +121,7 @@ check('A4 ukendt maal: afvist, aldrig sendt til ikonet', !a4.allow && /unknown/.
 check('A5 usloeret skaermbillede: afvist, aldrig sendt til ikonet', !a5.allow && /never be approved/.test(a5.reason), a5.reason);
 check('A3-A5 ...ikonet fik nul spoergsmaal', antal() === foer3, `${antal() - foer3} sendt`);
 
-// AG: en handling der spoerger HVER gang, sender sin GRUND til ikonet. Fable 25/9:
+// AG: en handling der spoerger HVER gang, sender sin GRUND til ikonet. review 25/9:
 //      i standardtilstanden fik mennesket kun «Record the main display ... 10 minutes»
 //      - aldrig at kodeordsfelter IKKE sloeres i filmen. Grunden stod kun i dialogen.
 const foerG = antal();
@@ -155,7 +155,7 @@ check('A11 linjeskift renses foer teksten naar ikonet', !/[\r\n]/.test(q11.text)
 
 // A14/A15 (29/9, panelet): et ja skal daekke ALT det mennesket saa. Foer klippede
 //   protokollen teksten tavst ved 200 tegn - resten naaede aldrig ikonet.
-const lang = 'Send til Benjamin: ' + 'computer-MCP virker. '.repeat(140);   // ~2.960 tegn
+const lang = 'Send til Alex: ' + 'computer-MCP virker. '.repeat(140);   // ~2.960 tegn
 await P.decide({ tier: P.TIER.WRITE, targetBundleId: 'com.apple.finder', describe: lang, alwaysAsk: true, ikon: IKON });
 const q14 = ikon.modtaget[ikon.modtaget.length - 1];
 check('A14 en lang tekst naar ikonet HEL, ikke klippet', q14?.text === lang.trim(), `${q14?.text?.length} af ${lang.trim().length} tegn`);
@@ -213,7 +213,7 @@ check('A9 et nej er et nej', !a9.allow && /said no/.test(a9.reason), a9.reason);
 check('A9 ...og samme agent maa ikke spoerge igen lige efter', !a9b.allow && antal() === foer9, a9b.reason);
 check('A ingen osascript-dialog blev forsoegt i hele del A', dialogAttrap.gangeSpurgt() === 0, `${dialogAttrap.gangeSpurgt()} forsoeg`);
 
-// G (runde 1 30/9, Astra 7 + Fable F1): i FORGRUND - og dermed under et skaerm-laan -
+// G (runde 1 30/9, review 7 + review F1): i FORGRUND - og dermed under et skaerm-laan -
 //   maa et «ikke spurgt» fra ikonet aldrig blive til en osascript-boks. Kun et ikon
 //   der slet ikke koerer, giver boksen. Pausen fra A9s nej er stadig aktiv her.
 process.env.CMCP_BACKGROUND = '0';
@@ -225,7 +225,7 @@ check('G2 forgrund, tekst over loftet: afvist, ingen boks', !g2.allow && /more t
 ikon.srv.close(); ikon.srv = { close() {} };
 try { (await import('node:fs')).unlinkSync(join(STATE_A, 'ikon.sock')); } catch {}
 const g3a = await P.decide({ tier: P.TIER.WRITE, targetBundleId: 'com.apple.finder', describe: 'Quit Finder', alwaysAsk: true, ikon: IKON });
-check('G3a ikonet koerer ikke OG personen sagde lige nej: afvist, ingen boks (Astra R2 6)', !g3a.allow && /said no/.test(g3a.reason) && dialogAttrap.gangeSpurgt() === dG, g3a.reason);
+check('G3a ikonet koerer ikke OG personen sagde lige nej: afvist, ingen boks (review R2 6)', !g3a.allow && /said no/.test(g3a.reason) && dialogAttrap.gangeSpurgt() === dG, g3a.reason);
 const g3b = await P.decide({ tier: P.TIER.WRITE, targetBundleId: 'com.apple.finder', describe: 'x'.repeat(4001), alwaysAsk: true, ikon: IKON });
 check('G3b ikonet koerer ikke, tekst over loftet: afvist, ingen boks', !g3b.allow && /more than the 4000/.test(g3b.reason) && dialogAttrap.gangeSpurgt() === dG, g3b.reason);
 // G3c: uden pause og uden ikon ER boksen faldbag - maalt i en frisk proces (pausen lever i modulet).
@@ -320,7 +320,7 @@ check('C1 ja givet, men programmet blev aktivt imens: afvist', rc.result.isError
 check('C1 ...og intet naaede programmet', !existsSync(handlinger), existsSync(handlinger) ? readFileSync(handlinger, 'utf8') : 'ingen handlinger');
 C.srv.kill(); ikonC.srv.close();
 
-// C2: samme fare, men gemt bag programlaasen. Astra, runde 2 (22/9): tjekket
+// C2: samme fare, men gemt bag programlaasen. Review, runde 2 (22/9): tjekket
 // laa FOER laasen, og laasen kan vente et minut paa en anden agent. Proeven
 // HOLDER selv laasen, lader mennesket skifte ind i programmet imens, og
 // slipper saa - saa er den eneste vej til et rigtigt svar et tjek inde i laasen.

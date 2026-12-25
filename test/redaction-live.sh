@@ -49,7 +49,7 @@ set -uo pipefail
 
 # ⛔ DEN AABNER ET VINDUE OG STJAELER FOKUS. Derfor koerer den ikke uden at
 #    nogen har bedt om det. MAALT 19/9: gentagne koersler efterlod en stak
-#    faner i Gustavs Chrome, og fordi proevesiden ligger i en temp-mappe der
+#    faner i ejerens Chrome, og fordi proevesiden ligger i en temp-mappe der
 #    slettes bagefter, blev hver fane til en HVID fejlside. Dertil hentede
 #    `activate` Chrome frem midt i hans arbejde.
 #
@@ -87,7 +87,7 @@ export HELPER
 APP="${CMCP_LIVE_APP:-com.google.Chrome}"
 TMP="${TMPDIR:-/tmp}/cmcp-live-$$"
 mkdir -p "$TMP"
-# MAALT 19/9: denne proeve efterlod EN FANE PR. KOERSEL i Gustavs Chrome.
+# MAALT 19/9: denne proeve efterlod EN FANE PR. KOERSEL i ejerens Chrome.
 # Temp-mappen blev slettet af trappen, men fanen blev staaende - og pegede saa
 # paa en fil der ikke fandtes laengere, dvs. en HVID fejlside. Otte af dem laa
 # der da han spurgte hvad det hvide vindue var.
@@ -126,7 +126,7 @@ cat > "$TMP/pw.html" <<'HTML'
  style="font-size:38px;padding:18px;width:680px;letter-spacing:3px"></label>
 HTML
 # ⛔ MAALT 19/9: `open -a` AKTIVERER programmet - det er macOS' egen adfaerd,
-#    ikke vores. Gustav spurgte tre gange hvorfor proeverne tog fokus, og det
+#    ikke vores. ejeren spurgte tre gange hvorfor proeverne tog fokus, og det
 #    var her. AppleScript kan aabne en fane UDEN at hente Chrome frem, og det
 #    er praecis det produktet lover om sig selv. Proeven skal holde sit eget loefte.
 osascript >/dev/null 2>&1 <<AS || open -a "${CMCP_LIVE_BROWSER:-Google Chrome}" "$TMP/pw.html" 2>/dev/null
@@ -146,7 +146,7 @@ end tell
 AS
 sleep "${CMCP_LIVE_WAIT:-4}"
 
-# ⛔ MAALT 19/9: proeven kan ikke regne med at faa fokus. Paa Gustavs maskine
+# ⛔ MAALT 19/9: proeven kan ikke regne med at faa fokus. Paa ejerens maskine
 #    holder Agent360 IDE den indbyggede skaerm, fordi agentens egen udskrift
 #    ruller i den - og saa laa proevesiden bagved, D saa 4 % uaendret, og
 #    maalingen var ugyldig hver eneste gang.

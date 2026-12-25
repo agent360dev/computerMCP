@@ -1,4 +1,4 @@
-// Forrest-loggens kalibrering: afspiller macOS' egen log fra koerslen paa Gustavs Mac
+// Forrest-loggens kalibrering: afspiller macOS' egen log fra koerslen paa ejerens Mac
 // 1/10-2026 (16:48-16:55 maskintid WITA) og kraever de tre domme konsulent-panelet fandt.
 //
 // ⛔ HVORFOR DEN FINDES: den gamle vagt (NSWorkspace i en osascript-loekke) saa 1 skift

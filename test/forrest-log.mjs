@@ -4,7 +4,7 @@
 //    Den gamle vagt i parallel.mjs spurgte NSWorkspace.frontmostApplication i en
 //    langlivet osascript-løkke. Den værdi opdateres kun når processens run-loop
 //    kører (Apple: «if you repeatedly poll … without allowing the run loop to run,
-//    it will continue to return false»). Målt på Gustavs Mac 1/10: vagten skrev
+//    it will continue to return false»). Målt på ejerens Mac 1/10: vagten skrev
 //    1 linje pr. runde, mens macOS' log havde 26 skift - og den kaldte en runde
 //    grøn, hvor Skak stod forrest i 10 sekunder.
 //

@@ -95,7 +95,7 @@ await new Promise(r => setTimeout(r, 1500));
 check('5 serveren lukkede sig selv da foraelder-skallen doede', existsSync(MAERKE),
   existsSync(MAERKE) ? 'ppid ved exit: ' + readFileSync(MAERKE, 'utf8') : 'stod der endnu');
 
-// 5c (panel R3, Astra): har processen en SIGTERM-lytter (serverens paene nedlukning, der stopper hjaelperne), bruger vagten
+// 5c (panel R3, review): har processen en SIGTERM-lytter (serverens paene nedlukning, der stopper hjaelperne), bruger vagten
 //     DEN - ikke process.exit, som springer den over.
 const MAERKE3 = join(DIR, 'lukkede3');
 const BARN3 = join(DIR, 'barn3.mjs');

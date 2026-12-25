@@ -1,7 +1,7 @@
 // FILM: en skaermoptagelse af det en proeve goer, saa et menneske kan SE beviset.
 //
 // ⛔ HVORFOR DEN FINDES (1/10-2026)
-//    Gustav: «film hvordan den fungerer, saa du sikrer at alle use cases leverer».
+//    Ejeren: «film hvordan den fungerer, saa du sikrer at alle use cases leverer».
 //    Et JSON-svar siger at det virkede; en film viser det - ogsaa det ingen proeve
 //    spurgte om (et vindue der blinkede frem, en dialog der stod og ventede).
 //

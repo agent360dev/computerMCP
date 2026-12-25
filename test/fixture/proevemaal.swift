@@ -105,7 +105,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func applicationDidFinishLaunching(_ n: Notification) {
         // Langt ude i venstre side: ingen skaerm naar dertil.
-        // ⛔ FUNDET 22/9 AF GUSTAV, ikke af mig: «dens pop up tager stadig
+        // ⛔ FUNDET 22/9 AF EJEREN, ikke af mig: «dens pop up tager stadig
         //    opmaerksomheden». Vinduet laa IKKE uden for skaermen. macOS flytter
         //    et vindue med titellinje ind paa skaermen, uanset hvor man beder om
         //    det. Traeet rapporterede hele dagen knapper paa (390, 216) og
@@ -226,7 +226,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if ProcessInfo.processInfo.environment["CMCP_PROEVE_SEI"] == "1" { EnableSecureEventInput() }
         // Feltet har fokus INDE I appen. Det er den tilstand et rigtigt
         // program er i: noget er valgt, selv naar vinduet ikke er forrest.
-        // En «samtale» som i en beskedapp (30/9, runde 1 Fable P4): en sidebar med et
+        // En «samtale» som i en beskedapp (30/9, runde 1 review P4): en sidebar med et
         // ANDET navn oeverst til venstre, samtalens navn over feltet, og feltet med
         // fokus. Sende-porten skal laese samtalens navn - aldrig sidebarens.
         if ProcessInfo.processInfo.environment["CMCP_PROEVE_SAMTALE"] == "1" {

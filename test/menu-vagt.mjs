@@ -19,6 +19,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lavFalskHjaelper, lavFalskSpoerger } from './falsk-hjaelper.mjs';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HJAELPER = [process.env.CMCP_HELPER, join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')].find(p => p && existsSync(p));

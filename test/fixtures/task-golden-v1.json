@@ -1,0 +1,166 @@
+{
+ "v": 1,
+ "about": "LOCKED task form v1 (atlas plan §8.9.1). canonical = keys sorted recursively, no whitespace, non-ASCII unescaped, free text NFC + trimmed. task_hash = sha256 hex of canonical as UTF-8.",
+ "cases": [
+  {
+   "name": "minimal: no artifact, no decisions, no accept",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000001",
+    "title": "Ret login",
+    "text": "Login skal virke igen.",
+    "target_session": "Eget-OS"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"Eget-OS\",\"task_id\":\"t_000000000001\",\"text\":\"Login skal virke igen.\",\"title\":\"Ret login\",\"v\":1}",
+   "task_hash": "c305fe836b63f683554d5fef49229ec226b5d995980bf68277b4a53f5fc11339"
+  },
+  {
+   "name": "full: artifact, two decisions, accept criteria",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000002",
+    "title": "Onboarding som klikbar side",
+    "artifact": {
+     "id": "a_fedcba987654",
+     "commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "decisions": [
+     {
+      "id": "shape:beslA",
+      "label": "MitID før aftaler",
+      "status": "decided",
+      "revision": 7
+     },
+     {
+      "id": "shape:beslB",
+      "label": "Samtykke kun når nødvendigt",
+      "status": "decided",
+      "revision": 12
+     }
+    ],
+    "text": "Byg onboarding-flowet som besluttet på tavlen.",
+    "target_session": "ForbrugerAgenten",
+    "accept": [
+     "Alle prøver grønne",
+     "Ingen ændring i prod"
+    ]
+   },
+   "canonical": "{\"accept\":[\"Alle prøver grønne\",\"Ingen ændring i prod\"],\"artifact\":{\"commit\":\"0123456789abcdef0123456789abcdef01234567\",\"id\":\"a_fedcba987654\"},\"board\":\"b_0123456789ab\",\"decisions\":[{\"id\":\"shape:beslA\",\"label\":\"MitID før aftaler\",\"revision\":7,\"status\":\"decided\"},{\"id\":\"shape:beslB\",\"label\":\"Samtykke kun når nødvendigt\",\"revision\":12,\"status\":\"decided\"}],\"target_session\":\"ForbrugerAgenten\",\"task_id\":\"t_000000000002\",\"text\":\"Byg onboarding-flowet som besluttet på tavlen.\",\"title\":\"Onboarding som klikbar side\",\"v\":1}",
+   "task_hash": "13230add2638d93fc49541e3396c12ab2a7e0631e241baad5dd286a3bcfd2053"
+  },
+  {
+   "name": "Danish å typed DECOMPOSED (a + U+030A, NFD) becomes one character (NFC) in canonical",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000003",
+    "title": "Tavle-å-test",
+    "text": "Blåbær og øl",
+    "target_session": "Mentorship",
+    "accept": [
+     "Sådan"
+    ]
+   },
+   "canonical": "{\"accept\":[\"Sådan\"],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"Mentorship\",\"task_id\":\"t_000000000003\",\"text\":\"Blåbær og øl\",\"title\":\"Tavle-å-test\",\"v\":1}",
+   "task_hash": "59809c71da3a0c9a30975f8bf053a7be2a42d838407e3f3e2f492995b9836881"
+  },
+  {
+   "name": "emoji and characters outside the BMP are not escaped",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000004",
+    "title": "Fejring 🎉",
+    "text": "Kinesisk 漢字 og matematik 𝔸",
+    "target_session": "IFO"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"IFO\",\"task_id\":\"t_000000000004\",\"text\":\"Kinesisk 漢字 og matematik 𝔸\",\"title\":\"Fejring 🎉\",\"v\":1}",
+   "task_hash": "6c5c24b532c8b4dcc9e730a639088110e093062cc0538a1da4a94fd4352dc896"
+  },
+  {
+   "name": "control characters, quotes and backslashes are escaped exactly as JSON.stringify does",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000005",
+    "title": "Citat \"her\"",
+    "text": "linje 1\nlinje 2\ttab \\ backslash \u0001 kontrol / skråstreg",
+    "target_session": "SEO-paa-tvaers"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"SEO-paa-tvaers\",\"task_id\":\"t_000000000005\",\"text\":\"linje 1\\nlinje 2\\ttab \\\\ backslash \\u0001 kontrol / skråstreg\",\"title\":\"Citat \\\"her\\\"\",\"v\":1}",
+   "task_hash": "c3809991c0d3076facaa8eb5afc836fc6a908c7d398790557598a280d38916df"
+  },
+  {
+   "name": "whitespace around free text is trimmed, empty accept items dropped, order kept",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000006",
+    "title": "  Mellemrum  ",
+    "text": "  indhold med mellemrum  ",
+    "target_session": "Mac-optimering",
+    "accept": [
+     "  b ",
+     "",
+     "a"
+    ]
+   },
+   "canonical": "{\"accept\":[\"b\",\"a\"],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"Mac-optimering\",\"task_id\":\"t_000000000006\",\"text\":\"  indhold med mellemrum  \",\"title\":\"Mellemrum\",\"v\":1}",
+   "task_hash": "75624f66ec740acc308f2b26a9b3a18428b9f9db54991d9004e669e91d28b62b"
+  },
+  {
+   "name": "decision states and revisions: parked and idea are kept as they are",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000007",
+    "title": "Blandet",
+    "decisions": [
+     {
+      "id": "shape:x1",
+      "label": "Idé",
+      "status": "idea",
+      "revision": 0
+     },
+     {
+      "id": "shape:x2",
+      "label": "Parkeret",
+      "status": "parked",
+      "revision": 123456
+     }
+    ],
+    "text": "",
+    "target_session": "Claude-konti"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[{\"id\":\"shape:x1\",\"label\":\"Idé\",\"revision\":0,\"status\":\"idea\"},{\"id\":\"shape:x2\",\"label\":\"Parkeret\",\"revision\":123456,\"status\":\"parked\"}],\"target_session\":\"Claude-konti\",\"task_id\":\"t_000000000007\",\"text\":\"\",\"title\":\"Blandet\",\"v\":1}",
+   "task_hash": "435d2e42fd9b9c73dac14567f18b40fddb4391d9437387e9d4a709b12e937b8a"
+  },
+  {
+   "name": "a lone surrogate is escaped as \\udXXX (JSON.stringify, round-trip stable)",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000008",
+    "title": "Surrogat",
+    "text": "før \ud800 efter",
+    "target_session": "Det-Danske-Folk"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[],\"target_session\":\"Det-Danske-Folk\",\"task_id\":\"t_000000000008\",\"text\":\"før \\ud800 efter\",\"title\":\"Surrogat\",\"v\":1}",
+   "task_hash": "5de95d43d18a13b77d0eed5ae00132c220899d088f7c5d19b6417d076ca04a01"
+  },
+  {
+   "name": "a decision label with several lines is folded to one line; the text keeps its line breaks",
+   "input": {
+    "board": "b_0123456789ab",
+    "task_id": "t_000000000009",
+    "title": "Flere linjer",
+    "decisions": [
+     {
+      "id": "shape:ml",
+      "label": "Linje 1\nLinje 2  \n\n  Linje 3",
+      "status": "decided",
+      "revision": 7
+     }
+    ],
+    "text": "a\nb",
+    "target_session": "Eget-OS"
+   },
+   "canonical": "{\"accept\":[],\"artifact\":null,\"board\":\"b_0123456789ab\",\"decisions\":[{\"id\":\"shape:ml\",\"label\":\"Linje 1 / Linje 2 / Linje 3\",\"revision\":7,\"status\":\"decided\"}],\"target_session\":\"Eget-OS\",\"task_id\":\"t_000000000009\",\"text\":\"a\\nb\",\"title\":\"Flere linjer\",\"v\":1}",
+   "task_hash": "b7cf6c28f23eb634d95180853be0c8f5e47f4e41a4197b3d9c2bd60edfed0c6d"
+  }
+ ]
+}

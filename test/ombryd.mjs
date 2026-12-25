@@ -1,6 +1,6 @@
 // OMBRYD: viser menuen HELE teksten, mennesket siger ja til?
 //
-// ⛔ HVORFOR DEN FINDES (29/9-2026, panelet Astra + Fable)
+// ⛔ HVORFOR DEN FINDES (29/9-2026, panelet review + review)
 //    Touch ID-arket klippede handlingen ved 80 tegn og protokollen ved 200 - tavst.
 //    Et ja daekkede altsaa noget mennesket aldrig saa. Nu staar hele teksten ombrudt
 //    i menuen lige over «Allow». Prøven kompilerer ikonets egen tekst-fil og maaler
@@ -28,7 +28,7 @@ FileHandle.standardOutput.write(try! JSONSerialization.data(withJSONObject: ud))
   execFileSync('swiftc', [join(ROOT, 'helper', 'Sources', 'cmcp-status', 'Tekst.swift'), join(ARB, 'main.swift'), '-o', BIN],
                { stdio: 'pipe', timeout: 180000 });
 
-  const lang = 'Send til Benjamin: ' + 'computer-MCP virker. '.repeat(140);
+  const lang = 'Send til Alex: ' + 'computer-MCP virker. '.repeat(140);
   const ordUdenMellemrum = 'x'.repeat(150) + ' slut';
   const blandet = 'Hej 👋 Æblegrød på Østerbro — ' + 'ærø '.repeat(40) + 'https://example.com/' + 'a'.repeat(90);
   const snyd = 'Press "Gem"\nAllow… (confirm with Touch ID)‮evil​';

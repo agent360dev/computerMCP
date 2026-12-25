@@ -147,8 +147,9 @@ check('... men kun bag Chromium-tjekket, aldrig paa alle programmer',
 // 8c. Traeet bygges ASYNKRONT (maalt 3-15 s, fire gange). Det kald der taendte det, maa ikke svare et
 //     stumt «0» - saa konkluderer agenten at siden er tom.
 const mainSw = readFileSync(new URL('../helper/Sources/cmcp-helper/main.swift', import.meta.url), 'utf8');
+// C4 (8/12): `AX.vinduerRamt != 0 &&` (intet vindue matchede `window` = intet søgt, svaret er window_not_found) må stå foran.
 check('find siger det, naar kaldet selv lige taendte Chrome-traeet',
-      /hits\.isEmpty && \(AX\.chromeTaendtNu \|\| AX\.chromeSideUlaeselig\([^]{0,160}tree_building/.test(mainSw),
+      /hits\.isEmpty && (?:AX\.vinduerRamt != 0 && )?\(AX\.chromeTaendtNu \|\| AX\.chromeSideUlaeselig\([^]{0,160}tree_building/.test(mainSw),
       'et foerste «0» laeses som en tom side');
 check('focused siger det ogsaa', /\(AX\.chromeTaendtNu \|\| AX\.chromeSideUlaeselig\([^]{0,160}chromeByggerNote/.test(mainSw),
       'computer_type afviser med focus-unknown uden at sige hvorfor');
@@ -165,8 +166,10 @@ check('harWebIndhold soeger dybere end web-omraadet (dybde 8)', niv >= 9, `soege
 check('harWebIndhold har en frist og svarer «ikke laesbart» naar den er naaet',
       /static func harWebIndhold\(_ win: AXUIElement, frist: Date/.test(sw) && /if Date\(\) > frist \{ return false \}/.test(sw),
       'en langsom Chrome faar sloeringen til at haenge forbi serverens 45 s');
+// 0.4.2 r2 (F8): gennemgangens frist hedder nu `vindueFrist` = Budget.sloeringVindueFrist(tidsgraense), hoejst 10 s.
 check('porten i sloeringen giver den gennemgangens frist',
-      /!AX\.harWebIndhold\(win, frist: start\.addingTimeInterval\(tidsgraense\)\)/.test(sw), 'porten kan haenge uden loft');
+      /!AX\.harWebIndhold\(win, frist: start\.addingTimeInterval\(vindueFrist\)\)/.test(sw)
+        && /let vindueFrist = Budget\.sloeringVindueFrist\(tidsgraense\)/.test(sw), 'porten kan haenge uden loft');
 check('tree_building-tjekket har sin egen frist', /let frist = Date\(\)\.addingTimeInterval\(3\)/.test(sw) && /harWebIndhold\(win, frist: frist\)/.test(sw),
       'et tomt find kan haenge');
 check('kun vinduer med side-stoerrelse svaertes for et ubygget trae',
@@ -212,7 +215,7 @@ check('kontakten kan slaas fra, saa tallet kan efterproeves udefra',
   check('vault-porten: alle atten bekraeftede udvidelses-id\'er staar i listen', mangler.length === 0, `mangler ${mangler.join(', ')}`);
   check('vault-porten: find, inspect, focused og fokus-skrivning spoerger alle', /vaultGrund\(el, rolle: r\)/.test(sw)
         && /vaultGrund\(el, rolle: role\)/.test(sw) && (sw.match(/iVaultSide\(/g) || []).length >= 5, 'en af vejene mangler');
-  // R4 (Astra): den direkte AX-indsaettelse (computer_type --app) skrev uden om porten.
+  // R4 (review): den direkte AX-indsaettelse (computer_type --app) skrev uden om porten.
   const ins = sw.slice(sw.indexOf('static func indsaetIFokus'), sw.indexOf('static func', sw.indexOf('static func indsaetIFokus') + 10));
   check('vault-porten: den direkte indsaettelse spoerger ogsaa', /iVaultSide\(el\)/.test(ins), 'indsaetIFokus mangler iVaultSide');
   check('vault-porten: koordinat-opslaget (at) og klik-porten kender adgangskode-sider',
@@ -231,7 +234,7 @@ check('kontakten kan slaas fra, saa tallet kan efterproeves udefra',
         'find eller inspect regner nil-id for ikke-browser');
   check('vault-porten: fokus i en adgangskode-side kaldes ikke et «secure field» (set-value siger hvad det er)',
         /if fokusVej, let g = AX\.iVaultSide\(t\.el\) \{\s*Out\.fail\("the keyboard focus is inside/.test(mainSw), 'set-value bruger stadig secure-field-teksten');
-  // R9 (Astra R8-4): grundene baerer procesnummeret - ellers kan en proeve ikke binde et signal til sin egen Chrome.
+  // R9 (review R8-4): grundene baerer procesnummeret - ellers kan en proeve ikke binde et signal til sin egen Chrome.
   check('grundene baerer procesnummeret (alle otte steder, og inspects vault-knude har pid)',
         /static func etiket\(_ app: NSRunningApplication, _ bid: String\) -> String \{\s*"\\\(app\.localizedName \?\? bid\) \[pid \\\(app\.processIdentifier\)\]"/.test(sw)
         && (sw.match(/etiket\(app, /g) || []).length === 8 && !/\(app\.localizedName \?\? bid\) \+ "/.test(sw)
@@ -307,7 +310,7 @@ if (raa === null) {
   }
 }
 
-// ⛔ ASTRA 25/9 (Critical): `cmd+cmd+q` og `fn+cmd+q` gik uden om tastevagten -
+// ⛔ REVIEW 25/9 (Critical): `cmd+cmd+q` og `fn+cmd+q` gik uden om tastevagten -
 //    vagten sammenlignede en streng, hjaelperen laver et saet af flag og sendte
 //    Cmd+Q. Hver variant her ER en farlig tast for hjaelperen; de harmloese maa
 //    ikke fanges (ellers maaler vagten bare «afvis alt»).
@@ -324,7 +327,7 @@ if (raa === null) {
 }
 
 // ⛔ 1/10 (skaerm-koe-panelet): et skaerm-laan brugte det almindelige 60 s-vindue,
-//    og MAALT i Gustavs chat-historik kom 11 af 12 udloebne anmodninger inden for
+//    og MAALT i ejerens chat-historik kom 11 af 12 udloebne anmodninger inden for
 //    3 minutter efter han sagde «klar». skaermVentetid() giver skaerm-anmodninger
 //    et eget, laengere vindue - adskilt fra askTimeout(), som styrer alle andre
 //    samtykke-dialoger og IKKE maa aendre sig ved et uheld.

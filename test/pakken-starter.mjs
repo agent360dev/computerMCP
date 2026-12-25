@@ -4,7 +4,7 @@
 //    Jeg tilfoejede `vagt.js` 23/9 og importerede den fra index.js, men satte
 //    den aldrig paa `files`-listen i package.json. MAALT paa den rigtige pakke:
 //    `npm pack` -> pak ud -> start -> «Cannot find module 'vagt.js'». Serveren
-//    doede foer foerste vaerktoej. Havde Gustav sagt ja til udgivelsen, var det
+//    doede foer foerste vaerktoej. Havde ejeren sagt ja til udgivelsen, var det
 //    hvad enhver fremmed fik.
 //    INGEN proeve kunne se det: suiten koerer fra repoet, hvor filen findes.
 //    Og `files` er en liste nogen skal huske at udvide - husets egen laere siger

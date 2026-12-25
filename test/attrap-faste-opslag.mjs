@@ -2,7 +2,7 @@
 //
 // ⛔ 7/10 (panel R8): `at`, `apps`, `focused`, `press --dry` og `idle` gik til den
 //    AEGTE hjaelper, saa en proeves dom afhang af udviklerens skaerm (R6-R7: tre roede
-//    dage paa Gustavs Mac). Proeven her kraever: de fem svarer fast som standard, en
+//    dage paa ejerens Mac). Proeven her kraever: de fem svarer fast som standard, en
 //    proeves eget `saetSvar` vinder, og aegte opslag sker kun naar proeven beder om det.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -54,7 +54,7 @@ if (!RIGTIG || process.platform !== 'darwin') {
   check('aegteOpslag: idle er et tal >= 0 fra den rigtige hjaelper', typeof id.idle === 'number' && id.idle >= 0 && id.idle !== FASTE_OPSLAG.idle.idle, JSON.stringify(id).slice(0, 60));
   check('aegteOpslag: at og focused svarer i den aftalte form', typeof at.found === 'boolean' && typeof fo.focused === 'boolean',
         `${JSON.stringify(at).slice(0, 50)} · ${JSON.stringify(fo).slice(0, 50)}`);
-  // press --dry er ogsaa et opslag (Astra R10): det rigtige svar, aldrig attrappens «intet blev udfoert».
+  // press --dry er ogsaa et opslag (review R10): det rigtige svar, aldrig attrappens «intet blev udfoert».
   const dry = kald(ae, ['press', '--app', 'com.apple.finder', '--title', 'zzz ingen knap hedder saadan', '--dry']);
   check('aegteOpslag: press --dry naar den rigtige hjaelper (et svar, ikke et slugt kald)',
         !dry.note && (dry.would_press || dry.code), JSON.stringify(dry).slice(0, 90));

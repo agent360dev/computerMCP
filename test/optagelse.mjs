@@ -131,7 +131,7 @@ function server(mode, svar, navn, ekstra = {}) {
   check('3g sporet: start er godkendt af et menneske, og hvert kald har sit eget id',
         start.length === 1 && linjer.every(d => typeof d.call === 'string') && new Set(linjer.map(d => d.call)).size >= 4,
         `${linjer.length} linjer, ${new Set(linjer.map(d => d.call)).size} kald`);
-  // Fable 25/9: stop-linjen bar hverken fil, varighed eller aarsag, og start/stop/status
+  // Review 25/9: stop-linjen bar hverken fil, varighed eller aarsag, og start/stop/status
   // kunne kun skelnes paa laengden af et fingeraftryk.
   const stoppet = linjer.filter(d => d.recording === 'stopped');
   check('3h sporet: slutningen staar med fil, aarsag og stoerrelse',
@@ -150,16 +150,16 @@ function server(mode, svar, navn, ekstra = {}) {
   const r5 = await s.kald({ action: 'start', maxSeconds: 5 });
   await s.kald({ action: 'stop' });
   s.srv.kill();
-  // Astra 25/9: «hver gang» var kun proevet med en anden start MENS den foerste koerte.
+  // Review 25/9: «hver gang» var kun proevet med en anden start MENS den foerste koerte.
   check('3j start efter stop spoerger IGEN - et ja gaelder én optagelse', /"recording": true/.test(r5) && s.sp.spurgt() === 2, `spurgt ${s.sp.spurgt()}`);
-  // Astra 25/9: tjekket ledte efter 200 base64-tegn i foerste tekstblok. Nu: filens
+  // Review 25/9: tjekket ledte efter 200 base64-tegn i foerste tekstblok. Nu: filens
   // indhold - raat, base64 eller hex - maa ikke staa i NOGET svar.
   const alle = s.svar.join('\n');
   const former = [FILM, Buffer.from(FILM).toString('base64').slice(0, 16), Buffer.from(FILM).toString('hex').slice(0, 24)];
   check('3k filens indhold staar ikke i et eneste svar, i nogen form', former.every(f => !alle.includes(f)), `${s.svar.length} svar gennemsoegt`);
 }
 
-// 8. Dialogen mennesket laeser. Fable 25/9: den sagde «This looks like it deletes or
+// 8. Dialogen mennesket laeser. review 25/9: den sagde «This looks like it deletes or
 //    clears something» om en optagelse, og «1 minutes» om 30 sekunder, og viste
 //    16667 minutter om et loft koden klipper til 60.
 {
@@ -171,14 +171,15 @@ function server(mode, svar, navn, ekstra = {}) {
   s.srv.kill();
   const [t5, t30, tStor, t149] = s.sp.tekster();
   check('8a dialogen for en optagelse lover ikke en sletning, og siger hvad der IKKE udelades',
-        !!t5 && !/deletes or clears/.test(t5) && /Password manager apps are left out/.test(t5)
+        // 0.4.2 r2 (F7): menuens grund hedder nu «This may delete, clear, discard …» - begge udgaver maa ikke laekke hertil.
+        !!t5 && !/deletes or clears|may delete, clear/.test(t5) && /Password manager apps are left out/.test(t5)
         // R5 (Opus): samtykket siger nu ogsaa at adgangskode-SIDER i en browser optages.
         && /Password manager pages inside a browser are NOT left out/.test(t5) && /password fields/i.test(t5),
         (t5 || '').replace(/\n+/g, ' ').slice(0, 160));
   check('8b tiden i dialogen er den tid der optages',
         /30 seconds/.test(t30 || '') && /60 minutes/.test(tStor || '') && !/1 minutes/.test(t30 || ''),
         `${(t30 || '').split('\n')[0].slice(0, 70)} | ${(tStor || '').split('\n')[0].slice(0, 70)}`);
-  // Astra 25/9: 149 sekunder hed «up to 2 minutes». Mennesket maa aldrig godkende MINDRE end der optages.
+  // Review 25/9: 149 sekunder hed «up to 2 minutes». Mennesket maa aldrig godkende MINDRE end der optages.
   check('8c tiden rundes op, aldrig ned', /up to 3 minutes/.test(t149 || ''), (t149 || '').split('\n')[0].slice(0, 80));
   check('8d dialogen siger at et adgangskode-program der aabnes undervejs kan ses et oejeblik', /for a moment/.test(t5 || ''), (t5 || '').replace(/\n+/g, ' ').slice(0, 200));
 }
@@ -188,7 +189,11 @@ function server(mode, svar, navn, ekstra = {}) {
 {
   const s = server('allow', 'ja', 'selv', { STUB_SELVSTOP: '1' }); await s.klar;
   const r1 = await s.kald({ action: 'start', maxSeconds: 5 });
-  await new Promise(r => setTimeout(r, 900));
+  // 23/12: foer en fast ventetid paa 900 ms, som under hoej load loeb ud foer loftet var naaet i loggen.
+  // Nu ventes der paa selve betingelsen (loglinjen og dens fil). Fristen er kun et vaern: naas den, doemmer 6a.
+  const stopLinjer = () => { try { return s.log().filter(d => d.tool === 'computer_record' && d.recording === 'stopped'); } catch { return []; } };   // en halvt skrevet linje: proev igen
+  const frist = Date.now() + 120_000;
+  while (Date.now() < frist && !stopLinjer().some(d => d.file && existsSync(d.file))) await new Promise(r => setTimeout(r, 50));
   const st = await s.kald({ action: 'status' });
   s.srv.kill();
   const stoppet = s.log().filter(d => d.tool === 'computer_record' && d.recording === 'stopped');
@@ -215,7 +220,7 @@ function server(mode, svar, navn, ekstra = {}) {
 }
 
 // 9. Et skaerm-id der ikke kan findes (negativt, for stort), afvises FOER mennesket
-//    spoerges. Fable 25/9: -1 naaede hjaelperen og crashede den - efter et ja.
+//    spoerges. review 25/9: -1 naaede hjaelperen og crashede den - efter et ja.
 {
   const s = server('allow', 'ja', 'skaerm'); await s.klar;
   const foer = optaget();
@@ -226,13 +231,17 @@ function server(mode, svar, navn, ekstra = {}) {
         /displayId/.test(a) && /displayId/.test(b) && s.sp.spurgt() === 0 && optaget() === foer, `${a.slice(0, 60)} | ${b.slice(0, 40)}`);
 }
 
-// 10. Serveren lukker midt i en optagelse. Fable 25/9 (runde 2): loggen lovede en
+// 10. Serveren lukker midt i en optagelse. Review 25/9 (runde 2): loggen lovede en
 //     linje for «server gone», men den linje skulle skrives af den server der var vaek.
 {
   const s = server('allow', 'ja', 'doed'); await s.klar;
   await s.kald({ action: 'start', maxSeconds: 5 });
   s.srv.kill('SIGTERM');
-  await new Promise(r => setTimeout(r, 1200));
+  // 23/12: som 6a - der ventes paa loglinjen og paa at hjaelperen har skrevet filen faerdig, ikke paa en fast tid (var 1200 ms).
+  const lukLinjer = () => { try { return s.log().filter(d => d.tool === 'computer_record' && d.recording === 'stopping'); } catch { return []; } };
+  const skrevet = d => d.file && existsSync(d.file) && readFileSync(d.file, 'utf8') === FILM;
+  const frist = Date.now() + 120_000;
+  while (Date.now() < frist && !lukLinjer().some(skrevet)) await new Promise(r => setTimeout(r, 50));
   const l = s.log().filter(d => d.tool === 'computer_record' && d.recording === 'stopping');
   const fil = l[0]?.file;
   check('10 serveren lukker midt i en optagelse: loggen siger det, og hjaelperen faar besked',
@@ -258,7 +267,7 @@ function server(mode, svar, navn, ekstra = {}) {
 }
 
 // 12. Modellens tekst maa hverken staa i statusfilen eller i loggen - heller ikke som
-//     et noeglenavn eller et vaerktoejsnavn. Astra 25/9: `record ${action}` skrev den
+//     et noeglenavn eller et vaerktoejsnavn. review 25/9: `record ${action}` skrev den
 //     ordret i sessionsfilen; noeglenavne og ukendte vaerktoejsnavne stod ordret i loggen.
 {
   const s = server('allow', 'ja', 'laek'); await s.klar;
@@ -279,7 +288,7 @@ function server(mode, svar, navn, ekstra = {}) {
         log.length > 0 && !log.includes('HEMMELIG'), (log.match(/[^"]*HEMMELIG[^"]*/g) || ['rent']).slice(0, 3).join(' | '));
 }
 
-// 13. En hjaelper der ikke kan startes, maa ikke vaelte serveren (Astra 25/9: ingen
+// 13. En hjaelper der ikke kan startes, maa ikke vaelte serveren (review 25/9: ingen
 //     `error`-lytter paa barnet).
 {
   const IKKE = join(D, 'ikke-koerbar'); writeFileSync(IKKE, 'ikke et program'); chmodSync(IKKE, 0o644);
@@ -293,7 +302,7 @@ function server(mode, svar, navn, ekstra = {}) {
 }
 
 // 14. Standardtilstanden (baggrund): det ikonet VISER mennesket, gennem den rigtige
-//     server. Astra 25/9: ikon-proeven leverede selv grunden, saa den kunne ikke se
+//     server. review 25/9: ikon-proeven leverede selv grunden, saa den kunne ikke se
 //     om serveren sendte den.
 {
   const st = join(D, 'state-ikon'); mkdirSync(st, { recursive: true });
@@ -333,19 +342,19 @@ function server(mode, svar, navn, ekstra = {}) {
   const r = spawnSync(H, ['record', '--plan', '--out', ud, '--seconds', '5'], { encoding: 'utf8' });
   let j = {}; try { j = JSON.parse(r.stdout.trim()); } catch {}
   check('5a den aegte hjaelper: plan-tilstand optager intet og skriver ingen fil', j.plan === true && j.recording === false && Array.isArray(j.excluded_apps) && !existsSync(ud), r.stdout.trim().slice(0, 100));
-  // ⛔ ASTRA 25/9: her stod `record` UDEN --plan. Svigtede flag-tjekket, startede
+  // ⛔ REVIEW 25/9: her stod `record` UDEN --plan. Svigtede flag-tjekket, startede
   //    proeven en RIGTIG optagelse af menneskets skaerm. --plan goer at en regression
   //    giver en plan, aldrig en film.
   const f = spawnSync(H, ['record', '--plan', '--out', ud, '--seconds', '5', '--no-redact'], { encoding: 'utf8' });
   check('5b ...og et ukendt flag afvises i stedet for at blive ignoreret', f.status !== 0 && /unknown flag/.test(f.stdout) && !existsSync(ud), f.stdout.trim().slice(0, 80));
-  // Fable 25/9: -1 fik `UInt32(-1)` til at crashe hjaelperen (signal, ingen JSON).
+  // Review 25/9: -1 fik `UInt32(-1)` til at crashe hjaelperen (signal, ingen JSON).
   const d = spawnSync(H, ['record', '--plan', '--out', ud, '--seconds', '5', '--display-id', '-1'], { encoding: 'utf8' });
   let dj = {}; try { dj = JSON.parse(d.stdout.trim()); } catch {}
   check('5c ...og et negativt skaerm-id er en fejl med en grund, ikke et crash', d.signal === null && dj.code === 'bad-args' && /display-id/.test(dj.error || ''), `signal=${d.signal} ${d.stdout.trim().slice(0, 70)}`);
 }
 
 // 15. DEN AEGTE OPTAGELSE - kun paa en maskine ingen arbejder paa (CMCP_FREMMED_MASKINE=1).
-//     Astra 25/9: linjen sagde at flaget aktiverede en proeve, og der fandtes ingen.
+//     Review 25/9: linjen sagde at flaget aktiverede en proeve, og der fandtes ingen.
 if (process.env.CMCP_FREMMED_MASKINE === '1') {
   const s = server('allow', 'ja', 'aegte', { CMCP_HELPER: join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper') }); await s.klar;
   const r1 = await s.kald({ action: 'start', maxSeconds: 3 });

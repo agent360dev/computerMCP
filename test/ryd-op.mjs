@@ -1,6 +1,6 @@
 // Proevernes midlertidige mapper slettes, naar proeven slutter - ogsaa naar den dumper eller afbrydes.
 //
-// ⛔ MAALT 30/9-2026: 5.442 cmcp-*-mapper (3,4 GB) i $TMPDIR paa Gustavs Mac -
+// ⛔ MAALT 30/9-2026: 5.442 cmcp-*-mapper (3,4 GB) i $TMPDIR paa ejerens Mac -
 //    hver koersel af suiten eller mutationsbeviset efterlod ~400, og disken loeb
 //    fuld midt i en mutant.
 import fs from 'node:fs';

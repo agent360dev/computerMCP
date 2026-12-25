@@ -99,7 +99,7 @@ try {
   l = sidsteMenubar(); p = l?.presence;
   check('3 ulaeselig idle: «unreadable», ikke et tal', p?.idle_at_ask === 'unreadable' && p?.idle_at_end === 'unreadable', JSON.stringify(p));
 
-  // 3b. computer_ask_user spoerger ogsaa i menulinjen (Astra R10): maalingen staar paa
+  // 3b. computer_ask_user spoerger ogsaa i menulinjen (review R10): maalingen staar paa
   //     udfaldslinjen, for porten spoerger ikke selv - vaerktoejet goer.
   idle(5); svar = { svar: { ok: true, verified: 'owner' }, slutIdle: 0.2 };
   await rpc('tools/call', { name: 'computer_ask_user', arguments: { app: 'Finder', message: 'Type the password in the field' } });
@@ -109,7 +109,7 @@ try {
         && spurgt?.presence?.idle_at_end === 'answered', JSON.stringify(spurgt?.presence || spurgt || 'ingen linje'));
 
   // 4. Nej (sidst - et nej giver 30 s pause for naeste spoergsmaal). Ikonets versionsfil
-  //    er nu skiftet ud efter at ikonet startede (Astra R10): maalingen maa ikke paastaa den
+  //    er nu skiftet ud efter at ikonet startede (review R10): maalingen maa ikke paastaa den
   //    nye version om den gamle proces.
   const fremtid = new Date(Date.now() + 60000); utimesSync(STANDIN.plist, fremtid, fremtid);
   idle(8); svar = { svar: { ok: false }, slutIdle: 1.5 };

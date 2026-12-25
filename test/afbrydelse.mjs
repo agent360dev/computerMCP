@@ -1,4 +1,4 @@
-// S1 (15/10, R38 - Astra MAALT): afbroed klienten et kald, koerte serveren videre og udfoerte handlingen
+// S1 (15/10, R38 - review MAALT): afbroed klienten et kald, koerte serveren videre og udfoerte handlingen
 // senere. Et afbrudt kald maa ALDRIG udfoeres: ikke efter en ventetid, ikke efter laasen, ikke efter et
 // spoergsmaal. A: spoergsmaalet traekkes tilbage. B: gennem den rigtige server - kaldet venter paa en anden
 // agents laas, klienten afbryder, laasen frigives, og hjaelperen faar INTET.
@@ -91,7 +91,7 @@ async function gennemServeren(afbryd) {
   check('B3 det var laase-ventetiden der stoppede kaldet (loggen siger det)', /cancelled this call while it waited for another agent/.test(b.log), (b.log.match(/cancelled[^"]*/) || ['ingen'])[0]);
 }
 
-// ---------------------------------------------------------------- D: R42 (Astra, MAALT)
+// ---------------------------------------------------------------- D: R42 (review, MAALT)
 // D2: et ALLEREDE afbrudt signal: intet spoergsmaal, ingen fejl - og naeste kald spoerger rigtigt (ingen falsk «venter»).
 {
   const STATE = mkdtempSync(join(tmpdir(), 'cmcp-afbryd-d2-'));

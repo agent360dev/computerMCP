@@ -29,6 +29,8 @@ import { lavFalskSpoerger, lavVagtHjaelper, FREMMED_MASKINE, OPTAG_GRUND } from 
 
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 // S1b: skridt venter selv paa mennesket (standard 40 s); proeven bruger en kort ventetid.
 process.env.CMCP_WAIT_SEK = process.env.CMCP_WAIT_SEK || '1';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -84,7 +86,7 @@ const init = await rpc('initialize', { protocolVersion: '2024-11-05', capabiliti
 srv.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
 
 // --- 1. OPSTART
-// ⛔ FABLE (23/9): browser-mcp sender ~60 linjers vejledning med til klienten;
+// ⛔ REVIEW (23/9): browser-mcp sender ~60 linjers vejledning med til klienten;
 //    vi sendte nul, saa modellen laerte reglerne af afslag - ét ad gangen,
 //    midt i en opgave.
 const vejl = init.result?.instructions || '';
@@ -131,7 +133,7 @@ const skriv = await kald('computer_type', { text: 'e2e-tekst', app: BID });
 trin('haender', 'type --app lander stille', /pointer stayed/.test(skriv.tekst), skriv.tekst);
 const laes = await kald('computer_inspect', { app: BID });
 trin('haender', '...og teksten ankom', /e2e-tekst/.test(laes.tekst), laes.tekst.match(/TextField: [^\n]*/)?.[0] ?? 'ikke fundet');
-// ⛔ ASTRA, runde 1 (23/9): her stod `value:`, men vaerktoejet tager `text:`.
+// ⛔ REVIEW, runde 1 (23/9): her stod `value:`, men vaerktoejet tager `text:`.
 //    Proeven skrev altsaa ordet «undefined» i feltet og bestod alligevel,
 //    fordi den kun saa paa svarets flag. Nu skrives teksten, og feltet laeses.
 const sv = await kald('computer_set_value', { app: BID, role: 'AXTextField', text: 'sat-via-e2e' });

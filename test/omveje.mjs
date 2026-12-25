@@ -9,13 +9,19 @@
 import './ryd-op.mjs';
 import './egen-tilstand.mjs';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lavFalskHjaelper, lavFalskSpoerger } from './falsk-hjaelper.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// 22/12-2026 (SR2b, SENERE 62): computer_permissions spoerger hjaelperen. Uden den svarer attrappen helper-failed, og proeven
+// doede paa et JSON-nedbrud. Uden hjaelper er den umaalt - ikke bestaaet og ikke dumpet (samme opslag som falsk-hjaelper.mjs).
+if (![join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper'), join(ROOT, 'helper', '.build', 'release', 'cmcp-helper')].some(p => existsSync(p))) {
+  console.log('SPRUNGET OVER: ingen hjælper (mcp-server/vendor/cmcp-helper og helper/.build/release/cmcp-helper findes ikke) - omvejene er umaalt her');
+  process.exit(0);
+}
 const fails = [];
 const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? ' - ' + d : ''}`); if (!c) fails.push(l); };
 
@@ -24,9 +30,9 @@ const MED = join(ARB, 'med.json'), UDEN = join(ARB, 'uden.json');
 writeFileSync(MED, JSON.stringify({ permissions: { allow: [
   'Bash(osascript -e \' *)', 'mcp__browser-mcp__browser_click', 'mcp__browser-mcp__browser_fill', 'Bash(*)',
   'Bash(git status)', 'mcp__computer-mcp__computer_find', 'mcp__browser-mcp__browser_screenshot', 'Read(HEMMELIG-STI)',
-  // Runde 1 30/9 (Fable P5): skaller, fortolkere og en hel browser-server - stod i husets egne indstillinger.
+  // Runde 1 30/9 (review P5): skaller, fortolkere og en hel browser-server - stod i husets egne indstillinger.
   'Bash(bash *)', 'Bash(zsh *)', 'Bash(python3 *)', 'Bash(node -e \' *)', 'mcp__browser-mcp', 'Bash(npm test)',
-  // Runde 2 30/9 (Fable 1): root, fuld sti, programmer der koerer programmer, og de
+  // Runde 2 30/9 (review 1): root, fuld sti, programmer der koerer programmer, og de
   // automations-servere klienterne selv skibes med. Og det der IKKE er en omvej.
   'Bash(sudo *)', 'Bash(/bin/zsh *)', 'Bash(npx playwright *)', 'mcp__claude-in-chrome', 'mcp__computer-use__computer',
   'Bash(npx tsc:*)', 'mcp__computer-mcp',
@@ -65,10 +71,10 @@ check('2 en fri shell naevnes', regler.includes('Bash(*)'), regler.join(' | '));
 check('3 browser-klik og -udfyld naevnes', regler.includes('mcp__browser-mcp__browser_click') && regler.includes('mcp__browser-mcp__browser_fill'), regler.join(' | '));
 check('4 harmloese regler naevnes IKKE (git status, computer-mcp selv, et skaermbillede)',
       !regler.some(r => /git status|computer-mcp|screenshot/.test(r)), regler.join(' | '));
-check('4b skaller, fortolkere og en hel browser-server naevnes (Fable P5)',
+check('4b skaller, fortolkere og en hel browser-server naevnes (review P5)',
       ['Bash(bash *)', 'Bash(zsh *)', 'Bash(python3 *)', "Bash(node -e ' *)", 'mcp__browser-mcp'].every(r => regler.includes(r)), regler.join(' | '));
 check('4c ...men ikke «npm test»', !regler.includes('Bash(npm test)'), regler.join(' | '));
-check('4d root, fuld sti, npx playwright, Claude in Chrome og computer-use naevnes (Fable R2 1)',
+check('4d root, fuld sti, npx playwright, Claude in Chrome og computer-use naevnes (review R2 1)',
       ['Bash(sudo *)', 'Bash(/bin/zsh *)', 'Bash(npx playwright *)', 'mcp__claude-in-chrome', 'mcp__computer-use__computer'].every(r => regler.includes(r)), regler.join(' | '));
 check('4f praecise kommandoer (uden wildcard) naevnes IKKE - kun de der tillader hvad som helst',
       !regler.some(r => /node --check|ast\.parse|to activate|open -a Simulator|sudo pmset/.test(r)), regler.join(' | '));

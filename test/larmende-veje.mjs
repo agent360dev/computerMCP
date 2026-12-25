@@ -28,6 +28,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lavFalskSpoerger } from './falsk-hjaelper.mjs';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 process.env.CMCP_STATUS_IKON = '0';
@@ -297,7 +299,7 @@ check('8a en halvt udfoert skrivning staar i loggen som halv - ikke som intet',
       halve.some(d => d.partial.includes('moved')),
       halve.length ? JSON.stringify(halve[0].partial) : 'ingen `partial` i nogen fejl-linje');
 
-// 9. ⛔ FABLE (23/9): «hverken window-set, window-button eller quit baerer
+// 9. ⛔ REVIEW (23/9): «hverken window-set, window-button eller quit baerer
 //    took_screen» - og READMEen indroemmer det selv. Feltet er den ene af de
 //    to ting loggen findes for at kunne svare paa: tog handlingen skaermen?
 //    Tre skrivende veje svarede slet ikke paa spoergsmaalet.

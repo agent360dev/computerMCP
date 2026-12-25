@@ -39,10 +39,10 @@ const M = `CMCPVAULT${Date.now().toString(36).toUpperCase()}`;
 // Indholdets markoer staar KUN paa siden, aldrig i titlen: fanen og vinduet baerer sidens titel (metadata, ikke skjult - som for programmer).
 const I = `INDHOLD${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 
-// ⛔ R6 (Astra, MAALT med syntetiske svar): grunden «password manager page», skipped_password_pages og denied gives
+// ⛔ R6 (review, MAALT med syntetiske svar): grunden «password manager page», skipped_password_pages og denied gives
 //    pr. PROGRAM - et ANDET Chrome-vindue med en adgangskode-side kunne give proeven dens groenne svar.
 // ⛔ R7 (Opus O3/O4): «/password manager page/» ramte ogsaa ROLLE-grunden - nu matches vault-grundens PRAECISE form.
-// ⛔ R8 (Astra, MAALT ved genafspilning): en for- og efterkontrol beviser intet, naar et andet vindue er ulaeseligt
+// ⛔ R8 (review, MAALT ved genafspilning): en for- og efterkontrol beviser intet, naar et andet vindue er ulaeseligt
 //    foer og efter og laesbart imens. Nu baerer hjaelperens grunde procesnummeret (R9: «Google Chrome [pid N] (...)»,
 //    inspect-knuden «pid»), og ethvert signal skal komme fra PROEVENS Chrome-proces. For-/efterkontrollen er fjernet.
 const egenHel = (pid) => (g) => String(g).endsWith(`[pid ${pid}] (a password manager page - window blacked out whole)`);

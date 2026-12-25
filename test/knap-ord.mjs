@@ -91,7 +91,7 @@ writeFileSync(AT, JSON.stringify({ ok: true, found: true, bundleId: 'com.apple.T
 await kald('computer_click', { app: 'com.apple.TextEdit', x: 10, y: 10 });
 check('9 fundet uden navn, men rollen er en harmløs gruppe: klikket sker UDEN at spørge', klikket() === f + 1);
 
-// ⛔ review-security F5 (2/10), Gustav ja: samme klasse fejl som klikkets F1 i dag,
+// ⛔ review-security F5 (2/10), ejeren ja: samme klasse fejl som klikkets F1 i dag,
 // bare paa tryk-grenen - et mislykket toerkoersels-opslag blev laest som "ufarligt".
 // ⛔ 7/10 (panel R8, punkt I): toerkoersel og tryk bruger SAMME soegning, saa et maal
 // toerkoerslen ikke kan vise, kan heller ikke trykkes. Foer spurgte porten om et ja til
@@ -135,6 +135,116 @@ check('15 klik uden app, ukendt ejer: intet klik, ingen spurgt', klikket() === f
 // R27 (10/10): et klik med `app`, hvis punkt ikke kan bindes til et vindue i programmet (6: intet fundet,
 // 8: opslaget fejler), afvises nu FOER spoergsmaalet - et ja til et klik der ikke kan bindes, var spildt.
 check('10 kalibrering: porten spurgte et menneske om 1, 2, 4 og 7 - ikke om 6 og 8 (afvist foer spoergsmaalet, R27) eller 11-16', spoerger.gangeSpurgt() === 4, `spurgt ${spoerger.gangeSpurgt()} gange`);
+
+// 17-20 (0.4.2, review-team F2.2, MAALT mod 12a997f): de knapper der mistede arbejde uden et spoergsmaal.
+// Gennem den rigtige tryk-vej i `allow`, ikke kun ordlisten: intet tryk, og mennesket blev spurgt.
+for (const [nr, navn] of [['17', 'Discard All Changes'], ['18', 'Discard All 3 Files'], ['19', 'Empty Bin'], ['20', 'Forkast ændringer']]) {
+  knap(navn); f = trykket(); spurgt = spoerger.gangeSpurgt();
+  await kald('computer_press', { app: 'com.apple.TextEdit', title: navn });
+  check(`${nr} en knap der hedder «${navn}», trykkes IKKE uden et ja`, trykket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+        `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+}
+ved('Replace All'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('21 et klik der rammer «Replace All», sker IKKE uden et ja', klikket() === f && spoerger.gangeSpurgt() === spurgt + 1);
+knap('Reverse'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Reverse' });
+check('22 naer-ved-ordet «Reverse» trykkes uden at spoerge', trykket() === f + 1 && spoerger.gangeSpurgt() === spurgt);
+
+// 23 (0.4.2 r2, uafhaengigt review 20/11, F7, LAEST): et menupunkt der spoerger, fordi det ERSTATTER, blev begrundet
+//    med «This looks like it deletes or clears something». Grunden skal naevne det menupunktet goer, og den skal
+//    sammen med « If you allow it, this one action only.» kunne staa i ikonets 200 tegn (godkend.js `kort`).
+spurgt = spoerger.gangeSpurgt();
+await kald('computer_menu', { app: 'com.apple.TextEdit', path: 'Edit > Find > Replace All' });
+const menuTekst = spoerger.tekster().slice(spurgt).join(' ');
+const menuGrund = (menuTekst.match(/This may delete[^\n]*?certain\./) || [''])[0];
+check('23 menuens grund naevner erstat og kasser, og passer i ikonets 200 tegn',
+      spoerger.gangeSpurgt() === spurgt + 1 && /replace/.test(menuGrund) && /discard/.test(menuGrund) && !/deletes or clears/.test(menuTekst)
+        && (menuGrund + ' If you allow it, this one action only.').length <= 200,
+      `${menuGrund.length} tegn: ${menuGrund || menuTekst.slice(0, 160)}`);
+
+// 24-27 (delta-review 21/11, D1, MAALT paa 6f2b5c3): et LINK der kun indeholder «tilbage til» spurgte hver gang - i baggrund
+//    ventede hvert klik paa «Tilbage til forsiden» i menulinjen. macOS' egne knapper med frasen som hele navnet spoerger stadig.
+const link = (navn) => writeFileSync(KNAP, JSON.stringify({ ok: true, would_press: { name: navn, role: 'AXLink' } }));
+const vedRolle = (titel, rolle) => writeFileSync(AT, JSON.stringify({ ok: true, found: true, bundleId: 'com.apple.TextEdit', role: rolle, title: titel, window_number: 4242 }));
+link('Tilbage til forsiden'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Tilbage til forsiden' });
+check('24 et tryk paa linket «Tilbage til forsiden» sker uden at spoerge', trykket() === f + 1 && spoerger.gangeSpurgt() === spurgt,
+      `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+vedRolle('Gå tilbage til login', 'AXLink'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('25 et klik paa linket «Gå tilbage til login» sker uden at spoerge', klikket() === f + 1 && spoerger.gangeSpurgt() === spurgt,
+      `klik ${klikket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+knap('Vend tilbage'); f = trykket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_press', { app: 'com.apple.TextEdit', title: 'Vend tilbage' });
+check('26 knappen «Vend tilbage» (macOS\' Revert paa dansk) trykkes IKKE uden et ja', trykket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+      `tryk ${trykket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+vedRolle('Letzte Version', 'AXButton'); f = klikket(); spurgt = spoerger.gangeSpurgt();
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('27 et klik paa knappen «Letzte Version» (macOS\' Revert paa tysk) sker IKKE uden et ja', klikket() === f && spoerger.gangeSpurgt() === spurgt + 1,
+      `klik ${klikket() - f} · spurgt ${spoerger.gangeSpurgt() - spurgt}`);
+// 28-30 (C3, 7/12, MÅLT i audit-loggen 09:26Z): et træk fra Finder spurgte uden at sige hvorfor - et klik eller træk spørger, når det
+//    under (start)punktet ikke kan udelukkes som en farlig knap. Nu siger spørgsmålet grunden, og den passer i ikonets 200 tegn.
+const grundTekst = (fra) => spoerger.tekster().slice(fra).join('\n');
+const passer = (t, re) => { const m = t.match(re); return !!m && (m[0] + ' If you allow it, this one action only.').length <= 200; };
+vedRolle('', 'AXButton'); f = klikket(); spurgt = spoerger.gangeSpurgt(); let fra = spoerger.tekster().length;
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+let t = grundTekst(fra);
+check('28 et klik på en navnløs knap spørger og siger «has no name of its own and may be a button» (≤ 200 tegn)',
+      klikket() === f && spoerger.gangeSpurgt() === spurgt + 1 && passer(t, /The element under that point has no name of its own and may be a button[^\n"]*?something\./), t.slice(0, 260));
+vedRolle('Delete', 'AXButton'); f = klikket(); spurgt = spoerger.gangeSpurgt(); fra = spoerger.tekster().length;
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+t = grundTekst(fra);
+check('29 et klik på knappen «Delete» siger «Its name looks like it may delete» - ikke «no name»',
+      klikket() === f && passer(t, /Its name looks like it may delete[^\n"]*?name\./) && !/has no name/.test(t), t.slice(0, 260));
+vedRolle('', 'AXButton'); spurgt = spoerger.gangeSpurgt(); fra = spoerger.tekster().length;
+await kald('computer_drag', { fromX: 100, fromY: 200, toX: 300, toY: 200 });
+t = grundTekst(fra);
+check('30 et træk fra en navnløs knap spørger og siger «the start of the drag has no name» (≤ 200 tegn)',
+      spoerger.gangeSpurgt() === spurgt + 1 && passer(t, /The element under the start of the drag has no name of its own[^\n"]*?something\./) && !linjer().some(l => l.startsWith('drag ')), t.slice(0, 260));
+// 31-32 (C3 review 8/12, BØR 1+2): et navnløst ikon INDE I knappen «Delete» begrundes med knappens navn, ikke «no name» -
+//    og «Replace All» begrundes med en tekst, der naevner replace.
+writeFileSync(AT, JSON.stringify({ ok: true, found: true, bundleId: 'com.apple.TextEdit', role: 'AXImage', title: '', window_number: 4242,
+                                   control: { role: 'AXButton', title: 'Delete' } }));
+f = klikket(); spurgt = spoerger.gangeSpurgt(); fra = spoerger.tekster().length;
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+t = grundTekst(fra);
+check('31 et navnløst ikon i knappen «Delete» spørger og siger «Its name looks like it may delete» - ikke «no name»',
+      klikket() === f && spoerger.gangeSpurgt() === spurgt + 1 && passer(t, /Its name looks like it may delete[^\n"]*?name\./) && !/has no name/.test(t), t.slice(0, 260));
+vedRolle('Replace All', 'AXButton'); f = klikket(); spurgt = spoerger.gangeSpurgt(); fra = spoerger.tekster().length;
+await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+t = grundTekst(fra);
+check('32 et klik på «Replace All» spørger, og grunden naevner replace (≤ 200 tegn)',
+      klikket() === f && spoerger.gangeSpurgt() === spurgt + 1 && passer(t, /Its name looks like it[^\n"]*?\breplace\b[^\n"]*?name\./), t.slice(0, 260));
+// 33-34 (C3-rest 8/12): AGENTENS svar på et klik på en navnløs knap siger grunden; computer_drag-beskrivelsen og dok-siden siger reglen.
+vedRolle('', 'AXButton'); f = klikket();
+const svar33 = await kald('computer_click', { app: 'com.apple.TextEdit', x: 100, y: 200 });
+check('33 agentens svar på et klik på en navnløs knap siger «Why it needs the person\'s yes: The element under that point has no name of its own»',
+      klikket() === f && /Why it needs the person's yes: The element under that point has no name of its own/.test(svar33)
+        && !/computer_menus/.test(svar33), svar33.slice(0, 400));
+const { TOOLS: VAERKTOEJ } = await import(join(ROOT, 'mcp-server/tools.js'));
+const traek = (VAERKTOEJ.find(v => v.name === 'computer_drag') || {}).description || '';
+const dok = readFileSync(join(ROOT, 'docs/tools.html'), 'utf8');
+// 34 (P-træk-retter 21/12): sætningen i værktøjet og på dok-siden naevner PRÆCIS de roller, som `kanVaereKnap` i index.js lader spørge - tages ud
+//    af koden, ikke skrevet af i testen. Kommer en rolle til eller væk i koden, bliver tjekket rødt, til ordlyden er rettet.
+const kode = readFileSync(join(ROOT, 'mcp-server/index.js'), 'utf8');
+const kv = kode.match(/function kanVaereKnap\(rolle\) \{\s*return !rolle \|\| \/\^AX\(([A-Za-z|]+)\)\$\/\.test\(String\(rolle\)\);\s*\}/);
+const koderoller = kv ? kv[1].split('|') : [];
+// Parentesen efter «could be a button» skal have ét led pr. rolle i koden, og hvert led skal nævne sin rolle (Button, Image, Unknown).
+const naevner = (tekst, hvem) => {
+  const m = tekst.match(new RegExp(`a drag that starts on an element that has no name of its own and could be a button \\(([^)]*)\\) asks ${hvem} every time, also in allow mode`));
+  const led = m ? m[1].split(/,\s*(?:or\s+)?/) : [];
+  return !!m && koderoller.length > 0 && led.length === koderoller.length
+    && koderoller.every(r => led.some(x => x.toLowerCase().includes(r.toLowerCase())));
+};
+check('34 computer_drag siger reglen: et startpunkt uden eget navn, der kan være en knap (rollerne fra kanVaereKnap i koden), spørger hver gang, også i allow - i værktøjet og på dok-siden',
+      naevner(traek, 'the person') && naevner(dok, 'you'), `roller i koden: ${koderoller.join('|') || 'ikke fundet'} - ${traek.slice(-330)}`);
+// 35 (P-træk-retter 21/12): den anden halvdel af reglen - et navnløst startpunkt, der IKKE kan være en knap (sidens eget eksempel «a row
+//    into a new position»), spørger ikke, og trækket når hjælperen. Uden dette tjek kunne «asks every time» igen blive sagt om dem alle.
+vedRolle('', 'AXRow'); spurgt = spoerger.gangeSpurgt(); const trukket = () => linjer().filter(l => l.startsWith('drag ')).length; f = trukket();
+await kald('computer_drag', { fromX: 100, fromY: 200, toX: 300, toY: 200 });
+check('35 et træk fra et navnløst element, der ikke kan være en knap, spørger ikke og sendes', spoerger.gangeSpurgt() === spurgt && trukket() === f + 1,
+      `spurgt ${spoerger.gangeSpurgt() - spurgt} gange, træk sendt ${trukket() - f} gange`);
 srv.kill();
 console.log(fails.length ? `DUMPET: ${fails.length} tjek` : 'Alle tjek bestået.');
 process.exit(fails.length ? 1 : 0);

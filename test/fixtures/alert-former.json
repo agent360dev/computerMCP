@@ -1,0 +1,113 @@
+{
+ "_about": "One summary per form monitor.js (mcp-server/remote/monitor.js) writes, or has written (alerts.json keeps 50, so old wordings stay on the Mac). Made-up values: no real names, pids or session ids.",
+ "forms": [
+  {
+   "form": "unsigned-loosening",
+   "summary": "Someone tried to switch something on without the panel (unsigned control change ignored)"
+  },
+  {
+   "form": "refresh-reuse",
+   "summary": "A used refresh token came back, not as a repeat within its window - the connection was revoked (possible stolen token)"
+  },
+  {
+   "form": "refresh-reuse (monitor before 0.5.5, commit 7bee368)",
+   "summary": "A refresh token was used twice - the connection was revoked (possible stolen token)"
+  },
+  {
+   "form": "foreign-registration",
+   "summary": "A client tried to register with a callback address that is not allowed (not ChatGPT, Claude, or Claude Code on localhost)"
+  },
+  {
+   "form": "foreign-registration (monitor before 8d6554f)",
+   "summary": "A client from a non-ChatGPT address tried to register"
+  },
+  {
+   "form": "stop",
+   "summary": "Emergency STOP was pressed: remote access ended and credentials were deleted"
+  },
+  {
+   "form": "tamper",
+   "summary": "A terminal command aimed at the remote access controls was refused"
+  },
+  {
+   "form": "credential-file",
+   "summary": "A request to read a file that may hold credentials was refused"
+  },
+  {
+   "form": "password-manager",
+   "summary": "Computer MCP refused an action in a password manager or password field"
+  },
+  {
+   "form": "refusal-burst",
+   "summary": "5 or more remote requests were refused within 10 minutes"
+  },
+  {
+   "form": "call-burst-1m",
+   "summary": "More than 60 remote tool calls in one minute"
+  },
+  {
+   "form": "call-burst-10m",
+   "summary": "More than 300 remote tool calls in 10 minutes"
+  },
+  {
+   "form": "error-burst",
+   "summary": "10 or more gateway errors within 10 minutes"
+  },
+  {
+   "form": "denied-burst",
+   "summary": "Computer MCP denied 5 or more actions within 10 minutes"
+  },
+  {
+   "form": "remote-switch on",
+   "summary": "Remote access switched on"
+  },
+  {
+   "form": "remote-switch off",
+   "summary": "Remote access switched off"
+  },
+  {
+   "form": "session-twice",
+   "summary": "Two Claude Code processes share session ab12cd34 (api pid 101, web pid 202) - one is not the visible chat"
+  },
+  {
+   "form": "connection-approved read + execute",
+   "summary": "New connection approved: ChatGPT (read + execute)"
+  },
+  {
+   "form": "connection-approved read",
+   "summary": "New connection approved: Cursor (read)"
+  },
+  {
+   "form": "terminal-on, monitor before 0.5.5 (HH:MM:SS)",
+   "summary": "Terminal access switched on (on until 21:22:47)"
+  },
+  {
+   "form": "terminal-on, today",
+   "summary": "Terminal access switched on (on until 21:22)"
+  },
+  {
+   "form": "terminal-on, today, for a platform",
+   "summary": "Terminal access switched on (on for ChatGPT (a1b2c3d4) until 21:22)"
+  },
+  {
+   "form": "terminal-on, another day",
+   "summary": "Terminal access switched on (on until 22 Dec 09:05)"
+  },
+  {
+   "form": "terminal-on, another day, for a platform",
+   "summary": "Terminal access switched on (on for Claude Code (e5f6a7b8) until 3 Sept 10:00)"
+  },
+  {
+   "form": "terminal-on, until switched off",
+   "summary": "Terminal access switched on (on until switched off)"
+  },
+  {
+   "form": "terminal-on, until switched off, for a platform",
+   "summary": "Terminal access switched on (on for ChatGPT (a1b2c3d4) until switched off)"
+  },
+  {
+   "form": "risky-command",
+   "summary": "Risky terminal command: launchctl"
+  }
+ ]
+}

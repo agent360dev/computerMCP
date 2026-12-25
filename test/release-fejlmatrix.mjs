@@ -23,9 +23,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fails = [];
 const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? ' - ' + d : ''}`); if (!c) fails.push(l); };
 
+// Den SIDSTE ⛔-linje er det rigtige stop: release.sh skriver ogsaa ⛔-linjer, som ikke standser noget (23/12).
+const stopLinje = (s) => (s.ud.match(/⛔[^\n]*/g) || ['(ingen ⛔)']).at(-1).slice(0, 110);
+
 if (!existsSync(join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')) || !existsSync(join(ROOT, 'mcp-server', 'vendor', 'ComputerMCPStatus.app'))) {
   console.log('SPR. fejlmatricen - mcp-server/vendor/cmcp-helper eller ComputerMCPStatus.app mangler (koer scripts/build-release.sh); umaalt, ikke bestaaet');
   process.exit(0);
+}
+// release.sh stopper allerede i trin 1 paa en hjaelper, der ikke er universel - saa hver scenarie ville blive roed uden at
+// sige noget om udgivelsens fejlveje. Det siges her, og koerslen er umaalt (75), aldrig groen.
+const ARKS = (spawnSync('lipo', ['-archs', join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')], { encoding: 'utf8' }).stdout || '').trim().split(/\s+/);
+if (!['arm64', 'x86_64'].every(a => ARKS.includes(a))) {
+  console.log(`UMÅLT: fejlmatricen - mcp-server/vendor/cmcp-helper er ikke universel (har: ${ARKS.join(' ') || 'ukendt'}; kraever arm64 og x86_64). Koer scripts/build-release.sh.`);
+  process.exit(75);
 }
 const V = JSON.parse(readFileSync(join(ROOT, 'mcp-server', 'package.json'), 'utf8')).version;
 const GIT = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
@@ -100,12 +110,12 @@ esac`);
 // S1: GitHub svarer ikke paa CI-forespoergslen -> UKENDT, intet maerket.
 const s1 = scenarie('ci', { gh: { runList: 'exit 1' } });
 check('S1 gh fejler ved CI-tjek: stopper og siger UKENDT (ikke «ikke koert»)', s1.rc !== 0 && /UKENDT/.test(s1.ud) && !/har ikke koert/.test(s1.ud) && !s1.fjernTag,
-      (s1.ud.match(/⛔[^\n]*/) || ['(ingen ⛔)'])[0].slice(0, 100));
+      stopLinje(s1));
 
 // S2: ls-remote fejler (net) -> UKENDT, ikke «ledigt»; intet maerket.
 const s2 = scenarie('lsremote', { git: { lsRemoteFejl: 128 } });
 check('S2 ls-remote fejler: stopper og siger UKENDT, intet maerke', s2.rc !== 0 && /UKENDT, ikke ledigt/.test(s2.ud) && !s2.fjernTag && !/npm publish/.test(s2.kald),
-      (s2.ud.match(/⛔[^\n]*/) || ['(ingen ⛔)'])[0].slice(0, 100));
+      stopLinje(s2));
 
 // S3: publish lykkes, deprecate afbrydes (Ctrl-C under browserventetiden) -> ALDRIG «udgivelsen skete ikke».
 //    Et rigtigt Ctrl-C rammer hele procesgruppen: barnet doer AF signalet, og bash ogsaa
@@ -134,7 +144,6 @@ check('S5 alt groent: rc 0, maerke paa origin, raekkefoelgen release -> publish 
 check('S5 ...og npm pakkede netop den kvitterede hjaelper', s5.publishSha === FP_H, `${s5.publishSha.slice(0, 8)} mod ${FP_H.slice(0, 8)}`);
 
 // S7-S12 (Opus R18 R3 + R19 B1/B2): release.sh udgiver kun det, kvitteringen beviste - og det maales igen, hvor pakken dannes.
-const stopLinje = (s) => (s.ud.match(/⛔[^\n]*/) || ['(ingen ⛔)'])[0].slice(0, 110);
 const s7 = scenarie('laas-ikke-sat', { env: { FORVENTET_HJAELPER: '' } });
 check('S7 intet kvitteret fingeraftryk: stopper i trin 1, intet maerke, intet npm', s7.rc !== 0 && /fingeraftryk er ikke sat/.test(s7.ud) && !s7.fjernTag && !/npm publish/.test(s7.kald), stopLinje(s7));
 const s8 = scenarie('laas-anden', { foer: anden });

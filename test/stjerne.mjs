@@ -11,6 +11,7 @@ import { tmpdir, platform } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { visStjerne, configMappe, STJERNE_LINJE } from '../mcp-server/stjerne.js';
+import { lavFalskSpoerger } from './falsk-hjaelper.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fails = [];
@@ -118,6 +119,8 @@ function miljoe(home, ekstra = {}) {
     CMCP_STATUS_IKON: '0',
     CMCP_NO_PARENT_WATCH: '1',
     CMCP_MODE: 'readonly',
+    // Vagt 26: ingen proeve der starter serveren maa kunne vise en aegte dialog.
+    CMCP_OSASCRIPT: lavFalskSpoerger('udloeb', 'cmcp-stjerne-sp').sti,
     ...ekstra,
   };
   delete env.CI;

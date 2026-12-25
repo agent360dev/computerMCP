@@ -1,6 +1,6 @@
 // Vault-portens adresse-regel som ren funktion - uden Chrome, uden tilgaengelighed.
 //
-// ⛔ R4/R5 (Opus R4-9, Astra): claims-offline tjekkede kun at strengene STOD i kilden; en mutant der fjernede
+// ⛔ R4/R5 (Opus R4-9, review): claims-offline tjekkede kun at strengene STOD i kilden; en mutant der fjernede
 //    passwords.google.com fra listen overlevede alt. Her spoerges hjaelperen selv (`vault-url`) om hver adresse,
 //    begge veje: hver post paa listen SKAL genkendes, og grænsetilfaeldene maa IKKE.
 import { execFileSync } from 'node:child_process';
@@ -46,7 +46,7 @@ const ER_IKKE = [
   'chrome://settings/', 'chrome://newtab/', 'chrome-extension://abcdefghijklmnopabcdefghijklmnop/popup.html', 'about:blank',
   'https://www.google.com/search?q=1password', 'chrome://password-manager-ikke',
   'about:loginsx', 'extension://abcdefghijklmnopabcdefghijklmnop/x.html', 'moz-extension://nngceckbapebfimnlniiiahkandclblb/',
-  // R6 (Astra): graenser efter id og sti
+  // R6 (review): graenser efter id og sti
   'extension://nngceckbapebfimnlniiiahkandclblb.example/popup.html', 'https://keepersecurity.com/vaulting',
   'https://lastpass.com/vaultx/',
   // R9: normaliseringen udvider ikke reglen - velkomstsiden og en anden sti er stadig ikke hvaelvet

@@ -122,7 +122,7 @@ check('men en linje fra FOER laase-aeraen frikendes stadig', k.gamle >= 1,
     const l = fs.readFileSync(AUDIT_PATH, 'utf8').trim().split('\\n');
     fs.writeFileSync(AUDIT_PATH, l.slice(0, -2).join('\\n') + '\\n');
     const uden_hale = kaedenHolder();
-    // ⛔ ASTRA 23/9: det foerste anker gemte kun sidste fingeraftryk, og
+    // ⛔ REVIEW 23/9: det foerste anker gemte kun sidste fingeraftryk, og
     //    record() overskrev det ved hver skrivning. EET normalt kald mere
     //    gjorde sporet «helt» igen. Nu taeller ankeret linjer.
     for (let i = 0; i < 6; i++) record({ tool: 'computer_apps', outcome: 'ok', nr: 100 + i });
