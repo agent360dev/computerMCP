@@ -1,13 +1,11 @@
 # Computer MCP
 
-**A macOS MCP server that lets your agent use your Mac like you do:** it works in the windows behind yours, blacks out password fields before a screenshot exists, and waits for your yes before deleting or sending. Free, local, MIT · [computermcp.dev](https://computermcp.dev)
+**A macOS MCP server that lets your agent use your Mac like you do:** it works in the windows behind yours, blacks out native and Chrome password fields before a screenshot exists, and asks for your yes before actions it recognises as deleting or sending. Free, local, MIT · [computermcp.dev](https://computermcp.dev)
 
 [![npm version](https://img.shields.io/npm/v/@agent360/computer-mcp)](https://www.npmjs.com/package/@agent360/computer-mcp)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple&logoColor=white)](#what-it-does-not-do)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/agent360dev/computerMCP/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/agent360dev/computerMCP)](https://github.com/agent360dev/computerMCP)
-
-A 22-second screen recording of agents working behind the front window: [docs/hero-10.mp4](https://github.com/agent360dev/computerMCP/blob/main/docs/hero-10.mp4).
 
 ⭐ If it works for you, a [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
 
@@ -15,13 +13,17 @@ The first time the server runs it prints that once, to stderr, and writes a loca
 
 ## Install
 
+You need macOS 14 or later and Node.js 18 or later.
+
 Claude Code:
 
 ```bash
 claude mcp add computer -- npx -y @agent360/computer-mcp
 ```
 
-No account and no API key. The package ships a universal binary for Apple silicon and Intel. It is ad-hoc signed, not notarized, so Gatekeeper may ask the first time. Grant **System Settings → Privacy & Security → Accessibility** and **Screen Recording** to whichever app the system dialog names. What has actually been measured is under [Permissions](#permissions).
+No account and no API key. The package ships a universal binary for Apple silicon and Intel. It is ad-hoc signed, not notarized, so Gatekeeper may ask the first time. Under **System Settings → Privacy & Security → Accessibility**, switch on the app that starts the server (your terminal, Claude Desktop, Cursor …), and add it with **+** if it is not on the list; do the same under **Screen Recording**. What has actually been measured is under [Permissions](#permissions). On macOS 27.3 or later the list has a new name. See [the steps for macOS 27.3](#permissions).
+
+**Try this first** (default mode), after `computer_permissions`: *"Open TextEdit in the background, make a new document and write hello in it."*
 
 <details>
 <summary>Cursor, VS Code, Codex, and the Claude Code plugin</summary>
@@ -51,7 +53,7 @@ Or, inside Claude Code, as a plugin pinned to the version on npm:
 
 ## How it compares
 
-[Peekaboo](https://github.com/steipete/Peekaboo) is a macOS CLI and menu-bar app for screen capture, accessibility inspection, and native UI automation, and it can expose that toolset to MCP clients. Its README says the released CLI and app require macOS 15 or later, and that targeted typed input can stay in the background when it can resolve the process. Computer MCP is only the MCP server (no model of its own), runs on macOS 14+, works in the windows behind yours, blacks out password fields before a screenshot file exists, and waits for a yes before deleting or sending.
+[Peekaboo](https://github.com/steipete/Peekaboo) is a macOS CLI and menu-bar app for screen capture, accessibility inspection, and native UI automation, and it can expose that toolset to MCP clients. Its README says the released CLI and app require macOS 15 or later, and that targeted typed input can stay in the background when it can resolve the process. Computer MCP is only the MCP server (no model of its own), runs on macOS 14+, works in the windows behind yours, blacks out native and Chrome password fields before a screenshot file exists, and asks for a yes before actions it recognises as deleting or sending.
 
 [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP) is a terminal and filesystem MCP server: long-running commands, process control, and file editing. Its README says the guardrails are not a sandbox, and that terminal commands can still reach files outside the allowed directories. Computer MCP does not run a shell and does not offer arbitrary file access. It drives the apps already on the Mac.
 
@@ -79,7 +81,7 @@ The rest of this file is the reference: behaviour, the three gates, every tool, 
   to the shared log take a short file lock, so two servers cannot break the
   chain between them.
 - **It will not go near your passwords.** Keychain, 1Password and eight others
-  are refused in the default mode (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), and password fields are blacked out while the
+  are refused in the default mode (in the foreground - while an agent has the screen, or with `CMCP_BACKGROUND=0` - they ask every time), and native and Chrome password fields are blacked out while the
   screenshot is still in memory. A screen recording leaves password managers
   out, but does not black out password fields.
 - **You can read back what it did.** Every call lands in an append-only log,
@@ -235,12 +237,16 @@ Grant two macOS permissions: **System Settings → Privacy & Security →
 Accessibility**, and the same under **Screen Recording**. Ask your agent to call
 `computer_permissions` and it will tell you what is still missing.
 
-**Which app do you grant them to?** macOS attributes these to the *responsible
-process*, and which process that is depends on how you launched the server. Run
-from a terminal, it is usually the terminal. Run by an MCP client over `npx`, it
-may be the client instead. The honest answer is: grant it to whichever app the
-system dialog names, and if no dialog appears, start with the app that launched
-the client and check `computer_permissions` again.
+**Which app do you grant them to?** The one that starts the server: your terminal,
+Claude Desktop, Cursor and so on. Under **Accessibility**, switch that app on, and
+add it with **+** if it is not on the list. Do not wait for a dialog: the server
+checks Accessibility without asking macOS to show one. Add the same app under
+**Screen Recording** (newer macOS calls it Screen & System Audio Recording),
+restart it, and check `computer_permissions` again.
+
+**macOS 27.3 or later:** the list is called **System & App Protection Override**. Open System Settings > Privacy & Security > System & App Protection Override, click +, choose the app, then choose **Override System Protections** (Apple's guide says **Bypass System Protections**) and confirm the warnings with your password. Do not pick **Choose Apps**: Computer MCP would then only reach the apps you picked. On macOS 27.0 to 27.2 the list is called **Device Control and Data Access**. A permission you gave before the update stays in place.
+
+These steps follow [Anthropic's](https://code.claude.com/docs/en/computer-use) and [Apple's](https://support.apple.com/en-us/149699) guides, read on 25 December 2026. We have not run them on a Mac with macOS 27.3 yet.
 
 > **Untested, and we would rather say so:** we have not yet measured this from a
 > clean machine with permissions reset, so we cannot tell you with certainty

@@ -4,7 +4,7 @@
 // Maaler KUN det, B1 selv leverer paa de fem flader (+ npm-README'en, som er afledt af README):
 //   .github/ISSUE_TEMPLATE/idea.yml    - den ENE feature-request-skabelon (udvidet, ingen ny ved siden af)
 //   .github/ISSUE_TEMPLATE/bug.yml     - bevarer sine felter, faar ét nyt, peger paa ønskeformularen
-//   .github/ISSUE_TEMPLATE/config.yml  - peger paa Discussions OG sikkerhedsvejen (og ønskelisten)
+//   .github/ISSUE_TEMPLATE/config.yml  - peger på sikkerhedsvejen og ønskelisten; IKKE på Discussions, som er slået fra på repoet (404 målt 24/12)
 //   CONTRIBUTING.md, README.md         - hver en kort sektion «Help us»: fejl, ønsker, en stjerne
 //   mcp-server/README.md               - npm-README'en = README med claims-45's to omskrivninger
 //
@@ -346,7 +346,7 @@ check('A3', 'idea.yml er ønskeformularen: «Feature request», label enhancemen
   return p;
 });
 
-check('A4', 'idea.yml spørger efter MCP-klient og version (valgfrie), og peger på søgning og Discussions', () => {
+check('A4', 'idea.yml spørger efter MCP-klient og version (valgfrie), peger på søgning og ikke på Discussions (slået fra på repoet)', () => {
   if (!idea.doc) return idea.fejl;
   const d = idea.doc; const p = [];
   const klient = felt(d, 'client');
@@ -362,7 +362,7 @@ check('A4', 'idea.yml spørger efter MCP-klient og version (valgfrie), og peger 
     if (v.validations?.required === true) p.push('versions må ikke være påkrævet i ønskeformularen');
   }
   const md = markdownTekst(d);
-  if (!md.includes(`${REPO}/discussions`)) p.push(`teksten skal pege på ${REPO}/discussions`);
+  if (/discussions/i.test(md)) p.push('teksten må ikke pege på Discussions: det er slået fra på repoet, så linket er dødt');
   if (!md.includes(`${REPO}/issues`)) p.push(`teksten skal bede om at søge i ${REPO}/issues først`);
   return p;
 });
@@ -384,7 +384,7 @@ check('A5', 'bug.yml: gamle felter bevaret, nyt valgfrit felt «flagged», peger
   return p;
 });
 
-check('A6', 'config.yml: tomme issues tilladt, Discussions + sikkerhedsvejen + ønskelisten', () => {
+check('A6', 'config.yml: tomme issues tilladt, sikkerhedsvejen + ønskelisten, og ikke Discussions (slået fra på repoet)', () => {
   const t = laes(`${TEMPLATE_DIR}/config.yml`);
   if (t === null) return ['config.yml findes ikke'];
   let d; try { d = parseYaml(t); } catch (e) { return [`config.yml kan ikke laeses (${e.message})`]; }
@@ -396,7 +396,8 @@ check('A6', 'config.yml: tomme issues tilladt, Discussions + sikkerhedsvejen + �
     if (!l || !/^https:\/\/[^\s]+$/.test(String(l.url ?? ''))) p.push(`contact_links[${n}].url skal være en https-adresse`);
   }
   const urls = links.map(l => l?.url);
-  for (const u of [`${REPO}/discussions`, `${REPO}/security/advisories/new`, `${REPO}/blob/main/WISHLIST.md`]) if (!urls.includes(u)) p.push(`contact_links skal pege på ${u}`);
+  for (const u of [`${REPO}/security/advisories/new`, `${REPO}/blob/main/WISHLIST.md`]) if (!urls.includes(u)) p.push(`contact_links skal pege på ${u}`);
+  if (/discussions/i.test(t)) p.push('config.yml må ikke pege på Discussions: det er slået fra på repoet, så linket er dødt');
   if (new Set(urls).size !== urls.length) p.push('to contact_links har samme adresse');
   return p;
 });

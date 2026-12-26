@@ -137,7 +137,7 @@ if (!/^\d+\.\d+\.\d+$/.test(PLUGIN_VERSION || '')) opsaetning('plugin.json har i
 // fe0eb84 «release: 0.4.1 er udgivet» (28/11). Git-maerket v0.4.1 staar paa f0ccef5 (README-commit 26/11) og er IKKE udgivelsesdatoen,
 // saa maerket bruges ikke. En ny version skal tilfoejes her i samme commit, som flytter dens dato ind paa forsiden;
 // er versionen ukendt, kraeves kun en rigtig dato der ikke ligger efter lastmod.
-const UDGIVET = { '0.4.1': '2026-11-28' };
+const UDGIVET = { '0.4.1': '2026-11-28', '0.5.0': '2026-12-26' };
 const udgivelsesdato = (v) => UDGIVET[v] || null;
 for (const s of BASE_SIDER) if (!fileFinder(s)) opsaetning(`siden docs/${s} findes ikke i træet - delen forventer de 24 sider fra samlegrenen`);
 

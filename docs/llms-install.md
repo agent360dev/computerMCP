@@ -15,11 +15,13 @@ no network calls of its own.
 <!-- FORBEHOLD -->
 <!-- /FORBEHOLD -->
 
-The design premise is that it is safe to leave running: password fields are blacked out in memory
+The design premise is that it is safe to leave running: native and Chrome password fields are blacked out in memory
 before a screenshot is written to disk, writes go through a consent gate, and
 every action lands in a log the server only appends to - every line carries a fingerprint of itself and the one before it, so a removed or edited line breaks the chain and says where. It never stores typed text in clear.
 
 ## Step 1 - register the server with the client
+
+The user needs macOS 14 or later and Node.js 18 or later.
 
 Claude Code:
 
@@ -83,8 +85,14 @@ the user can see the tool list before granting anything.
 **Which app do they grant them to?** macOS attributes these to the *responsible
 process*, which depends on how the server was launched. Run from a terminal it is
 usually the terminal; launched by an MCP client over `npx` it may be the client.
-Tell them honestly: grant it to whichever app the system dialog names, and if no
-dialog appears, start with the app that launched the client.
+Tell them: it is the app that starts the server (their terminal, Claude Desktop,
+Cursor and so on). Under Accessibility they switch that app on, and add it with `+`
+if it is not on the list. They should not wait for a dialog: the server checks
+Accessibility without asking macOS to show one. Then the same app under Screen
+Recording (newer macOS calls it Screen & System Audio Recording), and a restart of
+that app.
+
+**macOS 27.3 or later:** the list is called **System & App Protection Override**. Open System Settings > Privacy & Security > System & App Protection Override, click +, choose the app, then choose **Override System Protections** (Apple's guide says **Bypass System Protections**) and confirm the warnings with your password. Do not pick **Choose Apps**: Computer MCP would then only reach the apps you picked. On macOS 27.0 to 27.2 the list is called **Device Control and Data Access**. A permission you gave before the update stays in place. These steps follow Anthropic's and Apple's guides; we have not run them on macOS 27.3 yet, so tell the person if the screens look different.
 
 ## Step 4 - verify, do not assume
 

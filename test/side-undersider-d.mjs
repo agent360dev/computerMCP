@@ -322,7 +322,7 @@ const FORBUDTE_TEKSTER = [
   [/\byesterday\b/i, 'relativ tid («yesterday»)'],
   [/not released yet/i, '«not released yet»'],
   [/coming soon/i, '«coming soon»'],
-  [/0\.5\.0/, 'lofte om version 0.5.0 (udgivet er 0.4.1)'],
+  [/0\.5\.1|0\.6\.0/, 'lofte om en version efter 0.5.0 (udgivet er 0.5.0)'],
 ];
 const SPORING = /gtag\(|googletagmanager|google-analytics|\bga\(|plausible\.io|matomo|hotjar|fbq\(|document\.cookie|segment\.com|clarity\.ms/i;
 

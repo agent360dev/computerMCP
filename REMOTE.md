@@ -72,6 +72,8 @@ default; `"language": "da"` in `~/.local/state/computer-mcp/remote/config.json` 
 installed (otherwise it says «The whiteboard is not installed»), and starts the gateway when
 you switch **Remote access** on; the `computer_permissions` tool says the same to ChatGPT.
 
+On macOS 27.3 or later the list has a new name. See [the steps for macOS 27.3](https://computermcp.dev/troubleshooting.html#macos-27-3).
+
 **Tunnel.** Out of the box a *quick* tunnel is used: no account, but a new `*.trycloudflare.com`
 address at every start, so ChatGPT has to be re-pointed each time. For daily use, make a named tunnel
 on a domain you have in Cloudflare (in the Cloudflare dashboard: create a tunnel, give it a public hostname such as

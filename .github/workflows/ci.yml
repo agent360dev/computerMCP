@@ -122,7 +122,7 @@ jobs:
       #    hele rakken tager faa sekunder. Hver proeves output holdes ude af loggen, medmindre den bliver roed.
       - name: Sidernes proever
         run: |
-          for t in bidrag-flader side-seo-a side-seo-b side-seo-c side-seo-d side-seo-e brand-navne side-design side-undersider-a side-undersider-b side-undersider-c side-undersider-d side-installsider side-sammenligning side-fjern-server side-alle-naas side-remote claims-sider sync-tal-andres-tal; do
+          for t in bidrag-flader side-seo-a side-seo-b side-seo-c side-seo-d side-seo-e brand-navne side-design side-undersider-a side-undersider-b side-undersider-c side-undersider-d side-installsider side-sammenligning side-fjern-server side-alle-naas side-remote side-macos-27-3 claims-sider sync-tal-andres-tal; do
             if ! node "test/$t.mjs" > "$RUNNER_TEMP/$t.log" 2>&1; then
               cat "$RUNNER_TEMP/$t.log"
               echo "::error::test/$t.mjs er roed"

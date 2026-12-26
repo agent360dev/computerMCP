@@ -205,6 +205,11 @@ main.wrap>*:not(.subhero){max-width:820px}
 <h2>Permission denied, but you granted permission</h2>
 <p class="sym">"Accessibility access missing" even though the checkbox is on.</p>
 <p>macOS grants these permissions to the <em>application that runs the process</em>, not to the package. That is your terminal, or your editor, or whatever launched the MCP client. Granting it to something else, or to a second terminal you no longer use, changes nothing.</p>
+<p>To add it: open System Settings &rarr; Privacy &amp; Security &rarr; Accessibility and switch that app on; if it is not on the list, add it with <b>+</b>. Do not wait for a dialog: the server checks Accessibility without asking macOS to show one. Screen Recording has its own list on the same page (newer macOS calls it Screen &amp; System Audio Recording); add the same app there.</p>
+<div class="box" id="macos-27-3">
+<p><b>macOS 27.3 or later:</b> the list is called <b>System &amp; App Protection Override</b>. Open System Settings &gt; Privacy &amp; Security &gt; System &amp; App Protection Override, click +, choose the app, then choose <b>Override System Protections</b> (Apple's guide says <b>Bypass System Protections</b>) and confirm the warnings with your password. Do not pick <b>Choose Apps</b>: Computer MCP would then only reach the apps you picked. On macOS 27.0 to 27.2 the list is called <b>Device Control and Data Access</b>. A permission you gave before the update stays in place.</p>
+<p>These steps follow <a href="https://code.claude.com/docs/en/computer-use">Anthropic's</a> and <a href="https://support.apple.com/en-us/149699">Apple's</a> guides, read on 25 December 2026. We have not run them on a Mac with macOS 27.3 yet.</p>
+</div>
 <div class="box"><p>Call <code>computer_permissions</code> first. It reports both permissions as booleans and names what to do. Then restart the host app: the permission is read at launch, so a running process keeps the answer it started with.</p></div>
 
 <h2>Zero secure fields found</h2>

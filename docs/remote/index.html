@@ -289,7 +289,8 @@ open "/Applications/Computer MCP Remote.app"</code></pre>
     <p>Keep the app in <code>/Applications</code>. The panel's <b>Fix</b> button for a permission works from the copy there.</p></li>
   <li><b>Give the two macOS permissions.</b>
     <p>Open the panel's <b>Permissions</b> page. It shows Accessibility and Screen &amp; System Audio Recording as measured. A permission that is missing gets a button: <b>Grant access</b>, <b>Fix</b> or <b>Restart the panel</b>. Fix is for a permission that was given to an older build: the old entry is removed for this app, after a confirmation, and macOS asks again.</p>
-    <p>macOS asks about the panel app, because the screen tools run under it.</p></li>
+    <p>macOS asks about the panel app, because the screen tools run under it.</p>
+    <p>On macOS 27.3 or later the list has a new name. See <a href="/troubleshooting.html#macos-27-3">the steps for macOS 27.3</a>.</p></li>
 </ol>
 <div class="box warn">
 <p><b>The app remembers three paths.</b> <code>build.sh</code> writes the full path of the Node binary, of <code>mcp-server/remote/cli.js</code> and of the whiteboard starter into the app. If you move the clone, or that Node binary goes away (a version manager can do that), the panel says «The app does not know where node or the gateway script is. Rebuild it with remote-panel/build.sh.» Build and copy the app again.</p>

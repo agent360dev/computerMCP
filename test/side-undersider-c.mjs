@@ -303,13 +303,16 @@ const TEKST_AFTRYK = {
   // 22/12-2026 (PC): uninstall +25 ord (1510 -> 1535): listen, slutafsnittet og FAQ'en naevner .star-hint-markoeren (fuld-review c, F2)
   // 22/12-2026 (SR4): uninstall +11 ord (1535 -> 1546): trinnet hedder «Delete what it wrote», og trinlisten og FAQ'en giver sletlinjen for .star-hint-markoeren (SENERE 63, 69)
   // 23/12-2026 (fg050): install-codex, -copilot, -vscode +3 ord (saetningen om JSON-blokken peger nu paa Cursor-siden); uninstall +137 ord (Remotes hooks og mod fjernes foerst)
-  'install-codex': { ord: 1580, sha: 'a2b65e7fd2b6b9d49e471e1b71d0677839c599e7f53349e4dc98ebe6418209f1' },
-  'install-copilot': { ord: 1613, sha: 'bbdba33fa773534a0df54effb7824949da4928548a239e1acc881f2aaa7f4409' },
-  'install-cursor': { ord: 1588, sha: '97ebce29588d9a597f02205b6b0ae4efe1e7862bddfa252233fddf7d3fa9aebd' },
-  'install-vscode': { ord: 1571, sha: 'a641a1f2d8437d2516276607dcccc6b5aadf6e981833a4d68b962beb6fc96181' },
+  // 25/12-2026 (0.5.0): kodeordsfelter staar nu som «native and Chrome», og FAQ'en naevner Safari og Firefox
+  // 25/12-2026: install-codex, -copilot, -cursor, -vscode: Node-kravet i indledningen, tilladelsesvejledningen uden «dialog names» (Permissions.swift, prompt: false) og «Try this first»
+  // 25/12-2026 (macOS 27.3): install-codex, -copilot, -cursor, -vscode og uninstall +18 ord: den korte note med link til #macos-27-3
+  'install-codex': { ord: 1672, sha: 'b24836e6716a5290a2558a4f2d45078a8b35dc9343e2008773f3d532b9c45767' },
+  'install-copilot': { ord: 1705, sha: '7f0ffa024f313e16741f9f767fd158848eba4b070cfeeac84e5904c7942851b8' },
+  'install-cursor': { ord: 1674, sha: 'ecb6e8decad11a2d3128eb8059636ec30b8cbb4a0344e486c3fc70d35d82b653' },
+  'install-vscode': { ord: 1657, sha: '37df27eb1b74868de85dbbe5ac2c9c714d55ffd8f14c8d772e1a3247841cf657' },
   // 22/12-2026 (SENERE 48): uninstall-sidens grep-kommando faar --exclude=package-lock.json (1 ord mere), saa raekken ikke drukner i lock-filens 135 adresser
   // 23/12-2026 (saml-w): samme rettelse oven paa 0.5.0's Remote-afsnit, derfor 1 ord mere end 0.5.0-linjens 1683
-  'uninstall': { ord: 1684, sha: 'c95922662e15a259b8a2318cb74e82a0aa6e60deca92dcf33e8374a4bf795978' },
+  'uninstall': { ord: 1702, sha: 'd834b0be32704847457408195c94eef93701c056acee37abfa255007eb2323d5' },
   'when-not-to-use': { ord: 1411, sha: '47605f5d36234856184a25490d293122d41ebb2a01991aa268876f48709811a8' },
 };
 for (const [slug, { rel, html }] of Object.entries(sider)) {

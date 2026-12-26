@@ -50,7 +50,7 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 .cmp-rel a:hover{border-color:var(--blue)}
 @media (max-width:560px){.cmp-table{font-size:14px}.cmp-table th,.cmp-table td{padding:8px 10px}}
 </style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://computermcp.dev/compare/"},{"@type":"ListItem","position":3,"name":"Claude computer use and MCP","item":"https://computermcp.dev/compare/claude-computer-use/"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude computer use or Computer MCP: one session or many","description":"Claude Code has built-in computer use. Computer MCP is a standalone MCP server for any client, with several sessions at once. Measured 22 December 2026.","url":"https://computermcp.dev/compare/claude-computer-use/","inLanguage":"en","datePublished":"2026-12-21","dateModified":"2026-12-22","mainEntityOfPage":"https://computermcp.dev/compare/claude-computer-use/","author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use Computer MCP in Claude Code instead of the built-in computer use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Computer MCP runs as an ordinary MCP server, and claude mcp add computer -- npx -y @agent360/computer-mcp adds it to Claude Code (README, version 0.4.1, measured 22 December 2026)."}},{"@type":"Question","name":"Can several Claude Code sessions use my Mac at once?","acceptedAnswer":{"@type":"Answer","text":"The built-in computer use allows only one session at a time (Claude Code documentation, measured 22 December 2026). Computer MCP 0.4.1 states that it has no session lock, so several can run at once (README, measured 22 December 2026)."}},{"@type":"Question","name":"Which plans include Claude computer use?","acceptedAnswer":{"@type":"Answer","text":"The documentation lists Pro, Max, and Ultra plans, with a public beta for Team and Enterprise (measured 22 December 2026). Computer MCP is free and MIT-licensed, with no account and no API key."}},{"@type":"Question","name":"Does Claude computer use work in non-interactive mode?","acceptedAnswer":{"@type":"Answer","text":"The documentation says it is not available in non-interactive mode with the -p flag (Claude Code documentation, measured 22 December 2026)."}}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://computermcp.dev/compare/"},{"@type":"ListItem","position":3,"name":"Claude computer use and MCP","item":"https://computermcp.dev/compare/claude-computer-use/"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude computer use or Computer MCP: one session or many","description":"Claude Code has built-in computer use. Computer MCP is a standalone MCP server for any client, with several sessions at once. Measured 22 December 2026.","url":"https://computermcp.dev/compare/claude-computer-use/","inLanguage":"en","datePublished":"2026-12-21","dateModified":"2026-12-26","mainEntityOfPage":"https://computermcp.dev/compare/claude-computer-use/","author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use Computer MCP in Claude Code instead of the built-in computer use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Computer MCP runs as an ordinary MCP server, and claude mcp add computer -- npx -y @agent360/computer-mcp adds it to Claude Code (README, version 0.5.0, measured 26 December 2026)."}},{"@type":"Question","name":"Can several Claude Code sessions use my Mac at once?","acceptedAnswer":{"@type":"Answer","text":"The built-in computer use allows only one session at a time (Claude Code documentation, measured 22 December 2026). Computer MCP 0.5.0 states that it has no session lock, so several can run at once (README, measured 26 December 2026)."}},{"@type":"Question","name":"Which plans include Claude computer use?","acceptedAnswer":{"@type":"Answer","text":"The documentation lists Pro, Max, and Ultra plans, with a public beta for Team and Enterprise (measured 22 December 2026). Computer MCP is free and MIT-licensed, with no account and no API key."}},{"@type":"Question","name":"Does Claude computer use work in non-interactive mode?","acceptedAnswer":{"@type":"Answer","text":"The documentation says it is not available in non-interactive mode with the -p flag (Claude Code documentation, measured 22 December 2026)."}}]}]</script>
 </head>
 <body>
 <!-- NAV -->
@@ -116,8 +116,8 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <main id="main" class="wrap cmp">
 <p class="cmp-crumb"><a href="/">Computer MCP</a> / <a href="/compare/">Compare</a> / Claude computer use and MCP</p>
 <h1>Claude computer use or Computer MCP: one session or many</h1>
-<p class="cmp-lede">Claude Code documents computer use as a built-in MCP server called computer-use. Computer MCP is a standalone MCP server, version 0.4.1, that works in any MCP client, Claude Code included. The facts about Claude come from the Anthropic documentation, measured 22 December 2026.</p>
-<p class="cmp-note">Computer MCP is made by Agent360, and Agent360 wrote this page, so read it with that in mind. We have not benchmarked any of the projects compared here. The page states only facts you can check at the linked source, each with the date we read it: measured 22 December 2026.</p>
+<p class="cmp-lede">Claude Code documents computer use as a built-in MCP server called computer-use. Computer MCP is a standalone MCP server, version 0.5.0, that works in any MCP client, Claude Code included. The facts about Claude come from the Anthropic documentation, measured 22 December 2026.</p>
+<p class="cmp-note">Computer MCP is made by Agent360, and Agent360 wrote this page, so read it with that in mind. We have not benchmarked any of the projects compared here. The page states only facts you can check at the linked source, each with the date we read it: measured 22 December 2026 for the other projects.</p>
 <ol class="cmp-toc">
   <li><a href="#claude-code">Claude Code</a></li>
   <li><a href="#desktop">Desktop app</a></li>
@@ -164,17 +164,17 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <section>
 <h2 id="compare">Claude computer use and Computer MCP side by side</h2>
 <p>Claude computer use is built into Claude's own apps, and Computer MCP is a separate server for any client. The biggest practical difference is how many sessions can use your Mac at once (measured 22 December 2026).</p>
-<div class="cmp-scroll" role="region" tabindex="0" aria-label="Claude computer use and Computer MCP 0.4.1 side by side, measured 22 December 2026">
+<div class="cmp-scroll" role="region" tabindex="0" aria-label="Claude computer use (measured 22 December 2026) and Computer MCP 0.5.0 (measured 26 December 2026) side by side">
   <table class="cmp-table cmp-compare">
-    <caption>Claude computer use and Computer MCP 0.4.1 side by side, measured 22 December 2026</caption>
-    <thead><tr><th scope="col">Question</th><th scope="col">Claude computer use</th><th scope="col">Computer MCP 0.4.1</th></tr></thead>
+    <caption>Claude computer use (measured 22 December 2026) and Computer MCP 0.5.0 (measured 26 December 2026) side by side</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Claude computer use</th><th scope="col">Computer MCP 0.5.0</th></tr></thead>
     <tbody>
     <tr><th scope="row">What it is</th><td>A built-in MCP server in Claude Code; also available in the Code tab of the Claude desktop app</td><td>A standalone MCP server from npm for any MCP client</td></tr>
     <tr><th scope="row">Sessions at once</th><td>Only one session at a time can use your computer</td><td>Several can run at once; no session lock</td></tr>
     <tr><th scope="row">macOS version</th><td>macOS 14 or later for the CLI</td><td>macOS 14 or later</td></tr>
     <tr><th scope="row">Systems</th><td>CLI: macOS; desktop Code tab: macOS and Windows</td><td>macOS only</td></tr>
     <tr><th scope="row">Plans</th><td>Pro, Max, and Ultra; public beta for Team and Enterprise</td><td>Free and MIT-licensed; no account, no API key</td></tr>
-    <tr><th scope="row">Approvals</th><td>Per app, per session</td><td>A yes before anything is deleted or sent; password managers refused in the default mode</td></tr>
+    <tr><th scope="row">Approvals</th><td>Per app, per session</td><td>A yes for menu items and buttons named like delete, and before sending in the chat and mail apps it recognises; password managers refused in the default mode</td></tr>
     <tr><th scope="row">Install</th><td>Built in</td><td><code>claude mcp add computer -- npx -y @agent360/computer-mcp</code></td></tr>
     </tbody>
   </table>
@@ -187,13 +187,13 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
   <li>You want computer use with nothing to install. It is built into Claude Code and the Claude desktop app (documentation, measured 22 December 2026); Computer MCP is a separate install.</li>
   <li>You work on Windows. The Code tab in the desktop app lists Windows (measured 22 December 2026); Computer MCP is macOS only.</li>
   <li>You do not use an MCP client. Computer MCP has no model of its own and needs a client such as Claude Code (measured 22 December 2026).</li>
-  <li>Your app draws its own controls on a canvas. Computer MCP's README lists canvas-drawing apps as a blind spot (version 0.4.1).</li>
+  <li>Your app draws its own controls on a canvas. Computer MCP's README lists canvas-drawing apps as a blind spot (version 0.5.0).</li>
 </ul>
 </section>
 
 <section>
 <h2 id="install">Add Computer MCP to Claude Code</h2>
-<p>Computer MCP 0.4.1 is the latest version on npm, measured 22 December 2026. In Claude Code, one command adds it:</p>
+<p>Computer MCP 0.5.0 is the latest version on npm, measured 26 December 2026. In Claude Code, one command adds it:</p>
 <pre><code>claude mcp add computer -- npx -y @agent360/computer-mcp</code></pre>
 <p>The <a href="/docs/install-claude-code/">Claude Code guide</a> has the step-by-step version (measured 22 December 2026). Other clients use the same server:</p>
 <div class="cmp-rel"><a href="/docs/install-claude-code/">Claude Code</a><a href="/docs/install-claude-desktop/">Claude Desktop</a><a href="/docs/install-codex/">Codex</a><a href="/docs/install-copilot/">Copilot</a><a href="/docs/install-cursor/">Cursor</a><a href="/docs/install-vscode/">VS Code</a></div>
@@ -202,8 +202,8 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <section>
 <h2 id="faq">Questions</h2>
 <div class="faq">
-  <details><summary>Can I use Computer MCP in Claude Code instead of the built-in computer use?</summary><p>Yes. Computer MCP runs as an ordinary MCP server, and claude mcp add computer -- npx -y @agent360/computer-mcp adds it to Claude Code (README, version 0.4.1, measured 22 December 2026).</p></details>
-  <details><summary>Can several Claude Code sessions use my Mac at once?</summary><p>The built-in computer use allows only one session at a time (Claude Code documentation, measured 22 December 2026). Computer MCP 0.4.1 states that it has no session lock, so several can run at once (README, measured 22 December 2026).</p></details>
+  <details><summary>Can I use Computer MCP in Claude Code instead of the built-in computer use?</summary><p>Yes. Computer MCP runs as an ordinary MCP server, and claude mcp add computer -- npx -y @agent360/computer-mcp adds it to Claude Code (README, version 0.5.0, measured 26 December 2026).</p></details>
+  <details><summary>Can several Claude Code sessions use my Mac at once?</summary><p>The built-in computer use allows only one session at a time (Claude Code documentation, measured 22 December 2026). Computer MCP 0.5.0 states that it has no session lock, so several can run at once (README, measured 26 December 2026).</p></details>
   <details><summary>Which plans include Claude computer use?</summary><p>The documentation lists Pro, Max, and Ultra plans, with a public beta for Team and Enterprise (measured 22 December 2026). Computer MCP is free and MIT-licensed, with no account and no API key.</p></details>
   <details><summary>Does Claude computer use work in non-interactive mode?</summary><p>The documentation says it is not available in non-interactive mode with the -p flag (Claude Code documentation, measured 22 December 2026).</p></details>
 </div>

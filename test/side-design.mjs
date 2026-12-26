@@ -159,9 +159,15 @@ check('6d. «Go deeper» mellem MERE-markørerne har mindst 10 kort', (mere.matc
 
 // ---------------------------------------------------------------- indhold: filmen først, definitionen, afsnittene
 const hoved = (indexUd.match(/<main\b[\s\S]*<\/main>/i) || [''])[0];
-const forsteVideo = hoved.search(/<video\b/i), forsteH2 = hoved.search(/<h2\b/i);
-check('7a. filmen står øverst: første <video> kommer før første <h2>', forsteVideo >= 0 && forsteH2 >= 0 && forsteVideo < forsteH2);
+// 25/12-2026 (ejerens V1): den gamle film er taget ud. Feltet øverst (figure.launch) bærer enten en film eller det stillestående billede
+// med tre punkter; en ny film lægges i samme <figure> uden ombygning.
+const felt = (hoved.match(/<figure class="launch"[\s\S]*?<\/figure>/) || [''])[0];
+const feltPlads = hoved.indexOf('<figure class="launch"'), forsteH2 = hoved.search(/<h2\b/i);
 const videoer = tags(hoved, 'video');
+const still = (felt.match(/<ol class="still">[\s\S]*?<\/ol>/) || [''])[0];
+const punkter = still.match(/<li>[\s\S]*?<\/li>/g) || [];
+check('7a. feltet øverst står før første <h2> og bærer en film eller billedet med præcis tre punkter',
+  feltPlads >= 0 && forsteH2 >= 0 && feltPlads < forsteH2 && (/<video\b/i.test(felt) || punkter.length === 3), punkter.length + ' punkter');
 const videoFejl = videoer.flatMap((t, i) => {
   const f = [];
   if (!/\scontrols\b/i.test(t)) f.push('controls mangler');
@@ -172,11 +178,17 @@ const videoFejl = videoer.flatMap((t, i) => {
   if (!(attr(t, 'aria-label') || '').trim()) f.push('aria-label mangler');
   return f.map(x => `video ${i + 1}: ${x}`);
 });
-check('7b. hver film har controls, preload="none", poster (findes), width/height og aria-label, og ingen autoplay', videoer.length >= 1 && videoFejl.length === 0,
+check('7b. hver film har controls, preload="none", poster (findes), width/height og aria-label, og ingen autoplay', videoFejl.length === 0,
   videoFejl.join('; ') || videoer.length + ' film');
 const kilder = [...hoved.matchAll(/<(?:source|video)\b[^>]*\ssrc\s*=\s*"([^"]+)"/gi)].map(m => m[1]);
 const manglerKilde = kilder.filter(s => !existsSync(join(DOCS, intern('index.html', s)?.fil ?? '__')));
-check('7c. filmens fil findes i træet (hero-10.mp4 indtil C2-filmen er lagt i docs/film/)', kilder.length >= 1 && manglerKilde.length === 0, manglerKilde.join(', ') || kilder.join(', '));
+check('7c. hver filmfil findes i træet, og den gamle film og dens billeder bruges ikke på forsiden',
+  manglerKilde.length === 0 && !/hero-10|demo-poster/.test(indexUd), manglerKilde.join(', ') || (indexUd.match(/hero-10[^"]*|demo-poster[^"]*/) || ['rent'])[0]);
+const tre = punkter.map(p => tekst(p));
+check('7c2. de tre punkter: forbind din AI, nå din Mac udefra, gør det du gør i hånden',
+  videoer.length > 0 || (/Connect your AI/.test(tre[0] || '') && /Reach your Mac/.test(tre[1] || '') && /by hand/.test(tre[2] || '')), tre.map(t => t.slice(0, 40)).join(' | '));
+check('7c3. punktet om Remote siger, at det bygges fra koden, ikke er i npm-pakken, og hvad der er prøvet live',
+  videoer.length > 0 || [/built from source/, /not in the npm package/, /ChatGPT on the web/, /one Cursor agent app/].every(re => re.test(tre[1] || '')), tre[1] || 'mangler');
 check('7d. præcis ét <h1>, og det nævner Mac',
   (hoved.match(/<h1\b/g) || []).length === 1 && /Mac/.test(tekst((hoved.match(/<h1\b[\s\S]*?<\/h1>/) || [''])[0])));
 const DEFINITION = 'Computer MCP is a free, open-source macOS MCP server that lets an AI agent use native Mac apps through the accessibility layer.';
@@ -207,7 +219,8 @@ check('7k. Remote/Terminal-afsnittet står kun som kommentar mellem «PORT-0.5.0
   port.length + ' blokke');
 const ikkeUdgivet = /\bRemote\b|from your phone|your phone|Terminal access|push gate|\bstar card|welcome film|call overview|\bnot released yet|not published yet|currently serves|coming soon/i;
 // 23/12-2026 (CMCP): /remote/ udgives sammen med 0.5.0. Kun de faste links dertil er undtaget: menuen, bunden og «Remote»-kortet.
-const udenRemoteLinks = synlig(indexRaa.split('<a href="/remote/">Computer MCP Remote</a>').join('')
+// 25/12-2026: feltets punkt 2 om Remote er undtaget; 7c3 kræver forbeholdene i netop det punkt.
+const udenRemoteLinks = synlig(indexRaa.replace(punkter[1] || '\u0000', '').split('<a href="/remote/">Computer MCP Remote</a>').join('')
   .replace(/<a class="more-card" href="\.\/remote\/">[\s\S]*?<\/a>/, ''));
 const ramt = (udenRemoteLinks.match(ikkeUdgivet) || [])[0];
 check('7l. intet synligt lover det, der ikke er udgivet (Remote, Terminal, skubporten, stjernekort, velkomstfilm, kaldoverblik, «not released yet»)', !ramt, ramt ? 'fundet: «' + ramt + '»' : 'rent');

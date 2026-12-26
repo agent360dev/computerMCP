@@ -50,7 +50,7 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 .cmp-rel a:hover{border-color:var(--blue)}
 @media (max-width:560px){.cmp-table{font-size:14px}.cmp-table th,.cmp-table td{padding:8px 10px}}
 </style>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://computermcp.dev/compare/"},{"@type":"ListItem","position":3,"name":"Peekaboo alternative","item":"https://computermcp.dev/compare/peekaboo/"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"Peekaboo or Computer MCP: a comparison you can check","description":"Peekaboo or Computer MCP for driving a Mac from an AI agent? A fact-by-fact comparison with sources, measured 22 December 2026.","url":"https://computermcp.dev/compare/peekaboo/","inLanguage":"en","datePublished":"2026-12-21","dateModified":"2026-12-22","mainEntityOfPage":"https://computermcp.dev/compare/peekaboo/","author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between Peekaboo and Computer MCP?","acceptedAnswer":{"@type":"Answer","text":"Peekaboo is a macOS CLI and menu-bar app that can also expose its toolset to MCP clients (README, measured 22 December 2026). Computer MCP 0.4.1 is an MCP server only, with password fields blacked out before a screenshot exists and an append-only log of calls (README, measured 22 December 2026)."}},{"@type":"Question","name":"Does Peekaboo black out password fields?","acceptedAnswer":{"@type":"Answer","text":"Its README does not describe password-field blackout or an activity log (measured 22 December 2026). We have not tried Peekaboo, so we cannot say what it does in practice."}},{"@type":"Question","name":"Which macOS versions do Peekaboo and Computer MCP need?","acceptedAnswer":{"@type":"Answer","text":"The released Peekaboo CLI and app need macOS 15 or later, and its npm package needs Node.js 22 or later (README, measured 22 December 2026). Computer MCP 0.4.1 needs macOS 14 or later and Node.js 18 or later."}},{"@type":"Question","name":"Is Peekaboo free?","acceptedAnswer":{"@type":"Answer","text":"Peekaboo is MIT-licensed, with install commands for Homebrew and npm (README, measured 22 December 2026). Computer MCP is MIT-licensed and free as well, and installs with one npx command."}}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Computer MCP","item":"https://computermcp.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://computermcp.dev/compare/"},{"@type":"ListItem","position":3,"name":"Peekaboo alternative","item":"https://computermcp.dev/compare/peekaboo/"}]},{"@context":"https://schema.org","@type":"TechArticle","headline":"Peekaboo or Computer MCP: a comparison you can check","description":"Peekaboo or Computer MCP for driving a Mac from an AI agent? A fact-by-fact comparison with sources, measured 22 December 2026.","url":"https://computermcp.dev/compare/peekaboo/","inLanguage":"en","datePublished":"2026-12-21","dateModified":"2026-12-26","mainEntityOfPage":"https://computermcp.dev/compare/peekaboo/","author":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"},"publisher":{"@type":"Organization","name":"Agent360","url":"https://agent360.dk"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between Peekaboo and Computer MCP?","acceptedAnswer":{"@type":"Answer","text":"Peekaboo is a macOS CLI and menu-bar app that can also expose its toolset to MCP clients (README, measured 22 December 2026). Computer MCP 0.5.0 is an MCP server, with native and Chrome password fields blacked out before a screenshot exists and an append-only log of calls (README, measured 26 December 2026)."}},{"@type":"Question","name":"Does Peekaboo black out password fields?","acceptedAnswer":{"@type":"Answer","text":"Its README does not describe password-field blackout or an activity log (measured 22 December 2026). We have not tried Peekaboo, so we cannot say what it does in practice."}},{"@type":"Question","name":"Which macOS versions do Peekaboo and Computer MCP need?","acceptedAnswer":{"@type":"Answer","text":"The released Peekaboo CLI and app need macOS 15 or later, and its npm package needs Node.js 22 or later (README, measured 22 December 2026). Computer MCP 0.5.0 needs macOS 14 or later and Node.js 18 or later (measured 26 December 2026)."}},{"@type":"Question","name":"Is Peekaboo free?","acceptedAnswer":{"@type":"Answer","text":"Peekaboo is MIT-licensed, with install commands for Homebrew and npm (README, measured 22 December 2026). Computer MCP is MIT-licensed and free as well, and installs with one npx command."}}]}]</script>
 </head>
 <body>
 <!-- NAV -->
@@ -116,8 +116,8 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <main id="main" class="wrap cmp">
 <p class="cmp-crumb"><a href="/">Computer MCP</a> / <a href="/compare/">Compare</a> / Peekaboo alternative</p>
 <h1>Peekaboo or Computer MCP: a comparison you can check</h1>
-<p class="cmp-lede">Peekaboo is a macOS command line tool and menu bar app that can also serve its tools over MCP. Computer MCP is an MCP server that works in the windows behind yours. Both are MIT-licensed. The facts below come from the README of Peekaboo 4.10.0 and of Computer MCP 0.4.1, measured 22 December 2026.</p>
-<p class="cmp-note">Computer MCP is made by Agent360, and Agent360 wrote this page, so read it with that in mind. We have not benchmarked any of the projects compared here. The page states only facts you can check at the linked source, each with the date we read it: measured 22 December 2026.</p>
+<p class="cmp-lede">Peekaboo is a macOS command line tool and menu bar app that can also serve its tools over MCP. Computer MCP is an MCP server that works in the windows behind yours. Both are MIT-licensed. The facts below come from the README of Peekaboo 4.10.0 (measured 22 December 2026) and of Computer MCP 0.5.0 (measured 26 December 2026).</p>
+<p class="cmp-note">Computer MCP is made by Agent360, and Agent360 wrote this page, so read it with that in mind. We have not benchmarked any of the projects compared here. The page states only facts you can check at the linked source, each with the date we read it: measured 22 December 2026 for the other projects.</p>
 <ol class="cmp-toc">
   <li><a href="#peekaboo">Peekaboo</a></li>
   <li><a href="#compare">Side by side</a></li>
@@ -151,17 +151,17 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <section>
 <h2 id="compare">Peekaboo and Computer MCP side by side</h2>
 <p>Both are MIT-licensed and both run on a Mac (measured 22 December 2026). They differ in shape and in what each README describes.</p>
-<div class="cmp-scroll" role="region" tabindex="0" aria-label="Peekaboo 4.10.0 and Computer MCP 0.4.1 side by side, measured 22 December 2026">
+<div class="cmp-scroll" role="region" tabindex="0" aria-label="Peekaboo 4.10.0 (measured 22 December 2026) and Computer MCP 0.5.0 (measured 26 December 2026) side by side">
   <table class="cmp-table cmp-compare">
-    <caption>Peekaboo 4.10.0 and Computer MCP 0.4.1 side by side, measured 22 December 2026</caption>
-    <thead><tr><th scope="col">Question</th><th scope="col">Peekaboo 4.10.0</th><th scope="col">Computer MCP 0.4.1</th></tr></thead>
+    <caption>Peekaboo 4.10.0 (measured 22 December 2026) and Computer MCP 0.5.0 (measured 26 December 2026) side by side</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Peekaboo 4.10.0</th><th scope="col">Computer MCP 0.5.0</th></tr></thead>
     <tbody>
-    <tr><th scope="row">What it is</th><td>CLI and menu-bar app, with an MCP launcher</td><td>MCP server only; no account, no API key, no model inside it</td></tr>
+    <tr><th scope="row">What it is</th><td>CLI and menu-bar app, with an MCP launcher</td><td>MCP server with a menu bar icon; no account, no API key, no model inside it</td></tr>
     <tr><th scope="row">Licence</th><td>MIT</td><td>MIT</td></tr>
     <tr><th scope="row">Needs</th><td>macOS 15 or later; Node.js 22 or later for the npm package</td><td>macOS 14 or later; Node.js 18 or later</td></tr>
     <tr><th scope="row">Tools exposed</th><td>No count published in the README or the MCP document</td><td>32 tools</td></tr>
     <tr><th scope="row">Password fields</th><td>Not described in the README</td><td>Blacked out in memory before a screenshot exists; password managers refused in the default mode</td></tr>
-    <tr><th scope="row">Activity log</th><td>Not described in the README</td><td>Append-only log of every call</td></tr>
+    <tr><th scope="row">Activity log</th><td>Not described in the README</td><td>Append-only log of what it does</td></tr>
     <tr><th scope="row">Install</th><td><code>brew install openclaw/tap/peekaboo</code> or <code>npx -y @steipete/peekaboo</code></td><td><code>npx -y @agent360/computer-mcp</code></td></tr>
     <tr><th scope="row">Systems</th><td>macOS</td><td>macOS only</td></tr>
     </tbody>
@@ -172,16 +172,16 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <section>
 <h2 id="where-it-loses">Where Computer MCP is the wrong pick</h2>
 <ul>
-  <li>You want a command line tool and a menu bar app as well as MCP. Peekaboo ships both (README, measured 22 December 2026); Computer MCP is a server your MCP client talks to.</li>
+  <li>You want a command line tool as well as MCP. Peekaboo ships one (README, measured 22 December 2026); Computer MCP has none.</li>
   <li>You want an agent that plans multi-step work by itself. Peekaboo has its own agent mode, which needs a model provider (README, measured 22 December 2026); Computer MCP has no model of its own.</li>
   <li>You prefer Homebrew. Peekaboo installs with brew install openclaw/tap/peekaboo (README, measured 22 December 2026); Computer MCP installs with npx.</li>
-  <li>Your app draws its own controls on a canvas. Computer MCP's README lists canvas-drawing apps as a blind spot (version 0.4.1).</li>
+  <li>Your app draws its own controls on a canvas. Computer MCP's README lists canvas-drawing apps as a blind spot (version 0.5.0).</li>
 </ul>
 </section>
 
 <section>
 <h2 id="install">Try Computer MCP</h2>
-<p>Computer MCP 0.4.1 is the latest version on npm, measured 22 December 2026. It needs macOS 14 or later and Node.js 18 or later, it is free and MIT-licensed, and it needs no account or API key.</p>
+<p>Computer MCP 0.5.0 is the latest version on npm, measured 26 December 2026. It needs macOS 14 or later and Node.js 18 or later, it is free and MIT-licensed, and it needs no account or API key.</p>
 <pre><code>npx -y @agent360/computer-mcp</code></pre>
 <p>Add that command to your MCP client, or follow a step-by-step guide:</p>
 <div class="cmp-rel"><a href="/docs/install-claude-code/">Claude Code</a><a href="/docs/install-claude-desktop/">Claude Desktop</a><a href="/docs/install-codex/">Codex</a><a href="/docs/install-copilot/">Copilot</a><a href="/docs/install-cursor/">Cursor</a><a href="/docs/install-vscode/">VS Code</a></div>
@@ -190,9 +190,9 @@ main.cmp{max-width:calc(900px + 2*clamp(16px,4vw,32px));padding-block:40px 24px;
 <section>
 <h2 id="faq">Questions</h2>
 <div class="faq">
-  <details><summary>What is the difference between Peekaboo and Computer MCP?</summary><p>Peekaboo is a macOS CLI and menu-bar app that can also expose its toolset to MCP clients (README, measured 22 December 2026). Computer MCP 0.4.1 is an MCP server only, with password fields blacked out before a screenshot exists and an append-only log of calls (README, measured 22 December 2026).</p></details>
+  <details><summary>What is the difference between Peekaboo and Computer MCP?</summary><p>Peekaboo is a macOS CLI and menu-bar app that can also expose its toolset to MCP clients (README, measured 22 December 2026). Computer MCP 0.5.0 is an MCP server, with native and Chrome password fields blacked out before a screenshot exists and an append-only log of calls (README, measured 26 December 2026).</p></details>
   <details><summary>Does Peekaboo black out password fields?</summary><p>Its README does not describe password-field blackout or an activity log (measured 22 December 2026). We have not tried Peekaboo, so we cannot say what it does in practice.</p></details>
-  <details><summary>Which macOS versions do Peekaboo and Computer MCP need?</summary><p>The released Peekaboo CLI and app need macOS 15 or later, and its npm package needs Node.js 22 or later (README, measured 22 December 2026). Computer MCP 0.4.1 needs macOS 14 or later and Node.js 18 or later.</p></details>
+  <details><summary>Which macOS versions do Peekaboo and Computer MCP need?</summary><p>The released Peekaboo CLI and app need macOS 15 or later, and its npm package needs Node.js 22 or later (README, measured 22 December 2026). Computer MCP 0.5.0 needs macOS 14 or later and Node.js 18 or later (measured 26 December 2026).</p></details>
   <details><summary>Is Peekaboo free?</summary><p>Peekaboo is MIT-licensed, with install commands for Homebrew and npm (README, measured 22 December 2026). Computer MCP is MIT-licensed and free as well, and installs with one npx command.</p></details>
 </div>
 </section>
