@@ -27,7 +27,7 @@ Names: Computer MCP, Agent360 Computer MCP, computerMCP, @agent360/computer-mcp 
 
 One page per client. Each is three steps and about two minutes.
 
-- [Install Computer MCP for Claude Code](https://computermcp.dev/docs/install-claude-code/): Claude Code can use your Mac in the windows behind yours, with password fields blacked out before any screenshot exists.
+- [Install Computer MCP for Claude Code](https://computermcp.dev/docs/install-claude-code/): Claude Code can use your Mac in the windows behind yours, with native and Chrome password fields blacked out before any screenshot exists.
 - [Install Computer MCP for Claude Desktop](https://computermcp.dev/docs/install-claude-desktop/): the same three steps for Claude Desktop.
 - [Install Computer MCP for OpenAI Codex](https://computermcp.dev/docs/install-codex/): the same three steps for Codex.
 - [Install Computer MCP for GitHub Copilot](https://computermcp.dev/docs/install-copilot/): the same three steps for Copilot in VS Code.
@@ -55,7 +55,7 @@ One page per client. Each is three steps and about two minutes.
 
 ## Use cases
 
-- [Leaving an AI agent running on your Mac overnight](https://computermcp.dev/use-cases/unattended-runs/): what makes a long unattended run survivable: blacked-out password fields, password managers never driven from the background, an unanswered dialog that counts as a refusal, and a log you can read back.
+- [Leaving an AI agent running on your Mac overnight](https://computermcp.dev/use-cases/unattended-runs/): what makes a long unattended run survivable: blacked-out native and Chrome password fields, password managers never driven from the background, an unanswered dialog that counts as a refusal, and a log you can read back.
 - [Let an agent work while you keep using your Mac](https://computermcp.dev/use-cases/without-taking-over-your-screen/): act on a background window without moving your pointer: press an element, write into a field, choose a menu item, or type into that app's own queue.
 - [Browser MCP and Computer MCP together](https://computermcp.dev/use-cases/with-browser-mcp/): the browser tool works inside web pages and Computer MCP handles the rest of the Mac: native apps, dialogs, and pages where Chrome blocks extensions.
 
@@ -90,14 +90,16 @@ for, because that machine also holds passwords, keys and production terminals.
    role AXTextField with subrole AXSecureTextField for web pages) plus whole
    windows of listed password managers - and a Chrome window whose page is still
    being built for accessibility - are painted opaque black on the bitmap
-   in memory. The unredacted image is never written to disk.
+   in memory. The unredacted image is never written to disk. A password field
+   in a web page in Safari or Firefox is not painted over.
 2. Consent where it matters. Default mode `allow`: ordinary writes proceed
    and are logged. Password managers are refused in background mode (the
    default) and can never be approved from the menu bar; in the
    foreground (while an agent has the screen, or with CMCP_BACKGROUND=0) they
    ask every time, regardless of mode or prior
    approval. Terminals and editors ask once per app per session;
-   quitting, closing and destructive-looking menu items ask every time.
+   quitting, closing, destructive-looking menu items and starting a screen
+   recording ask every time.
    `CMCP_MODE=ask` adds a question before the first write. An unanswered
    question is never an approval: it expires with nothing done.
 3. Audit after the fact. ~/.local/state/computer-mcp/audit.jsonl, mode 0600,

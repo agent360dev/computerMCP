@@ -6,24 +6,24 @@
 <meta name="msvalidate.01" content="582C4D765316F7C90DBE1E6F244968DF">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Computer MCP: computer use you can leave running</title>
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://computermcp.dev/#software", "name": "Computer MCP", "alternateName": ["Agent360 Computer MCP", "computerMCP", "@agent360/computer-mcp"], "softwareVersion": "0.4.1", "dateModified": "2026-11-28", "sameAs": ["https://github.com/agent360dev/computerMCP", "https://www.npmjs.com/package/@agent360/computer-mcp"], "creator": {"@type": "Person", "name": "Gustav Louv", "url": "https://gustavlouv.com/"}, "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later", "description": "macOS computer use built for unattended runs: it acts on windows behind the one you are in and leaves the pointer alone, it reports failures instead of pretending, several sessions run at once, password managers are refused, and every call lands in an append-only log. 32 tools, 14 read-only. No account, no API key, no network calls of its own.", "url": "https://computermcp.dev/", "downloadUrl": "https://www.npmjs.com/package/@agent360/computer-mcp", "codeRepository": "https://github.com/agent360dev/computerMCP", "license": "https://opensource.org/licenses/MIT", "softwareHelp": "https://computermcp.dev/docs/install-claude-code/", "featureList": ["Acts on background windows without moving your pointer or raising anything", "Reports refusals and failures instead of carrying on as if they worked", "Several sessions at once - no session lock, no one-at-a-time limit", "Password managers are refused in the default mode", "Secure text fields blacked out before the screenshot is written", "Append-only audit log, fingerprinted rather than stored in clear", "No shell execution, no file access, no network calls of its own"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "Organization", "name": "Agent360", "url": "https://agent360.dk", "sameAs": ["https://github.com/agent360dev", "https://browsermcp.dev", "https://jesperai.com"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "A small program that hands your AI assistant a set of tools. You install it once, and your assistant can do things it could not before. This one hands it your Mac. It runs on your own machine, and your assistant keeps talking to whichever AI you already pay for."}}, {"@type": "Question", "name": "Does anything leave my machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no telemetry and no server of ours involved. Screenshots go to the MCP client you configured, the same place the rest of your conversation goes, and nowhere else. The same rule holds for this website: no analytics, no cookies, no third-party requests. The only \u003cscript\u003e tag on the site is application/ld+json structured data, which your browser does not execute. View source and check."}}, {"@type": "Question", "name": "Does it ask me before it does things?", "acceptedAnswer": {"@type": "Answer", "text": "Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything whose name looks like it deletes, clears or discards, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no."}}, {"@type": "Question", "name": "How is this different from the other macOS MCP servers?", "acceptedAnswer": {"@type": "Answer", "text": "Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager."}}, {"@type": "Question", "name": "Does it work in Claude Code's auto mode?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top."}}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://computermcp.dev/#software", "name": "Computer MCP", "alternateName": ["Agent360 Computer MCP", "computerMCP", "@agent360/computer-mcp"], "softwareVersion": "0.5.0", "dateModified": "2026-12-26", "sameAs": ["https://github.com/agent360dev/computerMCP", "https://www.npmjs.com/package/@agent360/computer-mcp"], "creator": {"@type": "Person", "name": "Gustav Louv", "url": "https://gustavlouv.com/"}, "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later", "description": "macOS computer use built for unattended runs: it acts on windows behind the one you are in and leaves the pointer alone, it reports failures instead of pretending, several sessions run at once, password managers are refused, and every call lands in an append-only log. 32 tools, 14 read-only. No account, no API key, no network calls of its own.", "url": "https://computermcp.dev/", "downloadUrl": "https://www.npmjs.com/package/@agent360/computer-mcp", "codeRepository": "https://github.com/agent360dev/computerMCP", "license": "https://opensource.org/licenses/MIT", "softwareHelp": "https://computermcp.dev/docs/install-claude-code/", "featureList": ["Acts on background windows without moving your pointer or raising anything", "Reports refusals and failures instead of carrying on as if they worked", "Several sessions at once - no session lock, no one-at-a-time limit", "Password managers are refused in the default mode", "Secure text fields blacked out before the screenshot is written", "Append-only audit log, fingerprinted rather than stored in clear", "No shell execution, no file access, no network calls of its own"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "Organization", "name": "Agent360", "url": "https://agent360.dk", "sameAs": ["https://github.com/agent360dev", "https://browsermcp.dev", "https://jesperai.com"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "A small program that hands your AI assistant a set of tools. You install it once, and your assistant can do things it could not before. This one hands it your Mac. It runs on your own machine, and your assistant keeps talking to whichever AI you already pay for."}}, {"@type": "Question", "name": "Does anything leave my machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no telemetry and no server of ours involved. Screenshots go to the MCP client you configured, the same place the rest of your conversation goes, and nowhere else. The same rule holds for this website: no analytics, no cookies, no third-party requests. The only \u003cscript\u003e tag on the site is application/ld+json structured data, which your browser does not execute. View source and check."}}, {"@type": "Question", "name": "Does it ask me before it does things?", "acceptedAnswer": {"@type": "Answer", "text": "Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything whose name looks like it deletes, clears or discards, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no."}}, {"@type": "Question", "name": "How is this different from the other macOS MCP servers?", "acceptedAnswer": {"@type": "Answer", "text": "Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager."}}, {"@type": "Question", "name": "Does it work in Claude Code's auto mode?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top."}}]}]</script>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#EDEEF0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14161A" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
+<meta name="description" content="Free and local: your AI agent works in the windows behind yours while you type, with native and Chrome password fields blacked out. macOS, MIT, no account.">
 <link rel="canonical" href="https://computermcp.dev/">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Computer MCP">
 <meta property="og:url" content="https://computermcp.dev/">
 <meta property="og:title" content="Computer MCP: computer use you can leave running">
-<meta property="og:description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
+<meta property="og:description" content="Free and local: your AI agent works in the windows behind yours while you type, with native and Chrome password fields blacked out. macOS, MIT, no account.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Computer MCP: computer use you can leave running">
-<meta name="twitter:description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
+<meta name="twitter:description" content="Free and local: your AI agent works in the windows behind yours while you type, with native and Chrome password fields blacked out. macOS, MIT, no account.">
 <meta property="og:image" content="https://computermcp.dev/og-forside.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -107,11 +107,17 @@
   </div>
 
   <figure class="launch" id="watch">
-    <video controls preload="none" playsinline poster="/hero-10.jpg" width="960" height="720"
-      aria-label="A real screen recording, sped up twice. A text editor stays in front while a test types into it. Behind it, ten agents use Chess, Safari, System Settings and other apps. Twice, Finder comes forward for a moment, and the screen goes straight back to the text editor. It ends on: 10 agents at once, 165 of 165 typed words landed, Finder came forward twice and the screen went straight back.">
-      <source src="/hero-10.mp4" type="video/mp4">
-    </video>
-    <figcaption><b>Watch it work.</b> A real recording, sped up 2×: ten agents at once on GitHub’s Mac (2 Oct), behind a window where a test kept typing. 165 of 165 typed words landed. Twice, Finder came forward for a moment, and the screen went straight back. The test does the typing, not a person.</figcaption>
+    <ol class="still">
+      <li><b>Connect your AI to your Mac</b>
+        <p class="chips"><span>Claude Code</span><span>Claude Desktop</span><span>Codex</span><span>Cursor</span><span>other MCP clients</span></p>
+        <p>They run Computer MCP on the Mac itself.</p></li>
+      <li><b>Reach your Mac from elsewhere</b>
+        <p>Through Computer MCP Remote, ChatGPT, Claude or Claude Code come in over a tunnel while its panel is open on the Mac, and you approve each connection there. Remote is built from source, not in the npm package. Tried live so far: ChatGPT on the web and one Cursor agent app.</p></li>
+      <li><b>Do what you do by hand on a Mac</b>
+        <p class="chips"><span>see the screen</span><span>press</span><span>type</span><span>scroll</span><span>drag</span><span>use menus</span><span>open apps</span></p>
+        <p>Password managers are refused in the default mode, and steps it recognises as risky wait for your yes.</p></li>
+    </ol>
+    <figcaption><b>Three things it is for.</b> An illustration, not a recording.</figcaption>
   </figure>
 </div>
 
@@ -138,8 +144,8 @@
 </section>
 
 <section id="ten-agents" class="wrap" aria-labelledby="ten-h">
-  <h2 id="ten-h">Ten agents at once, recorded</h2>
-  <p class="lead">Not a drawing: a real run on GitHub’s Mac, where a test kept typing in front while ten agents worked in the apps behind it. <a href="#watch">Watch the recording</a>.</p>
+  <h2 id="ten-h">Ten agents at once, measured</h2>
+  <p class="lead">A real run on GitHub’s Mac (2 Oct), where a test kept typing in front while ten agents worked in the apps behind it. The test does the typing, not a person.</p>
   <ul class="stats">
     <li><b>165 of 165</b>typed words landed, with ten agents working behind the test</li>
     <li><b>2</b>times Finder came forward for a moment, and the screen went straight back</li>
@@ -150,10 +156,9 @@
 <section id="gates" class="wrap" aria-labelledby="gates-h">
   <h2 id="gates-h">The three gates</h2>
   <p class="lead">In the order they run. The <a href="./security.html">security model</a> explains each one, including what it does not protect you from.</p>
-  <div class="reel"><img src="demo-poster.jpg" alt="Gate 1: a secure field painted black in memory before the screenshot is written. Gate 2: the menu bar icon turns orange and asks before a file goes to the Trash; password managers are refused. Gate 3: a log line where typed text is a length and a salted fingerprint." width="1920" height="1080" loading="lazy"></div>
   <div class="grid g3">
     <div class="card"><h3>Your passwords stay yours</h3>
-      <p>Password boxes are blacked out before a screenshot exists. Keychain, 1Password and eight other password managers are refused: the menu bar cannot approve them.</p>
+      <p>Password boxes in native apps and Chrome are blacked out before a screenshot exists. Keychain, 1Password and eight other password managers are refused: the menu bar cannot approve them.</p>
       <div class="line">1Password: <span class="no">denied</span></div></div>
     <div class="card"><h3>No silent failures</h3>
       <p>When a step fails or is ambiguous, it says so and why.</p>
@@ -370,14 +375,16 @@
 <!-- FORBEHOLD -->
 <!-- /FORBEHOLD -->
 
+  <p class="fine">You need macOS 14 or later and Node.js 18 or later.</p>
   <ol class="steps">
     <li><div><h3>Add it to your client</h3>
       <pre translate="no">claude mcp add computer -- npx -y @agent360/computer-mcp</pre>
       <p>Cursor and VS Code: <a href="./docs/install-cursor/">one line in mcp.json</a>. Codex: <a href="./docs/install-codex/">one command</a>.</p></div></li>
     <li><div><h3>Allow two permissions</h3>
-      <p>System Settings › Privacy &amp; Security › Accessibility and Screen Recording.</p></div></li>
+      <p>System Settings › Privacy &amp; Security › Accessibility and Screen Recording.</p>
+      <p>On macOS 27.3 or later the list has a new name. See <a href="./troubleshooting.html#macos-27-3">the steps for macOS 27.3</a>.</p></div></li>
     <li><div><h3>Ask what it can see</h3>
-      <p>Have your agent run <code>computer_permissions</code>. It tells you what is missing.</p></div></li>
+      <p>Have your agent run <code>computer_permissions</code>. It tells you what is missing. Then try this first: &quot;Open TextEdit in the background, make a new document and write hello in it.&quot;</p></div></li>
   </ol>
   <p class="fine">Want to look before it can touch? Start it with <code>CMCP_MODE=readonly</code>. No tool takes
   your screen by default; <code>CMCP_BACKGROUND=0</code> adds the seven that do. An app that pulls itself forward is handed back, and the reply says whether that worked.
@@ -437,7 +444,7 @@
   <h2 id="more-h">Go deeper</h2>
   <p class="lead">Guides, the full tool reference and what we measured. Every page below is written against the code it describes.</p>
   <div class="more">
-    <a class="more-card" href="./use-cases/unattended-runs/"><em>Use cases</em><b>Leaving an AI agent running on your Mac overnight</b><span>What makes a long unattended run survivable: password fields blacked out before the screenshot is written, password…</span></a>
+    <a class="more-card" href="./use-cases/unattended-runs/"><em>Use cases</em><b>Leaving an AI agent running on your Mac overnight</b><span>What makes a long unattended run survivable: native and Chrome password fields blacked out before the screenshot is written, password…</span></a>
     <a class="more-card" href="./use-cases/without-taking-over-your-screen/"><em>Use cases</em><b>Let an agent work while you keep using your Mac</b><span>Seven of the thirty-two tools act on a background window without moving your pointer: press an element by its own…</span></a>
     <a class="more-card" href="./use-cases/with-browser-mcp/"><em>Use cases</em><b>Browser MCP and Computer MCP together</b><span>Let the browser tool work inside web pages and let Computer MCP handle the rest of the Mac: native apps, dialogs, and pages where…</span></a>
     <a class="more-card" href="./learn/computer-use-mcp/"><em>Learn</em><b>What is a computer-use MCP server?</b><span>How computer-use MCP servers actually work on macOS - the accessibility tree versus pixels versus a shell, five…</span></a>
@@ -449,7 +456,7 @@
     <a class="more-card" href="./compare/best-macos-mcp-servers/"><em>Compare</em><b>Best macOS MCP servers, compared by facts you can check</b><span>Which macOS MCP server fits? Eight projects compared on licence, version, tool count and platform, with sources, measured 22 December 2026.</span></a>
     <a class="more-card" href="./compare/codex-computer-use/"><em>Compare</em><b>A Codex computer use alternative for your Mac</b><span>A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.</span></a>
     <a class="more-card" href="./compare/claude-computer-use/"><em>Compare</em><b>Claude computer use or Computer MCP: one session or many</b><span>Claude Code has built-in computer use. Computer MCP is a standalone MCP server for any client, with several sessions at once. Measured 22 December 2026.</span></a>
-    <a class="more-card" href="./remote/"><em>Remote</em><b>Computer MCP Remote</b><span>Let ChatGPT, Claude or Claude Code reach your own Mac through a tunnel.</span></a>
+    <a class="more-card" href="./remote/"><em>Remote</em><b>Computer MCP Remote</b><span>Let ChatGPT, Claude or Claude Code reach your own Mac through a tunnel. Built from source, not in the npm package.</span></a>
     <a class="more-card" href="./tools.html"><em>Reference</em><b>Tool reference</b><span>Every tool Computer MCP exposes: what it does, what it takes, and when to reach for it instead of the obvious one.</span></a>
     <a class="more-card" href="./docs/capability-matrix/"><em>Reference</em><b>What it can and cannot do</b><span>&quot;Can an agent do everything a human can on a Mac?&quot; is not a yes or a no.</span></a>
     <a class="more-card" href="./security.html"><em>Reference</em><b>Security model</b><span>What this defends against, how each gate actually works, and - the part most pages skip - what it does not protect…</span></a>

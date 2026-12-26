@@ -35,9 +35,11 @@ if (!existsSync(DOCS)) { console.error('OPSÆTNING: docs/ findes ikke under ' + 
 const SITE = 'https://computermcp.dev';
 const MAALT = 'measured 22 December 2026';
 const MAALEDAG = '2026-12-22';
+// vores egen raekke dateres med udgivelsesdagen (tools/set-release-date.sh udfylder den), de andres med maaledagen.
+const VORES_DATO = 'measured 26 December 2026';
 const MAANEDER = 'January|February|March|April|May|June|July|August|September|October|November|December';
 const DATO_RE = new RegExp('\\b\\d{1,2} (?:' + MAANEDER + ') 20\\d\\d\\b');
-const VERSIONER = new Set(['0.4.1', '4.10.0', '1.1.7', '0.5.1', '0.1.0', '0.4.7', '1.3.0', '0.2.0', '0.6.3', '2.1.336']);
+const VERSIONER = new Set(['0.5.0', '4.10.0', '1.1.7', '0.5.1', '0.1.0', '0.4.7', '1.3.0', '0.2.0', '0.6.3', '2.1.336']);
 const VAERKTOEJSTAL = new Set([32, 19, 10, 5, 2]);
 
 // kilderne FAKTA.md har målt; andre eksterne links er umålte påstande
@@ -77,7 +79,7 @@ const SIDER = [
   { slug: 'best-macos-mcp-servers', klip: 'klip-ti-agenter', navne: /Peekaboo|open-computer-use|MacOS-MCP|macos-mcp|mcp-server-macos-use|automation-mcp|macos-automator-mcp|Apple-MCPs/i,
     h1: /macOS MCP servers?/i, titel: [/macOS MCP server/i, /best/i], minSektioner: 3, minRaekker: 8,
     krav: [[/archived/i, 'at macos-automator-mcp er arkiveret'], [/19 tools|19 tool/i, 'automation-mcps 19 værktøjer'], [/10 tools|10 tool/i, 'CursorTouchs 10 værktøjer'],
-      [/32 tools/i, 'Computer MCPs 32 værktøjer (v0.4.1)'], [/telemetry/i, 'CursorTouchs telemetri-indstilling'], [/one choice|one of|not the only|pick another|use another/i, 'at Computer MCP kun er ét valg blandt flere']],
+      [/32 tools/i, 'Computer MCPs 32 værktøjer (v0.5.0)'], [/telemetry/i, 'CursorTouchs telemetri-indstilling'], [/one choice|one of|not the only|pick another|use another/i, 'at Computer MCP kun er ét valg blandt flere']],
     links: ['https://github.com/openclaw/Peekaboo', 'https://github.com/iFurySt/open-computer-use', 'https://github.com/CursorTouch/MacOS-MCP',
       'https://github.com/mediar-ai/mcp-server-macos-use', 'https://github.com/ashwwwin/automation-mcp', 'https://github.com/steipete/macos-automator-mcp',
       'https://github.com/JonathanRReed/Apple-MCPs'] },
@@ -88,7 +90,7 @@ const SIDER = [
     links: ['https://openai.com/index/codex-for-almost-everything/', 'https://learn.chatgpt.com/docs/computer-use'] },
   { slug: 'claude-computer-use', klip: 'klip-porte', navne: /Claude/i, h1: /Claude/i,
     titel: [/Claude/, /computer use/i, /MCP/], minSektioner: 2, minRaekker: 5,
-    krav: [[/macOS 14/, 'Claude Code computer use kræver macOS 14'], [/one session/i, 'Claudes lås: kun én session ad gangen'], [/no session lock/i, 'at Computer MCP ikke har en sessionslås (README v0.4.1)'],
+    krav: [[/macOS 14/, 'Claude Code computer use kræver macOS 14'], [/one session/i, 'Claudes lås: kun én session ad gangen'], [/no session lock/i, 'at Computer MCP ikke har en sessionslås (README v0.5.0)'],
       [/Pro, Max, and Ultra|Pro, Max and Ultra/, 'Claudes planer Pro, Max og Ultra'], [/claude mcp add computer -- npx -y @agent360\/computer-mcp/, 'installationskommandoen til Claude Code']],
     links: ['https://code.claude.com/docs/en/computer-use', 'https://code.claude.com/docs/en/desktop'] },
 ];
@@ -257,10 +259,10 @@ function kontrolSide(s, html) {
   const tilRel = [tekst, titel, beskr || '', ...noder.flatMap(alleStrenge)].join(' \n ');
   const REL = /\b(months?|weeks?|days?|years?|hours?|minutes?)\s+ago\b|\blast (week|month|year|quarter|summer|winter|spring|autumn|fall)\b|\bthis (week|month|year)\b|\bnext (week|month|year)\b|\brecent(ly)?\b|\byesterday\b|\btoday\b|\btomorrow\b|\bcurrently\b|\bnowadays\b|\bat the moment\b|\bright now\b|\bthese days\b|\blately\b|\bso far\b/i;
   const r = tilRel.match(REL); if (r) roed(`tid: relativ tidsangivelse «${r[0]}» (brug «${MAALT}» eller en absolut dato)`);
-  const UDGIVET = /not (yet )?released|coming soon|will be (released|available|added)|upcoming|is planned|are planned|roadmap|0\.5\.0|\bRemote (mode|control|tool|tools|session|sessions|from)\b|Computer MCP Remote|computer-mcp-remote|from your phone|Terminal (tool|mode)|menu-bar panel|\bpanel\b|star card|welcome film|call overview|klip-(remote|terminal|panel)/i;
+  const UDGIVET = /not (yet )?released|coming soon|will be (released|available|added)|upcoming|is planned|are planned|roadmap|Computer MCP,? (version )?0\.5\.[1-9]|0\.6\.0|\bRemote (mode|control|tool|tools|session|sessions|from)\b|Computer MCP Remote|computer-mcp-remote|from your phone|Terminal (tool|mode)|menu-bar panel|\bpanel\b|star card|welcome film|call overview|klip-(remote|terminal|panel)/i;
   // 23/12-2026 (CMCP): menuens link til /remote/ staar paa alle sider fra 0.5.0; kun netop det link er undtaget.
   const tilUdgivet = [synlig(krop.split('<a href="/remote/">Computer MCP Remote</a>').join('')), titel, beskr || '', ...noder.flatMap(alleStrenge)].join(' \n ');
-  const u = tilUdgivet.match(UDGIVET); if (u) roed(`udgivet: «${u[0]}» lover noget, der ikke er udgivet (kun Computer MCP ${'0.4.1'})`);
+  const u = tilUdgivet.match(UDGIVET); if (u) roed(`udgivet: «${u[0]}» lover noget, der ikke er udgivet (kun Computer MCP ${'0.5.0'})`);
   if (/\bnot released yet\b|\(not released/i.test(tekst)) roed('udgivet: «(not released yet)» må aldrig stå på en side');
   for (const sæt of tekst.split(/(?<=[.!?])\s+/)) if (/Computer MCP/.test(sæt) && /\b(Windows|Linux)\b/.test(sæt) && !/\b(not|only|no|never|n't|without|doesn't|isn't)\b/i.test(sæt))
     roed('udgivet: Computer MCP og Windows/Linux uden «only/not»: «' + sæt.slice(0, 110) + '»');
@@ -275,7 +277,7 @@ function kontrolSide(s, html) {
 
   const disclosure = /made by Agent360/i.test(tekst) && /not benchmarked|have not benchmarked|did not benchmark/i.test(tekst);
   if (!disclosure) roed('ærlighed: siden skal sige, at Computer MCP er lavet af Agent360, som skrev siden, og at vi ikke har målt de andre (benchmarked)');
-  if (!/\b0\.4\.1\b/.test(tekst)) roed('indhold: siden skal binde sine påstande om Computer MCP til den udgivne version 0.4.1 (npm latest, målt 22 December 2026)');
+  if (!/\b0\.5\.0\b/.test(tekst)) roed('indhold: siden skal binde sine påstande om Computer MCP til den udgivne version 0.5.0 (npm latest, målt 22 December 2026)');
   const taet = tekst.replace(/\s/g, '');
   if (!taet.includes('@agent360/computer-mcp')) roed('indhold: installationskommandoen med @agent360/computer-mcp mangler');
   for (const [re, hvad] of s.krav) if (!re.test(tekst) && !re.test(html)) roed('indhold: mangler ' + hvad);
@@ -299,7 +301,8 @@ function kontrolSide(s, html) {
     if (/\bcompetitors\b/.test(tb.aTag.class || '')) for (const rk of lukket(tb.inde, 'tr')) {
       if (!/<td\b/i.test(rk.inde)) continue; raekker++;
       const navnRk = stram(rk.inde).slice(0, 40);
-      if (!stram(rk.inde).includes(MAALT)) roed(`evidens: rækken «${navnRk}» i table.competitors har ikke «${MAALT}»`);
+      const dato = /<th\b[^>]*>\s*Computer MCP\s*</.test(rk.inde) ? VORES_DATO : MAALT;
+      if (!stram(rk.inde).includes(dato)) roed(`evidens: rækken «${navnRk}» i table.competitors har ikke «${dato}»`);
       if (!hrefsAf(rk.inde).some((h) => /^https:\/\//.test(h))) roed(`evidens: rækken «${navnRk}» i table.competitors har intet https-kildelink`);
     }
   }
@@ -406,7 +409,7 @@ const mutanter = [
   ['målingens dato fjernet', (h) => h.split(MAALT).join('measured earlier')],
   ['et Remote-løfte', (h) => h.replace('</main>', '<p>Remote mode lets you drive it from your phone (21 December 2026).</p></main>')],
   ['en tracker', (h) => h.replace('</head>', '<script async src="https://www.googletagmanager.com/gtag/js"></script></head>')],
-  ['et ikke-målt versionsnummer', (h) => h.replace(/(<main[\s\S]*?)0\.4\.1/, '$10.9.9')],
+  ['et ikke-målt versionsnummer', (h) => h.replace(/(<main[\s\S]*?)0\.5\.0/, '$10.9.9')],
   ['en filmblok tilbage', (h) => h.replace('</main>', '<figure><video preload="none" controls><source src="/film/klip-porte.mp4" type="video/mp4"></video></figure></main>')],
   ['et brudt internt link', (h) => h.replace('</main>', '<p><a href="/compare/findes-ikke/">x</a></p></main>')],
   ['FAQPage omdøbt', (h) => h.replace('"FAQPage"', '"Faq"')],

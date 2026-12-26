@@ -1,8 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: A question or an idea to talk through first
-    url: https://github.com/agent360dev/computerMCP/discussions
-    about: "Not sure it is a bug or a feature yet? Ask in Discussions, and turn it into an issue when it has a shape."
   - name: Something exploitable
     url: https://github.com/agent360dev/computerMCP/security/advisories/new
     about: "If you found a way past one of the gates, tell us privately first. We will credit you when it is fixed."

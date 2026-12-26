@@ -354,7 +354,11 @@ function proevSide(s, { pkg, N, L, NPX, bestaaende, installDirs }) {
   K('ingen relative tider eller «not released yet»', !rt, rt ? `«${rt[0]}»` : '');
   // 23/12-2026 (CMCP): menuens link til /remote/ staar paa alle sider fra 0.5.0; kun netop det link er undtaget.
   const udenMenulink = html.split('<a href="/remote/">Computer MCP Remote</a>').join('');
-  const ikkeUdgivet = udenMenulink.match(/\b(Remote|Terminal)\b|0\.5\.0|computer_terminal/);
+  // 25/12-2026 (CMCP): the version in the structured data is the published one, the same as on the front page; only that field is exempt.
+  const udgivet = (readFileSync(join(ROOT, 'docs', 'index.html'), 'utf8').match(/"softwareVersion": "([^"]+)"/) || [])[1];
+  const sideVersioner = [...html.matchAll(/"softwareVersion": "([^"]+)"/g)].map((m) => m[1]);
+  K('versionen i de strukturerede data er den samme som på forsiden', !!udgivet && sideVersioner.every((v) => v === udgivet), `${sideVersioner} mod ${udgivet}`);
+  const ikkeUdgivet = udenMenulink.split(`"softwareVersion": "${udgivet}"`).join('').match(/\b(Remote|Terminal)\b|0\.5\.0|computer_terminal/);
   K('intet om Remote/Terminal/0.5.0 (ikke udgivet)', !ikkeUdgivet, ikkeUdgivet ? `«${ikkeUdgivet[0]}»` : '');
   const tracker = html.match(/googletagmanager|google-analytics|\bgtag\(|\bfbq\(|hotjar|plausible|clarity\.ms|matomo|mixpanel|document\.cookie/i);
   K('ingen trackere og ingen cookies', !tracker, tracker ? `«${tracker[0]}»` : '');
