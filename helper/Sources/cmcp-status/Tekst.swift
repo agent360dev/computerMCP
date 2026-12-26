@@ -23,7 +23,7 @@ func kort(_ s: String, _ n: Int) -> String {
 
 // MARK: - Boksen i hjoernet (9/10)
 //
-// ⛔ Gustav 9/10: «hver gang den bliver aktiv, er det en flydende komponent i hoejre
+// ⛔ ejeren 9/10: «hver gang den bliver aktiv, er det en flydende komponent i hoejre
 //    hjoerne af skaermen, saa man kan se hvad der sker, naar de koerer» - «saa kan
 //    jeg ogsaa goere hvad du beder mig om». MAALT samme dag under F1: et spoergsmaal
 //    udloeb, fordi boksen stod i hjoernet af den ANDEN skaerm (x=4794 paa en
@@ -31,7 +31,7 @@ func kort(_ s: String, _ n: Int) -> String {
 //    bar icon». Nu: den skaerm mennesket arbejder paa, hvad hver agent goer, og
 //    spoergsmaalet HELT med menuens egne knapper.
 //
-// ⛔ Regelaendring (Gustav 9/10, «1 ja»; R9 kraevede hans udtrykkelige ja): boksen
+// ⛔ Regelaendring (ejeren 9/10, «1 ja»; R9 kraevede hans udtrykkelige ja): boksen
 //    maa have «Allow». Det er den samme handling som menuens - Touch ID hver gang,
 //    samme engangsnummer - og den vises KUN naar hele teksten staar i boksen: et ja
 //    skal daekke alt hvad mennesket saa. Laengere spoergsmaal godkendes i menuen.
@@ -56,7 +56,7 @@ func boksKnap(_ menuKnap: String) -> String {
 }
 
 /// Knappen der stopper et skaerm-laan. Den staar i menuen OG i boksen, saa laenge
-/// laanet varer (R22, Astra + Opus: et stille laan kunne kun ses i menuen, og to
+/// laanet varer (R22, review + Opus: et stille laan kunne kun ses i menuen, og to
 /// spoergsmaal i menulinjen udloeb 9/10, fordi mennesket ikke fandt ikonet).
 let TAG_TILBAGE = "Take the screen back now"
 
@@ -167,25 +167,25 @@ func boksKnapperAktive(sidenNytSpoergsmaal: TimeInterval, touchIdIGang: Bool) ->
 enum TouchIdUdfald: Equatable { case laan, svar(Bool) }
 
 /// Hvad Touch ID-svaret betyder - for menuen og boksen ens. Et nej er altid et nej;
-/// kun et ja til et skaerm-laan bliver et laan (R18, Astra: et «ok = true» i callbacken
+/// kun et ja til et skaerm-laan bliver et laan (R18, review: et «ok = true» i callbacken
 /// overlevede proeven).
 func touchIdUdfald(ok: Bool, erLaan: Bool) -> TouchIdUdfald { ok && erLaan ? .laan : .svar(ok) }
 
 /// 2/11: efter «tag tilbage» / «stop alle» faar ingen agent skaermen uden spoergsmaal i saa mange sekunder.
 let STAAENDE_PAUSE: Double = 120
-/// R1/R2 (Astra P1): et nyt laan uden spoergsmaal gives tidligst saa mange sekunder efter at det forrige sluttede (og efter
+/// R1/R2 (review P1): et nyt laan uden spoergsmaal gives tidligst saa mange sekunder efter at det forrige sluttede (og efter
 /// at ikonet selv startede). Den forrige agents hjaelpere faar SIGTERM og SIGKILL 2 s efter, og et traek der hang, slippes af
 /// en ny hjaelper med 5 s frist (helper.js draebBlidt) - 8 s daekker begge. En pause, ikke en kvittering: en server der draebes
 /// med SIGKILL, kan efterlade en hjaelper (kendt graense).
 let OVERDRAG_PAUSE: Double = 8
-/// R1/R2 (Astra P1): spaerringen gemmes her med opstartens id og en MONOTON frist, saa hverken en genstart af ikonet eller et
+/// R1/R2 (review P1): spaerringen gemmes her med opstartens id og en MONOTON frist, saa hverken en genstart af ikonet eller et
 /// vaegur der springer, loefter den.
 let SPAERRING_FIL = "skaerm-spaerret.json"
 
 /// 2/11: gives denne anmodning skaermen STRAKS uden spoergsmaal? Kun et skaerm-laan, kun naar serveren bad om det
 /// (ask == false - nil og true spoerger), kun naar ingen anden agent har skaermen, ikke mens spaerringen efter
 /// menneskets «tag tilbage» / «stop alle» staar, og ikke foer OVERDRAG_PAUSE efter det forrige laan. Alle tider er
-/// MONOTONE (systemUptime, sekunder) - et vaegur der springer, kan ikke loefte spaerringen (R1, Astra P1).
+/// MONOTONE (systemUptime, sekunder) - et vaegur der springer, kan ikke loefte spaerringen (R1, review P1).
 /// Bor her, saa proeven (--dump-question) maaler den samme regel.
 func giverUdenSpoergsmaal(kind: String?, ask: Bool?, andetLaanAktivt: Bool, spaerretTil: Double?, ledigFra: Double?, nu: Double) -> Bool {
     guard kind == "screen", ask == false, !andetLaanAktivt else { return false }
@@ -194,7 +194,7 @@ func giverUdenSpoergsmaal(kind: String?, ask: Bool?, andetLaanAktivt: Bool, spae
     return true
 }
 
-/// R3 (Astra P1): opstartens id er kern.bootsessionuuid - ny for hver opstart og uroert af vaegur-justeringer
+/// R3 (review P1): opstartens id er kern.bootsessionuuid - ny for hver opstart og uroert af vaegur-justeringer
 /// (kern.boottime FLYTTES, naar uret stilles - XNU clock.c). nil hvis den ikke kan laeses.
 func bootSession() -> String? {
     var stoerrelse = 0
@@ -205,7 +205,7 @@ func bootSession() -> String? {
     return erUUID(s) ? s : nil
 }
 
-/// R4 (Astra): et opstarts-id er et UUID - alt andet er ukendt (og falder lukket).
+/// R4 (review): et opstarts-id er et UUID - alt andet er ukendt (og falder lukket).
 func erUUID(_ s: String) -> Bool { s.range(of: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$", options: .regularExpression) != nil }
 
 /// Linjen i SPAERRING_FIL: opstartens id + den monotone frist (systemUptime) + vaeguret til mennesker der laeser filen.
@@ -220,7 +220,7 @@ func laesSpaerringsfil(_ sti: String) -> (tekst: String?, fejl: Bool) {
     return (t, false)
 }
 
-/// Spaerringen i SPAERRING_FIL -> sekunder tilbage, eller nil. R2/R3 (Astra P1, Opus): FALDER LUKKET - en fil der findes men
+/// Spaerringen i SPAERRING_FIL -> sekunder tilbage, eller nil. R2/R3 (review P1, Opus): FALDER LUKKET - en fil der findes men
 /// ikke kan laeses, ikke er gyldig, eller en opstart der ikke kan laeses, giver hele pausen. Kun en sikkert ANDEN opstart
 /// (en genstart af Mac'en afslutter alle laan) eller en udloebet frist giver ingen spaerring. Hoejst STAAENDE_PAUSE.
 func spaerringTilbage(filTekst: String?, laesefejl: Bool, boot: String?, oppetid: Double) -> Double? {
@@ -300,4 +300,35 @@ func ombryd(_ s: String, bredde: Int = 64) -> [String] {
     }
     if !nu.isEmpty { linjer.append(nu) }
     return linjer
+}
+
+// D17: tre hjaelpelinjer i menuen og ét filmbanner ved foerste koersel. Faste adresser og tekster.
+struct HjaelpeLinje: Equatable { let titel: String; let adresse: String }
+let FILM_ADRESSE = "https://computermcp.dev/"
+let STJERNE_ADRESSE = "https://github.com/agent360dev/computerMCP"
+let FEJL_ADRESSE = "https://github.com/agent360dev/computerMCP/issues/new/choose"
+let HJAELPE_LINJER: [HjaelpeLinje] = [
+    HjaelpeLinje(titel: "See what it can do", adresse: FILM_ADRESSE),
+    HjaelpeLinje(titel: "Star on GitHub", adresse: STJERNE_ADRESSE),
+    HjaelpeLinje(titel: "Report a problem", adresse: FEJL_ADRESSE),
+]
+
+func hjaelpeURL(_ adresse: String?) -> URL? {
+    guard let a = adresse, HJAELPE_LINJER.contains(where: { $0.adresse == a }) else { return nil }
+    return URL(string: a)
+}
+
+let FILM_BANNER_ID = "film-banner"
+let FILM_BANNER_TITEL = "Welcome to Computer MCP"
+let FILM_BANNER_TEKST = "Click to watch the film and see everything you can use it for."
+let FILM_BANNER_NOEGLE = "film-banner-vist"
+
+func filmBannerSkalVises(bannerTil: Bool, notifikationerTilladt: Bool, vistFoer: Bool) -> Bool {
+    return bannerTil && notifikationerTilladt && !vistFoer
+}
+
+enum BannerKlik: Equatable { case aabnFilm, visBoksen }
+
+func bannerKlikHandling(id: String) -> BannerKlik {
+    return id == FILM_BANNER_ID ? .aabnFilm : .visBoksen
 }

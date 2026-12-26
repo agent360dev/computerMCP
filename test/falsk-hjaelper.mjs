@@ -11,7 +11,7 @@
 //    Men proeverne findes jo netop for det tilfaelde hvor porten IKKE er groen.
 //    En roed port under en proevekoersel ville altsaa aabne Apple-menuen paa
 //    den skaerm mennesket sidder og arbejder ved - og det er praecis den
-//    klasse afbrydelse Gustav har bedt fire gange om at slippe for.
+//    klasse afbrydelse ejeren har bedt fire gange om at slippe for.
 //
 //    Seam'en fandtes allerede (`CMCP_HELPER`, brugt i paastand 8). Den bruges
 //    nu i ALLE port-proever: bryder porten sammen, lander handlingen i en
@@ -102,7 +102,7 @@ try {
       appendFileSync(${JSON.stringify(join(dir, 'klar.jsonl'))}, JSON.stringify({ argv, ts: Date.now() }) + '\\n');
       await new Promise(r => setTimeout(r, SVAR[noegle]._vent));
     }
-    // «_raekke» (R29, Astra): et svar pr. kald i raekkefoelge (det sidste gentages) - saa en
+    // «_raekke» (R29, review): et svar pr. kald i raekkefoelge (det sidste gentages) - saa en
     // proeve kan lade to opslag efter hinanden svare forskelligt, som et rigtigt AX-trae kan.
     let svarNu = SVAR[noegle];
     if (Array.isArray(svarNu._raekke)) {
@@ -127,7 +127,7 @@ if (FASTE && FASTE[fastNoegle]) {
 }
 // ⛔ 30/9: «samtale» laeser en beskedapps modtager og tekst. Sendt videre til den
 //    rigtige hjaelper kunne en proevekoersel paa en udviklers Mac laese hans
-//    RIGTIGE chats (claim 35 ramte Gustavs WhatsApp). Uscriptet svarer den tomt.
+//    RIGTIGE chats (claim 35 ramte ejerens WhatsApp). Uscriptet svarer den tomt.
 if (kommando === 'samtale') { writeSync(1, JSON.stringify({ ok: true }) + '\\n'); process.exit(0); }
 // ⛔ FUNDET 22/9: her stod en liste over HANDLINGER der skulle sluges -
 //    'menu', 'window' - mens hjaelperens rigtige kommandoer hedder
@@ -146,7 +146,7 @@ if (kommando === 'screenshot' && !argv.includes('--plan') && process.env.CMCP_FR
     error: 'the test stub does not photograph a real screen (set CMCP_FREMMED_MASKINE=1 on a machine nobody is working on)' }) + '\\n');
   process.exit(1);
 }
-// ⛔ 7/10 (Astra R10): «press --dry» er et opslag (hjaelperen svarer og afslutter foer
+// ⛔ 7/10 (review R10): «press --dry» er et opslag (hjaelperen svarer og afslutter foer
 //    trykket - main.swift «if args.flag("dry")» -> Out.ok, og kun press kender --dry), men
 //    det blev slugt her som en handling. Med aegteOpslag fik proeven derfor aldrig det
 //    rigtige svar. Uden aegteOpslag svarer de faste svar ovenfor foer vi naar hertil.
@@ -372,7 +372,7 @@ export function lavVagtHjaelper(aegte, navn = 'cmcp-vagthjaelper') {
   const tilladte = join(dir, 'tilladte.txt');
   writeFileSync(tilladte, '');
   const sti = join(dir, 'h.sh');
-  // ⛔ Runde 3 (Fable): foerste udgave stoppede kun input UDEN --app. Et nul-rul
+  // ⛔ Runde 3 (review): foerste udgave stoppede kun input UDEN --app. Et nul-rul
   //    i Keychain eller et press i mennesket aktive program naaede stadig den
   //    aegte hjaelper hvis porten svigtede. Nu naar en HANDLING kun igennem hvis
   //    den er rettet mod et program proeven selv har aabnet (`tillad`).
@@ -411,7 +411,7 @@ exec "${aegte}" "$@"
   };
 }
 
-/// ⛔ «MAAL ALDRIG PAA MIN SKAERM» (Gustav, missionen 23/9).
+/// ⛔ «MAAL ALDRIG PAA MIN SKAERM» (the owner, missionen 23/9).
 ///
 /// MAALT 24/9: otte optagelsesforsoeg pr. suite-koersel, og fem af dem
 /// fotograferede den rigtige skaerm - hele skaermen i 800 og 1400 px, et fuldt
@@ -422,9 +422,9 @@ exec "${aegte}" "$@"
 export const FREMMED_MASKINE = process.env.CMCP_FREMMED_MASKINE === '1';
 /// Samme flag daekker handlinger i de programmer mennesket bruger (et nul-rul i
 /// hans forreste program, et nul-rul i den globale stroem, escape i Finder).
-/// Umaerkelige - men det er stadig input paa hans maskine. (Fable, runde 2.)
-export const ROER_GRUND = 'umaalt her: sender input i et program mennesket bruger - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er Gustavs';
-export const OPTAG_GRUND = 'umaalt her: optager den rigtige skaerm - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er Gustavs';
+/// Umaerkelige - men det er stadig input paa hans maskine. (review, runde 2.)
+export const ROER_GRUND = 'umaalt her: sender input i et program mennesket bruger - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er ejerens';
+export const OPTAG_GRUND = 'umaalt her: optager den rigtige skaerm - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er ejerens';
 
 /// Et stand-in for menulinje-ikonet, som maalingen (tilstede.js) kan finde: en lille proces
 /// paa en sti der ender paa /Contents/MacOS/cmcp-status, en Info.plist med `version`, og

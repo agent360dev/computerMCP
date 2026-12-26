@@ -1,6 +1,6 @@
 // Et menupunkt der LUKKER noget, spoerger - uanset hvad det hedder paa skaermens sprog.
 //
-// ⛔ HVORFOR DEN FINDES (1/10-2026, konsulent-panelet, maalt paa Gustavs Mac)
+// ⛔ HVORFOR DEN FINDES (1/10-2026, konsulent-panelet, maalt paa ejerens Mac)
 //    Prøvens oprydning valgte «Skak > Slut Skak». Porten kendte «afslut» og «quit»,
 //    ikke «slut», saa ingen blev spurgt - og et ugemt parti blev lukket. Ord baerer
 //    ikke paa tvaers af sprog. Genvejen gor: Cmd+Q staar i programmets egen menu.
@@ -50,7 +50,7 @@ srv.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initiali
 const klikket = (sti) => (existsSync(ARGV) ? readFileSync(ARGV, 'utf8') : '').split('\n')
   .some(l => l.startsWith('menu-click ') && l.includes(`--path ${sti} `));
 
-// 1. Det ord der slap igennem paa Gustavs Mac.
+// 1. Det ord der slap igennem paa ejerens Mac.
 menu([{ path: 'Skak > Slut Skak', shortcut: 'cmd+q', enabled: true }]);
 await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Slut Skak' });
 check('1 «Skak > Slut Skak» trykkes IKKE uden et ja', !klikket('Skak > Slut Skak'));
@@ -60,10 +60,20 @@ menu([{ path: 'Skak > Faerdig', shortcut: 'cmd+q', enabled: true }]);
 await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Faerdig' });
 check('2 et punkt med Cmd+Q spoerger, uanset navnet', !klikket('Skak > Faerdig'));
 
+// 2b (C2, 7/12): spørgsmålet om en lukke-genvej bærer stadig navne-/genvejs-grunden.
+const tekst2 = spoerger.tekster().join('\n');
 // 3. Kan punktet ikke slaas op, spoerges der (lukket, ikke aabent).
+const foer3 = spoerger.tekster().length;
 menu([]);
 await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Ukendt' });
 check('3 et punkt der ikke kan slaas op, trykkes IKKE uden et ja', !klikket('Skak > Ukendt'));
+// 6-7 (C2, 7/12, MÅLT i audit-loggen 09:01Z): et punkt, der ikke fandtes i menuen, blev begrundet med «This may delete … a guess from
+//    its name or shortcut». Grunden skal være den rigtige - og en farlig genvej beholder sin egen grund.
+const tekst3 = spoerger.tekster().slice(foer3).join('\n');
+check('6 spørgsmålet om et punkt, der ikke kunne læses, siger det - og ikke «a guess from its name or shortcut»',
+      /was not found in the app's menu/.test(tekst3) && !/a guess from its name or shortcut/.test(tekst3), tekst3.slice(0, 300));
+check('7 spørgsmålet om en lukke-genvej siger stadig «a guess from its name or shortcut»',
+      /a guess from its name or shortcut/.test(tekst2) && !/was not found in the app's menu/.test(tekst2), tekst2.slice(0, 300));
 
 // 4. Et harmloest punkt med en harmloes genvej gaar fri - ellers spoerger alt.
 menu([{ path: 'Arkiv > Nyt spil', shortcut: 'cmd+n', enabled: true }]);
@@ -74,6 +84,25 @@ check('4 «Arkiv > Nyt spil» (Cmd+N) trykkes uden at spoerge', klikket('Arkiv >
 check('5 kalibrering: porten spurgte et menneske om 1, 2 og 3', spoerger.gangeSpurgt() === 3,
       `spurgt ${spoerger.gangeSpurgt()} gange`);
 
+// 8 (C2 review 8/12, KAN 5): fejler hjælperens menu-opslag, er punktet ikke «not found» - spørgsmålet siger, at menuen ikke kunne læses.
+writeFileSync(MENUS, JSON.stringify({ ok: false, error: 'menu bar not readable', code: 'helper-error' }));
+const foer8 = spoerger.tekster().length, spurgt8 = spoerger.gangeSpurgt();
+await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Noget' });
+const tekst8 = spoerger.tekster().slice(foer8).join('\n');
+check('8 et menu-opslag, der fejler, spørger og siger «menu could not be read» - ikke «not found» eller «a guess from its name»',
+      !klikket('Skak > Noget') && spoerger.gangeSpurgt() === spurgt8 + 1 && /menu could not be read/.test(tekst8)
+        && !/was not found/.test(tekst8) && !/a guess from its name or shortcut/.test(tekst8), tekst8.slice(0, 300));
+// 9-10 (C2-rest 8/12, lovet Browser MCP 7/12): AGENTENS svar siger samme grund som spørgsmålet - og for et punkt, der ikke kunne findes,
+//    rådet om computer_menus. En lukke-genvej får sin egen grund og intet menu-råd.
+menu([]);
+const svar9 = await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Ukendt igen' });
+check('9 agentens svar om et punkt, der ikke fandtes, siger grunden og rådet om computer_menus',
+      !klikket('Skak > Ukendt igen') && /Why it needs the person's yes: The item was not found in the app's menu/.test(svar9)
+        && /Call computer_menus on the app to see the paths it really has\./.test(svar9), svar9.slice(0, 400));
+menu([{ path: 'Skak > Slut Skak', shortcut: 'cmd+q', enabled: true }]);
+const svar10 = await kald('computer_menu', { app: 'com.apple.Chess', path: 'Skak > Slut Skak' });
+check('10 agentens svar om en lukke-genvej siger genvejs-grunden og intet menu-råd',
+      /Why it needs the person's yes: This may delete/.test(svar10) && !/computer_menus/.test(svar10), svar10.slice(0, 400));
 srv.kill();
 console.log(fails.length ? `DUMPET: ${fails.length} tjek` : 'Alle tjek bestået.');
 process.exit(fails.length ? 1 : 0);

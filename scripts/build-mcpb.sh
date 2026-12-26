@@ -35,7 +35,7 @@ done
 find "$SRV" -name .DS_Store -delete
 
 echo "3/5 installer produktions-deps ind i bundlen (offline-klar)"
-# B18 (R2 Astra, 20/10): `npm install` uden lockfil kunne vaelge andre versioner end npm-pakken.
+# B18 (R2 review, 20/10): `npm install` uden lockfil kunne vaelge andre versioner end npm-pakken.
 # Nu laases de til samme lockfil som `npm ci` i udgivelsen bruger.
 ( cd "$SRV" && npm ci --omit=dev --no-audit --no-fund >/dev/null )
 

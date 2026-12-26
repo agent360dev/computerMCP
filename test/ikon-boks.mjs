@@ -1,9 +1,9 @@
 // IKON-BOKS: boksen i hjoernet viser hvad agenterne goer, staar paa den skaerm
 // mennesket arbejder paa, og et spoergsmaal kan besvares i den - med Touch ID.
 //
-// ⛔ 9/10 (F1 paa Gustavs Mac): et spoergsmaal udloeb, fordi boksen stod i hjoernet af
+// ⛔ 9/10 (F1 paa ejerens Mac): et spoergsmaal udloeb, fordi boksen stod i hjoernet af
 //    den ANDEN skaerm (x=4794) og kun sagde «Needs you: click the orange menu bar icon».
-//    Gustav: «flydende komponent i hoejre hjoerne ... saa man kan se hvad der sker» og
+//    Ejeren: «flydende komponent i hoejre hjoerne ... saa man kan se hvad der sker» og
 //    «saa kan jeg ogsaa goere hvad du beder mig om» (+ «1 ja»: Allow maa staa i boksen).
 //
 //    Proeven starter ALDRIG ikonet og viser intet: den kompilerer Tekst.swift for sig,
@@ -85,7 +85,7 @@ execFileSync('swiftc', [join(KILDE, 'Tekst.swift'), join(ARB, 'main.swift'), '-o
 const ALLOW_MENU = 'Allow… (confirm with Touch ID)';
 const SCOPE = 'If you allow it, the agent may work in com.apple.Terminal for the rest of this session.';
 const lang = 'Send the quarterly numbers to the board. '.repeat(8);   // > 280 tegn
-// Gustavs to skaerme: MacBook 1710x1112 forrest (hovedskaerm), ultrabred 3440x1440 til hoejre.
+// Ejerens to skaerme: MacBook 1710x1112 forrest (hovedskaerm), ultrabred 3440x1440 til hoejre.
 const MAC = { x: 0, y: 0, w: 1710, h: 1112 }, BRED = { x: 1710, y: -200, w: 3440, h: 1440 };
 const ind = {
   indhold: [
@@ -227,7 +227,7 @@ const tillad = krop('func tilladNonce(');
 check('5c et ja kraever Touch ID: intet svar foer bekraeftMenneske, og et ja i boksen kun naar HELE teksten stod der',
   /if kilde == "allow-box" && renTekst\(a\.s\.text\)\.count > BOKS_MAX_TEGN \{ return \}\n\s+boks\.touchIdIGang = true\n\s+bekraeftMenneske\(a\) \{/.test(tillad)
   && !/svar\(ok: true|svarLaan/.test(tillad.slice(0, tillad.indexOf('bekraeftMenneske(a)'))), tillad.slice(0, 300));
-check('5c2 svaret er Touch ID-svaret, gennem touchIdUdfald og intet andet (R18, Astra)',
+check('5c2 svaret er Touch ID-svaret, gennem touchIdUdfald og intet andet (R18, review)',
   /bekraeftMenneske\(a\) \{ \[weak self\] ok in\n\s+self\?\.boks\.touchIdIGang = false\n\s+\/\/[^\n]*\n\s+switch touchIdUdfald\(ok: ok, erLaan: a\.s\.kind == "screen"\) \{\n\s+case \.laan:/.test(tillad)
   && /case \.svar\(let v\):\n\s+a\.svar\(ok: v\)\n/.test(tillad) && !/svar\(ok: true/.test(tillad));
 check('5c3 et spoergsmaal findes kun paa sit eget engangsnummer', /func aaben\(_ nonce: String\?\) -> Anmodning\? \{\n\s+guard let n = nonce else \{ return nil \}\n\s+return anmodninger\.first \{ \$0\.s\.nonce == n && !\$0\.besvaret \}\n\s+\}/.test(m));
@@ -238,7 +238,7 @@ check('5k Touch ID: knapperne slaas fra foer arket og til igen naar det svarer',
 check('5l pausen: et nyt spoergsmaal saetter tiden, og knapperne foelger knapperAktive',
   /if ny != nonce && ny != nil \{\n\s+nytSpoergsmaal = Date\(\)/.test(m) && /let aktiv = nonce == nil \|\| knapperAktive\(\)/.test(m));
 check('5m boksen viser det FOERSTE aabne spoergsmaal og bruger dets nonce', /let foerste = aabne\.first/.test(m) && /nonce: foerste\?\.s\.nonce, sessioner: aktive/.test(m));
-check('5e hver knap baerer sit eget spoergsmaal (R17, Astra)',
+check('5e hver knap baerer sit eget spoergsmaal (R17, review)',
   /vist = ind; nonce = ny/.test(m)
   && /b\.identifier = NSUserInterfaceItemIdentifier\("boks-" \+ \(ny \?\? ""\)\)/.test(m)
   && /knapTrykket\(b\.title, id\.count > 5 \? String\(id\.dropFirst\(5\)\) : nil\)/.test(m));
@@ -271,7 +271,7 @@ const tikKrop = krop('func tik() {');
   check('5z spaerStaaende gemmer den monotone frist, den lige har sat (ikke en udloebet)',
     kald(spaer, 'staaendeSpaerretTil = oppetid() + STAAENDE_PAUSE') >= 0 && /spaerringJSON\(boot: bootSession\(\) \?\? "", uptimeTil: staaendeSpaerretTil \?\? 0,/.test(spaer), spaer.slice(0, 200));
   check('5z et nystartet ikon giver tidligst et laan uden spoergsmaal efter OVERDRAG_PAUSE', /\nlaanLedigFra = oppetid\(\) \+ OVERDRAG_PAUSE/.test(m));
-  // R3 (Astra): ikonet SIGER hvorfor laanet slutter, og at et laan uden spoergsmaal venter.
+  // R3 (review): ikonet SIGER hvorfor laanet slutter, og at et laan uden spoergsmaal venter.
   check('5z tag-tilbage, stop-alle og udloeb sender hver sin grund foer lukningen',
     /aktivtLaan\?\.afslutLaan\(grund: "taken-back"\)/.test(tilbage) && /aktivtLaan\?\.afslutLaan\(grund: "stopped-all"\)/.test(stopA)
     && (m.match(/if aktivtLaan === a \{ a\.afslutLaan\(grund: "expired"\) \}/g) || []).length === 2
@@ -295,14 +295,14 @@ check('5u Boks bruger boksPanelOpsaetning, og intet i klassen saetter laget bage
 check('5v stopknapperne staar i deres EGEN raekke over spoergsmaalets knapper (R24: 465 af 336 px med gør-selv)',
   /if k == TAG_TILBAGE \|\| k == STOP_ALLE_TITEL \{ stopRaekke\.addArrangedSubview\(b\) \} else \{ knapper\.addArrangedSubview\(b\) \}/.test(m)
   && /for v in \[titel, tekst, stopRaekke, knapper\] as \[NSView\]/.test(m));
-check('5w Follow og vaelgeren afgoeres af «intet spoergsmaal» (ny == nil), ikke af orange - et laan er orange (R24, Astra)',
+check('5w Follow og vaelgeren afgoeres af «intet spoergsmaal» (ny == nil), ikke af orange - et laan er orange (R24, review)',
   /if ny == nil && sessioner\.count > 1 \{/.test(m) && /if ny == nil \{\n\s+let i = vaelger\.indexOfSelectedItem/.test(m) && !/if !ind\.orange/.test(m));
 check('5y et SKJULT ikon (open -g -j) goeres synligt uden at blive aktivt, foer boksen vises - begge steder (F1 9/10: boksen kom aldrig frem)',
   /func visBoksen\(_ b: NSPanel\) \{\n\s+if NSApp\.isHidden \{ NSApp\.unhideWithoutActivation\(\) \}\n\s+b\.orderFrontRegardless\(\)\n\}/.test(m)
   && /if !boks\.isVisible \|\| NSApp\.isHidden \{ boks\.placer\(\); visBoksen\(boks\) \}/.test(m)
   && /if boks\.isVisible \{ boks\.placer\(\); visBoksen\(boks\) \}/.test(m)
   && !/boks\.orderFrontRegardless\(\)/.test(m) && !/NSApp\.unhide\(/.test(m) && !/NSApp\.activate/.test(m)
-  // R26 (Astra + Opus): ogsaa Follow-vinduet - den eneste direkte orderFrontRegardless er i visBoksen
+  // R26 (review + Opus): ogsaa Follow-vinduet - den eneste direkte orderFrontRegardless er i visBoksen
   && (m.match(/orderFrontRegardless\(\)/g) || []).length === 1 && /visBoksen\(panel\)/.test(m));
 check('5x et stop lukker forbindelsen (afslutLaan) - men aldrig et fd der allerede er lukket (R53: kan vaere genbrugt)', /func afslutLaan\(\) \{ guard !lukket else \{ return \}; shutdown\(fd, SHUT_RDWR\) \}/.test(m));
 check('5n laanet holder boksen fremme - ogsaa stille og ogsaa naar boksen er slaaet fra - og gaar ind i boksIndhold (R22)',

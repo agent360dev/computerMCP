@@ -1,7 +1,7 @@
 // `computer_launch` skal kunne starte et LUKKET program - og porten skal
 // vurdere det program der faktisk startes.
 //
-// ⛔ HVORFOR DEN FINDES (24/9-2026) - Fable, e2e-gennemgangen.
+// ⛔ HVORFOR DEN FINDES (24/9-2026) - review, e2e-gennemgangen.
 //    Serveren slog `app` op blandt KOERENDE programmer. Et lukket program
 //    fandtes ikke dér, saa porten saa «ukendt maal» og afviste - i baggrunds-
 //    tilstanden uden at kunne godkendes fra menulinjen. Vaerktoejet hvis eneste

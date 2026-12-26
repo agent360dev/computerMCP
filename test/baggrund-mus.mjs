@@ -2,7 +2,7 @@
 // og porten doemmer det element, klikket faktisk rammer.
 //
 // ⛔ HVORFOR DEN FINDES (10/10-2026, R27)
-//    Gustav: «det skal maaske tilbage paa en maade hvor det kan bruges i baggrunden,
+//    Ejeren: «det skal maaske tilbage paa en maade hvor det kan bruges i baggrunden,
 //    altsaa mus, vision for det den selv laver». Maalt samme nat: `click --app` sendte
 //    klikket til programmets koe (postToPid) og svarede ok - men det LANDEDE ikke
 //    (Lommeregneren stod paa 0). Opus fandt i R27 runde 2, og Claude efterproevede 3/3,
@@ -19,6 +19,8 @@ import { existsSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HJAELPER = [process.env.CMCP_HELPER, join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')].find(p => p && existsSync(p));
@@ -64,7 +66,7 @@ try {
   const ude = koer('at', '--app', A, '--x', String(x + 5000), '--y', String(y));
   check('1c et punkt uden for A\'s vinduer: intet fundet - porten kan afvise', ude.found === false, JSON.stringify(ude).slice(0, 160));
 
-  // 1d. R28 (Astra 1, Opus A5): reserveopslaget valgte det MINDSTE element paa punktet. I A ligger
+  // 1d. R28 (review 1, Opus A5): reserveopslaget valgte det MINDSTE element paa punktet. I A ligger
   //     tekstfeltet OVEN PAA rullemenuen (de overlapper uden at den ene ligger inde i den anden), og
   //     et klik dér rammer feltet (maalt 10/10) - men opslaget doemte rullemenuen. Tvetydigt = intet svar.
   const rA = (koer('find', '--app', A, '--role', 'AXPopUpButton', '--limit', '1').matches || [])[0];
@@ -202,14 +204,14 @@ try {
     check('5f fokus paa en rullemenu: tast og tekst med menuvagt afvist (menu-focus), ingen menu aabnet',
       k5.code === 'menu-focus' && t5.code === 'menu-focus' && /aabnet 0/.test(tael()), JSON.stringify([k5.code, t5.code, k5.error]).slice(0, 200) + ' · ' + tael());
   }
-  // 7. Rullemenu bagved (Gustav 14/10: «den burde jo kunne alt uden at skulle laane skaermen»):
+  // 7. Rullemenu bagved (ejeren 14/10: «den burde jo kunne alt uden at skulle laane skaermen»):
   //    set-value paa en rullemenu aabner den et oejeblik og trykker punktet - kun naar mennesket er stille.
   if (process.env.CMCP_FREMMED_MASKINE === '1' || process.env.CMCP_BRUG_TAG_SKAERMEN === '1') {
     const E = await start({ CMCP_PROEVE_MENU: '1' });
     const taelE = () => String(((koer('find', '--app', E, '--role', 'AXStaticText', '--contains', 'menu:', '--limit', '1').matches || [])[0] || {}).name || '');
     // ⛔ 14/10: taelleren blev laest foer den naaede at opdatere («lukket 0»). Vent til aabnet = lukket (hoejst 2 s).
     const roligE = async () => { for (let i = 0; i < 20; i++) { const t = taelE(); const m = /aabnet (\d+) lukket (\d+)/.exec(t); if (m && m[1] === m[2]) return t; await vent(100); } return taelE(); };
-    // R31 (Astra, maalt): execFileSync kaster ved hjaelperens exit 1 - svaret afkodes INDE i loekken, ellers proeves aldrig igen.
+    // R31 (review, maalt): execFileSync kaster ved hjaelperens exit 1 - svaret afkodes INDE i loekken, ellers proeves aldrig igen.
     const proev = async (stdin) => { let r; for (let i = 0; i < 20; i++) { try { r = JSON.parse(execFileSync(HJAELPER, ['set-value', '--app', E, '--role', 'AXPopUpButton', '--match-stdin'], { encoding: 'utf8', input: stdin, timeout: 60000 }).toString() || '{}'); } catch (e) { try { r = JSON.parse(String(e.stdout)); } catch { r = {}; } } if (r.code !== 'person-active') break; await vent(3000); } return r; };
     const v = await proev(JSON.stringify({ title: 'menu-A', text: 'menu-B' }));
     const vaerdi = ((koer('find', '--app', E, '--role', 'AXPopUpButton', '--limit', '5').matches || []).map(m => m.name)).join(',');

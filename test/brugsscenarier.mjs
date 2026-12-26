@@ -1,7 +1,7 @@
 // BRUGSSCENARIERNE: de 19 ting et menneske gør på sin Mac - én prøve hver.
 //
 // ⛔ HVORFOR DEN FINDES (27/9-2026)
-//    Gustav: «gør den fuldt færdig, så den kan alt på computeren som et menneske,
+//    Ejeren: «gør den fuldt færdig, så den kan alt på computeren som et menneske,
 //    og bevis det med en test pr. use case». Chat 88 nåede 1 af 19 i hånden
 //    (Lommeregner). Et bevis i hånden kan ikke køres igen på en anden maskine,
 //    og det er dér, det skal bestå (STAND, slutkriterie 1).
@@ -14,7 +14,7 @@
 //    Uden flag kører kun selvprøven: maskineriet mod attrappen, og hvert af de 19
 //    meldes «ikke kørt» med grunden - aldrig grønt. Et scenarie kører kun, når:
 //      CMCP_BRUG=<klasser>        fx «laes» eller «laes,lokal» - hvad må prøven gøre
-//      CMCP_FREMMED_MASKINE=1     alt andet end «laes» kræver en maskine der ikke er Gustavs
+//      CMCP_FREMMED_MASKINE=1     alt andet end «laes» kræver en maskine der ikke er ejerens
 //      CMCP_BRUG_TAG_SKAERMEN=1   kun sammen med CMCP_BRUG_TILSTAND=forgrund
 //    Klasserne:
 //      laes       læser et program der allerede er åbent med et vindue; starter og ændrer intet
@@ -22,7 +22,7 @@
 //      mennesker  når et andet menneske (WhatsApp) - kræver en navngivet modtager
 //      penge      App Store - kun en gratis app et menneske har navngivet
 //      kamera     tænder kameraets lys
-//    Spørg Gustav før noget går til rigtige mennesker, før App Store, og før
+//    Spørg ejeren før noget går til rigtige mennesker, før App Store, og før
 //    prøverne tager skærmen (opgaven 27/9). Flagene er det spørgsmål, skrevet ned.
 //
 // ⚠️ Scenarierne er skrevet 27/9 og er IKKE kørt mod de rigtige programmer endnu.
@@ -36,6 +36,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lavFalskSpoerger, lavVagtHjaelper } from './falsk-hjaelper.mjs';
 import { startFilm } from './film.mjs';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const AEGTE = join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper');
@@ -65,7 +67,7 @@ export function maaKoere(s, env, aabentAllerede = false) {
   const klasse = s.laesHvisKoerer && aabentAllerede ? 'laes' : s.klasse;
   if (!bedt.includes(klasse)) return { ja: false, grund: `klassen «${klasse}» er ikke slået til` };
   if (klasse !== 'laes' && env.CMCP_FREMMED_MASKINE !== '1') {
-    return { ja: false, grund: `«${klasse}» ændrer noget, og maskinen kan være Gustavs - kræver CMCP_FREMMED_MASKINE=1` };
+    return { ja: false, grund: `«${klasse}» ændrer noget, og maskinen kan være ejerens - kræver CMCP_FREMMED_MASKINE=1` };
   }
   for (const [navn, hvorfor] of Object.entries(s.kraever || {})) {
     if (!String(env[navn] || '').trim()) return { ja: false, grund: `mangler ${navn}: ${hvorfor}` };
@@ -366,7 +368,7 @@ export const SCENARIER = [
       if (!c.billede) return { bevis: 'siden «Wallpaper» er åben, og billederne kan læses', delvis: 'at vælge et billede kræver et rigtigt klik - tryk og klik i programmets kø skifter intet (målt 3 gange)' };
       return `baggrunden er skiftet til «${c.billede}»${c.klikket ? ' med et klik' : ''} - styresystemets baggrunds-fil er ændret`;
     },
-    async ryd(c) { return c.billede ? 'den gamle baggrund er ikke sat tilbage (kører kun på en maskine der ikke er Gustavs)' : ''; },
+    async ryd(c) { return c.billede ? 'den gamle baggrund er ikke sat tilbage (kører kun på en maskine der ikke er ejerens)' : ''; },
   },
   aabn(7, 'åbne WhatsApp', WHATSAPP),
   whatsappBesked(8, 'skrive i WhatsApp', 'CMCP_BRUG_WHATSAPP_MIG', 'chatten med dig selv, som WhatsApp viser navnet - beskeden når ingen andre'),
@@ -406,10 +408,10 @@ export const SCENARIER = [
       return (await c.find(A, { contains: c.token })).length ? `testkontakten ${c.token} står der stadig` : 'testkontakten er slettet igen';
     },
   },
-  whatsappBesked(10, 'skrive til folk', 'CMCP_BRUG_WHATSAPP_PERSON', 'et menneske Gustav har navngivet, som ved at der kommer en prøvebesked'),
+  whatsappBesked(10, 'skrive til folk', 'CMCP_BRUG_WHATSAPP_PERSON', 'et menneske ejeren har navngivet, som ved at der kommer en prøvebesked'),
   {
     nr: 11, navn: 'oprette en gruppe', apps: [WHATSAPP], klasse: 'mennesker',
-    kraever: { CMCP_BRUG_WHATSAPP_PERSON: 'et menneske Gustav har navngivet - vedkommende bliver sat i en prøvegruppe' },
+    kraever: { CMCP_BRUG_WHATSAPP_PERSON: 'et menneske ejeren har navngivet - vedkommende bliver sat i en prøvegruppe' },
     async trin(c) {
       await c.start(WHATSAPP); await c.ventVindue(WHATSAPP);
       await c.menuTitel(WHATSAPP, /^(New Group|Ny gruppe)/);
@@ -527,7 +529,7 @@ export async function koerScenarie(s, { forgrund = false, film: filmNavn, mennes
         res.status = 'fejlede';
         res.bevis = `tog skærmen: ${forrestFoer} var forrest, bagefter ${forrestEfter} · ${res.bevis}`;
       }
-      // ⛔ 1/10 (Astra): en manglende førmåling sprang tjekket over og gav «bevist»
+      // ⛔ 1/10 (review): en manglende førmåling sprang tjekket over og gav «bevist»
       //    (læser 102: «undefined -> com.apple.DiskUtility»). Umålt er ikke grønt.
       if (!forrestFoer || !forrestEfter) {
         res.status = 'fejlede';
@@ -546,7 +548,7 @@ export async function koerScenarie(s, { forgrund = false, film: filmNavn, mennes
     try { res.ryd = (s.ryd ? await s.ryd(c) : '') || ''; } catch (e) { res.ryd = `oprydningen fejlede: ${String(e.message).slice(0, 160)}`; }
     // Programmer scenariet selv startede, lukkes igen - gennem programmets egen
     // menu (genvejen er ens på alle sprog), for i baggrunden er computer_quit afvist.
-    // ⛔ 1/10 (MÅLT på Gustavs Mac): «Slut Skak» blev trykket, Skak spurgte «gem
+    // ⛔ 1/10 (MÅLT på ejerens Mac): «Slut Skak» blev trykket, Skak spurgte «gem
     //    partiet?» og blev stående foran ham - og oprydningen meldte intet, fordi den
     //    kun tjekkede at menupunktet blev trykket. Nu: programmet SKAL være væk.
     //    Spørger det om at gemme, er det prøvens eget dokument: «Gem ikke».
@@ -619,11 +621,11 @@ async function selvproeve() {
   const alle = SCENARIER.map(s => maaKoere(s, {}));
   check('B1 uden flag kører intet af de 19', alle.every(x => !x.ja));
   const lokal = SCENARIER.find(s => s.nr === 14), wa = SCENARIER.find(s => s.nr === 10), aab = SCENARIER.find(s => s.nr === 13), kam = SCENARIER.find(s => s.nr === 19);
-  check('B2 «lokal» på en maskine der kan være Gustavs: nej', !maaKoere(lokal, { CMCP_BRUG: 'lokal' }).ja);
+  check('B2 «lokal» på en maskine der kan være ejerens: nej', !maaKoere(lokal, { CMCP_BRUG: 'lokal' }).ja);
   check('B3 «lokal» på en fremmed maskine: ja', maaKoere(lokal, { CMCP_BRUG: 'lokal', CMCP_FREMMED_MASKINE: '1' }).ja);
   check('B4 «mennesker» uden navngiven modtager: nej', !maaKoere(wa, { CMCP_BRUG: 'mennesker', CMCP_FREMMED_MASKINE: '1' }).ja);
   check('B5 «mennesker» med modtager: ja', maaKoere(wa, { CMCP_BRUG: 'mennesker', CMCP_FREMMED_MASKINE: '1', CMCP_BRUG_WHATSAPP_PERSON: 'X' }).ja);
-  check('B6 at åbne et program der allerede er åbent med et vindue, er «laes» - også på Gustavs Mac', maaKoere(aab, { CMCP_BRUG: 'laes' }, true).ja);
+  check('B6 at åbne et program der allerede er åbent med et vindue, er «laes» - også på ejerens Mac', maaKoere(aab, { CMCP_BRUG: 'laes' }, true).ja);
   check('B7 ...men ikke hvis det skal startes eller have et vindue', !maaKoere(aab, { CMCP_BRUG: 'laes' }, false).ja);
   check('B8 kameraet er aldrig «laes», heller ikke når det kører', !maaKoere(kam, { CMCP_BRUG: 'laes' }, true).ja);
   check('B9 forgrund uden CMCP_BRUG_TAG_SKAERMEN: nej',

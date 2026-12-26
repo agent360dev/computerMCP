@@ -1,5 +1,13 @@
 # Contributing
 
+## Help us
+
+Three things help most, and none of them needs code:
+
+- **Report a bug.** [Open the bug form](https://github.com/agent360dev/computerMCP/issues/new?template=bug.yml) and say what the agent tried and what happened.
+- **Ask for a feature.** [Open the feature request form](https://github.com/agent360dev/computerMCP/issues/new?template=idea.yml) and say what you were trying to do.
+- **Give it a star.** A [star on GitHub](https://github.com/agent360dev/computerMCP) helps the next person find it.
+
 ## Why this one actually needs you
 
 Most projects say contributions are welcome and mean it politely. Here it is

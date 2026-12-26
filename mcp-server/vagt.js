@@ -1,6 +1,6 @@
 // Foraeldre-vagten: doer chatten, doer serveren med.
 //
-// ⛔ ASTRA (23/9): «ingen foraeldre-vagt - servere lever videre naar chatten
+// ⛔ REVIEW (23/9): «ingen foraeldre-vagt - servere lever videre naar chatten
 //    lukkes». MAALT samme dag: 34 statusfiler mod 15 levende processer, og de
 //    19 doede var chats der var lukket. Filerne ryddes op af `ryddDoede()`,
 //    men en efterladt SERVER er vaerre end en efterladt fil: den staar med
@@ -61,7 +61,7 @@ export function startVagt({
   if (!start || start <= 1) return () => {};
   const luk = nuLuk || (() => {
     process.stderr.write('[computer-mcp] the client that started this server is gone; shutting down\n');
-    // R3 (Astra): har serveren sin paene nedlukning (SIGTERM-lytteren stopper og VENTER paa hjaelperne), gaa den vej.
+    // R3 (review): har serveren sin paene nedlukning (SIGTERM-lytteren stopper og VENTER paa hjaelperne), gaa den vej.
     if (process.listenerCount('SIGTERM') > 0) process.emit('SIGTERM', 'SIGTERM');
     else process.exit(0);
   });

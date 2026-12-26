@@ -6,7 +6,7 @@
 <meta name="msvalidate.01" content="582C4D765316F7C90DBE1E6F244968DF">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Computer MCP: computer use you can leave running</title>
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Computer MCP", "creator": {"@type": "Person", "name": "Gustav Louv", "url": "https://gustavlouv.com/"}, "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later", "description": "macOS computer use built for unattended runs: it acts on windows behind the one you are in and leaves the pointer alone, it reports failures instead of pretending, several sessions run at once, password managers are refused, and every call lands in an append-only log. 32 tools, 14 read-only. No account, no API key, no network calls of its own.", "url": "https://computermcp.dev/", "downloadUrl": "https://www.npmjs.com/package/@agent360/computer-mcp", "codeRepository": "https://github.com/agent360dev/computerMCP", "license": "https://opensource.org/licenses/MIT", "softwareHelp": "https://computermcp.dev/docs/install-claude-code/", "featureList": ["Acts on background windows without moving your pointer or raising anything", "Reports refusals and failures instead of carrying on as if they worked", "Several sessions at once - no session lock, no one-at-a-time limit", "Password managers are refused in the default mode", "Secure text fields blacked out before the screenshot is written", "Append-only audit log, fingerprinted rather than stored in clear", "No shell execution, no file access, no network calls of its own"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "Organization", "name": "Agent360", "url": "https://agent360.dk", "sameAs": ["https://github.com/agent360dev", "https://browsermcp.dev", "https://jesperai.com"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "A small program that hands your AI assistant a set of tools. You install it once, and your assistant can do things it could not before. This one hands it your Mac. It runs on your own machine, and your assistant keeps talking to whichever AI you already pay for."}}, {"@type": "Question", "name": "Does anything leave my machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no telemetry and no server of ours involved. Screenshots go to the MCP client you configured, the same place the rest of your conversation goes, and nowhere else. The same rule holds for this website: no analytics, no cookies, no third-party requests. The only \u003cscript\u003e tag on the site is application/ld+json structured data, which your browser does not execute. View source and check."}}, {"@type": "Question", "name": "Does it ask me before it does things?", "acceptedAnswer": {"@type": "Answer", "text": "Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything that deletes or clears, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no."}}, {"@type": "Question", "name": "How is this different from the other macOS MCP servers?", "acceptedAnswer": {"@type": "Answer", "text": "Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager."}}, {"@type": "Question", "name": "Does it work in Claude Code's auto mode?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top."}}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://computermcp.dev/#software", "name": "Computer MCP", "alternateName": ["Agent360 Computer MCP", "computerMCP", "@agent360/computer-mcp"], "softwareVersion": "0.4.1", "dateModified": "2026-11-28", "sameAs": ["https://github.com/agent360dev/computerMCP", "https://www.npmjs.com/package/@agent360/computer-mcp"], "creator": {"@type": "Person", "name": "Gustav Louv", "url": "https://gustavlouv.com/"}, "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later", "description": "macOS computer use built for unattended runs: it acts on windows behind the one you are in and leaves the pointer alone, it reports failures instead of pretending, several sessions run at once, password managers are refused, and every call lands in an append-only log. 32 tools, 14 read-only. No account, no API key, no network calls of its own.", "url": "https://computermcp.dev/", "downloadUrl": "https://www.npmjs.com/package/@agent360/computer-mcp", "codeRepository": "https://github.com/agent360dev/computerMCP", "license": "https://opensource.org/licenses/MIT", "softwareHelp": "https://computermcp.dev/docs/install-claude-code/", "featureList": ["Acts on background windows without moving your pointer or raising anything", "Reports refusals and failures instead of carrying on as if they worked", "Several sessions at once - no session lock, no one-at-a-time limit", "Password managers are refused in the default mode", "Secure text fields blacked out before the screenshot is written", "Append-only audit log, fingerprinted rather than stored in clear", "No shell execution, no file access, no network calls of its own"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "Agent360", "url": "https://agent360.dk"}}, {"@context": "https://schema.org", "@type": "Organization", "name": "Agent360", "url": "https://agent360.dk", "sameAs": ["https://github.com/agent360dev", "https://browsermcp.dev", "https://jesperai.com"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an MCP server?", "acceptedAnswer": {"@type": "Answer", "text": "A small program that hands your AI assistant a set of tools. You install it once, and your assistant can do things it could not before. This one hands it your Mac. It runs on your own machine, and your assistant keeps talking to whichever AI you already pay for."}}, {"@type": "Question", "name": "Does anything leave my machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. There is no account, no telemetry and no server of ours involved. Screenshots go to the MCP client you configured, the same place the rest of your conversation goes, and nowhere else. The same rule holds for this website: no analytics, no cookies, no third-party requests. The only \u003cscript\u003e tag on the site is application/ld+json structured data, which your browser does not execute. View source and check."}}, {"@type": "Question", "name": "Does it ask me before it does things?", "acceptedAnswer": {"@type": "Answer", "text": "Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything whose name looks like it deletes, clears or discards, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no."}}, {"@type": "Question", "name": "How is this different from the other macOS MCP servers?", "acceptedAnswer": {"@type": "Answer", "text": "Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager."}}, {"@type": "Question", "name": "Does it work in Claude Code's auto mode?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top."}}]}]</script>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -15,496 +15,88 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
 <link rel="canonical" href="https://computermcp.dev/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Computer MCP">
 <meta property="og:url" content="https://computermcp.dev/">
 <meta property="og:title" content="Computer MCP: computer use you can leave running">
 <meta property="og:description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Computer MCP: computer use you can leave running">
+<meta name="twitter:description" content="Free and local: your AI agent uses your Mac in the windows behind yours while you keep typing, with password fields blacked out. macOS, MIT, no account.">
 <meta property="og:image" content="https://computermcp.dev/og-forside.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Computer use you can leave running: the 19 everyday jobs we test, scored: 7 proven, 9 partly, 3 not tested yet. The agent does them in windows behind yours while your pointer does not move.">
 <meta name="twitter:image" content="https://computermcp.dev/og-forside.jpg">
-<style>
-/* No fonts are fetched: system-ui is SF Pro on a Mac, ui-monospace is SF Mono.
-   No script runs on this page. The film below is CSS keyframes on one timeline. */
-:root{
-  --desk:#EDEEF0; --surface:#FFFFFF; --surface-2:#F6F7F8; --ink:#16181D; --muted:#5E636E;
-  --rule:#D5D8DE; --rule-soft:#E4E6EA; --blue:#0B63CE; --blue-ink:#FFFFFF;
-  --orange:#C25707; --green:#1D7444; --red:#B3302A;
-  --win-shadow:0 1px 0 rgba(22,24,29,.04),0 12px 32px -12px rgba(22,24,29,.28);
-  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-  --ease-out:cubic-bezier(.23,1,.32,1);
-  --film:48s;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --desk:#14161A; --surface:#1D2025; --surface-2:#191C20; --ink:#ECEEF1; --muted:#A2A8B2;
-    --rule:#353A42; --rule-soft:#272A30; --blue:#6AACFF; --blue-ink:#0B1626;
-    --orange:#FFA24D; --green:#5BCB8A; --red:#FF7B6E;
-    --win-shadow:0 1px 0 rgba(0,0,0,.4),0 14px 36px -12px rgba(0,0,0,.7);
-    color-scheme:dark;
-  }
-}
-@media (prefers-contrast:more){:root{--muted:var(--ink);--rule:var(--ink);--rule-soft:var(--muted)}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
-body{margin:0;background:var(--desk);color:var(--ink);font:400 17px/1.6 var(--sans);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-a{color:var(--blue);text-underline-offset:.18em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-code,.mono{font-family:var(--mono);font-size:.88em}
-p code,li code,dd code{background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:5px;padding:.05em .35em;overflow-wrap:anywhere}
-h1,h2,h3{text-wrap:balance;margin:0}
-p,li,dd{text-wrap:pretty}
-.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
-.skip{position:absolute;left:12px;top:-80px;background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:8px;z-index:30}
-.skip:focus{top:12px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* Header: translucent, content scrolls under it */
-.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);
-  background:color-mix(in srgb,var(--desk) 78%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);
-  box-shadow:0 1px 0 var(--rule-soft)}
-@media (prefers-reduced-transparency:reduce){.top{background:var(--desk);-webkit-backdrop-filter:none;backdrop-filter:none}}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
-.brand{white-space:nowrap;flex:0 0 auto;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:650;letter-spacing:-.01em}
-.brand img{width:26px;height:26px}
-.top nav{margin-left:auto;display:flex;align-items:center;gap:2px}
-.top nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:10px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
-.top nav a:hover{color:var(--ink);background:var(--surface-2)}
-.top nav a.star{display:inline-flex;align-items:stretch;margin-left:6px;padding:0;border:1px solid var(--rule);border-radius:9px;overflow:hidden;
-  color:var(--ink);font-size:14px;font-weight:600;min-height:36px;background:var(--surface)}
-.star span{display:flex;align-items:center;gap:6px;padding:0 10px}
-.star b{display:flex;align-items:center;padding:0 10px;border-left:1px solid var(--rule);font-variant-numeric:tabular-nums;font-weight:600;background:var(--surface-2)}
-.star svg{width:14px;height:14px;fill:currentColor}
-@media (hover:hover) and (pointer:fine){.top nav a.star:hover{border-color:var(--muted);background:var(--surface)}}
-@media (max-width:640px){.top nav a.opt{display:none}}
-
-/* Hero: words left, the film right */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center;padding-top:56px}
-@media (min-width:1000px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;padding-top:80px}}
-.hero>*{min-width:0}
-.hero h1{font-size:clamp(40px,5.4vw,64px);line-height:1.03;letter-spacing:-.04em;font-weight:720}
-.sub{font-size:clamp(18px,1.9vw,21px);line-height:1.5;color:var(--muted);margin:20px 0 0;max-width:30em}
-.sub b{color:var(--ink);font-weight:600}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.cmd{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:0 18px;
-  min-height:52px;box-shadow:var(--win-shadow);max-width:100%}
-.cmd .p{color:var(--muted);font-family:var(--mono);user-select:none;-webkit-user-select:none}
-.cmd code{min-width:0;font-size:15px;line-height:1.45;padding-block:12px;user-select:all;-webkit-user-select:all;cursor:text;white-space:normal;overflow-wrap:anywhere}
-.ghost{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;
-  color:var(--ink);border:1px solid var(--rule);transition:transform .12s var(--ease-out)}
-.ghost:active{transform:scale(.97)}
-.ghost svg{width:16px;height:16px;fill:currentColor}
-.small{font-size:15px;color:var(--muted);margin:16px 0 0}
-
-/* The film: the 19 jobs we test, one after another in the windows behind yours, then the score.
-   Every card says what the app itself showed afterwards. Marks: proven, partly, not tested yet. */
-.film{margin:0;container-type:inline-size;--slot:3s}
-#pause{position:absolute;opacity:0;pointer-events:none}
-.desk{position:relative;aspect-ratio:16/11.5;border-radius:18px;overflow:hidden;
-  background:radial-gradient(110% 90% at 88% 6%,color-mix(in srgb,var(--blue) 20%,transparent),transparent 60%),
-             radial-gradient(90% 80% at 6% 100%,color-mix(in srgb,var(--orange) 13%,transparent),transparent 60%),
-             color-mix(in srgb,var(--surface) 55%,var(--desk));
-  border:1px solid var(--rule);box-shadow:var(--win-shadow);font-size:2.05cqw}
-.mbar{position:absolute;inset:0 0 auto 0;height:6.4%;display:flex;align-items:center;gap:2.2em;padding-inline:2.6%;
-  background:color-mix(in srgb,var(--surface) 72%,transparent);color:var(--ink)}
-.mbar b{font-weight:650}
-.tray{margin-left:auto;display:flex;align-items:center;gap:1.1em;color:var(--muted);font-family:var(--mono)}
-.tray svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.win{position:absolute;background:var(--surface);border:1px solid var(--rule);border-radius:.8em;box-shadow:var(--win-shadow);overflow:hidden}
-.bar{position:relative;display:flex;align-items:center;gap:.45em;height:2.3em;padding:0 .9em;border-bottom:1px solid var(--rule-soft);color:var(--muted);background:var(--surface-2)}
-.bar i{width:.72em;height:.72em;border-radius:50%;background:var(--rule)}
-.bar .t{position:absolute;left:5.2em;right:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.front{left:3%;top:62%;width:40%;height:30%;z-index:2}
-.front .body{padding:1em 1.2em;font-family:var(--mono);line-height:1.7}
-.front p{margin:0;color:var(--muted);white-space:nowrap}
-.front p.me{color:var(--ink)}
-.tt{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom}
-.caret{display:inline-block;width:.12em;height:1.1em;background:var(--blue);vertical-align:-.2em;margin-left:.1em}
-
-/* One card per job, stacked in the window behind yours */
-.job{left:28%;top:9%;width:69%;height:62%;z-index:1}
-/* The 15 apps, drawn in CSS from shapes and colours. No logos, no images, no scripts. */
-.app{position:absolute;left:0;right:0;top:2.55em;bottom:0;overflow:hidden;font-size:.9em;line-height:1.3;color:var(--ink);background:var(--surface)}
-.app *{box-sizing:border-box}
-.app :where(ul){list-style:none;margin:0;padding:0}
-.app p{margin:0}
-.app em{font-style:normal}
-.app i,.app s,.app u{display:block;text-decoration:none}
-.m-arrows{display:flex;gap:.45em}
-.m-arrows i{width:.8em;height:.8em;border:.15em solid var(--muted);border-width:.15em 0 0 .15em;transform:rotate(-45deg)}
-.m-arrows i+i{transform:rotate(135deg)}
-
-/* Calculator */
-.m-calc{display:grid;place-items:center;background:var(--surface-2)}
-.m-cbox{width:16.5em;padding:.6em;border-radius:.9em;background:#1c1c1e;box-shadow:0 .5em 1.4em -.4em rgba(0,0,0,.5)}
-.m-disp{height:3em;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 .3em .1em;color:#fff}
-.m-disp b{font-size:2.3em;font-weight:300;line-height:1}
-.m-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:.3em}
-.m-keys i{height:2em;border-radius:1em;display:grid;place-items:center;color:#fff;background:#505052}
-.m-keys .f{background:#a5a5a8;color:#111}
-.m-keys .o{background:#ff9f0a}
-.m-keys .z{grid-column:span 2;justify-items:start;padding-left:1.1em}
-.m-keys .lit{box-shadow:0 0 0 .18em rgba(255,255,255,.6)}
-
-/* Chess */
-.m-chess{display:grid;place-items:center;background:#8a6a47}
-.m-board{width:18em;height:18em;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:.35em solid #5b3d22;box-shadow:0 .6em 1.2em -.5em rgba(0,0,0,.6);
-  background:repeating-conic-gradient(#b58863 0 25%,#f0d9b5 0 50%) 0 0/25% 25%}
-.m-board>i{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
-.m-board s{font-size:1.5em;line-height:1}
-.m-board .k{color:#1b1b1b}
-.m-board .w{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,0 0 2px #000}
-.m-board u{position:absolute;inset:0;background:rgba(255,214,10,.5)}
-
-/* Finder */
-.m-finder{display:grid;grid-template-columns:30% 1fr}
-.m-fs{display:flex;flex-direction:column;gap:.15em;padding:.7em .6em;background:var(--surface-2);border-right:1px solid var(--rule-soft)}
-.m-fs .h{font-size:.85em;font-weight:600;color:var(--muted);padding:0 .4em .3em}
-.m-fs li:not(.h){display:flex;gap:.5em;align-items:center;padding:.22em .4em;border-radius:.35em}
-.m-fs li i{width:.95em;height:.95em;border-radius:.25em;background:var(--blue)}
-.m-fm{display:flex;flex-direction:column;min-width:0}
-.m-ft{display:flex;align-items:center;gap:.8em;padding:.55em .8em;border-bottom:1px solid var(--rule-soft)}
-.m-ft b{font-weight:650}
-.m-search{margin-left:auto;width:7em;height:1.5em;border-radius:.5em;background:var(--surface-2);border:1px solid var(--rule)}
-.m-fl{display:flex;flex-direction:column;gap:.1em;padding:.4em .5em}
-.m-fl li{display:flex;align-items:center;gap:.6em;padding:.3em .5em;border-radius:.35em;white-space:nowrap}
-.m-fl i{width:1em;height:1.2em;border-radius:.15em;background:var(--rule)}
-.m-fl i.f{width:1.2em;height:.95em;border-radius:.2em;background:#5AA2FF}
-.sel{background:var(--blue);color:#fff}
-
-/* Safari: Maps and Netflix. Chrome shares the toolbar */
-.m-web{display:flex;flex-direction:column}
-.m-saf{display:flex;align-items:center;gap:.8em;padding:.5em .8em;background:var(--surface-2);border-bottom:1px solid var(--rule-soft)}
-.m-url{flex:1;max-width:18em;margin:0 auto;padding:.28em .8em;border-radius:.5em;background:var(--surface);border:1px solid var(--rule);color:var(--muted);text-align:center}
-.m-map{position:relative;flex:1;background:
-  linear-gradient(112deg,transparent 0 42%,#fff 42% 44%,transparent 44%),
-  linear-gradient(28deg,transparent 0 58%,#fff 58% 60%,transparent 60%),
-  linear-gradient(0deg,transparent 0 34%,#fff 34% 36%,transparent 36%),
-  linear-gradient(90deg,transparent 0 70%,#fff 70% 72%,transparent 72%),#e9e5dc}
-.m-water{position:absolute;right:-4%;bottom:-18%;width:40%;height:60%;border-radius:50%;background:#b9d6ee}
-.m-park{position:absolute;left:44%;top:10%;width:20%;height:30%;border-radius:.6em;background:#c9e3bd}
-.m-mp{position:absolute;left:.8em;top:.8em;width:11em;padding:.7em .8em;border-radius:.6em;background:var(--surface);box-shadow:0 .2em .8em rgba(0,0,0,.25);display:flex;flex-direction:column;gap:.15em}
-.m-mp b{font-weight:650}
-.m-mp span{color:var(--muted)}
-.m-mp em{margin-top:.4em;align-self:flex-start;padding:.25em .7em;border-radius:1em;background:#1a73e8;color:#fff}
-.m-pin{position:absolute;left:62%;top:36%;width:1.6em;height:1.6em;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335}
-.m-pin::after{content:"";position:absolute;inset:.45em;border-radius:50%;background:#fff}
-.m-zoom{position:absolute;right:.8em;bottom:.8em;display:flex;flex-direction:column;overflow:hidden;border-radius:.4em;background:#fff;color:#444;box-shadow:0 .1em .5em rgba(0,0,0,.3)}
-.m-zoom span{width:1.9em;height:1.9em;display:grid;place-items:center;font-size:1.1em}
-.m-zoom span+span{border-top:1px solid #ddd}
-.m-nf{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#141414;color:#fff}
-.m-nfb{display:flex;align-items:center;gap:1em;padding:.6em .9em}
-.m-nfb b{font-size:1.05em;font-weight:800;letter-spacing:.12em;color:#e50914}
-.m-nfb span{width:3.2em;height:.5em;border-radius:.3em;background:#333}
-.m-av{margin-left:auto;width:1.5em;height:1.5em;border-radius:.3em;background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
-.m-nfh{height:5.2em;margin:0 .9em;padding:.7em;border-radius:.5em;background:linear-gradient(90deg,#4a0d12,#1b1b1b);display:flex;flex-direction:column;justify-content:flex-end;gap:.4em}
-.m-nfh u{width:40%;height:.55em;border-radius:.3em;background:#fff;opacity:.85}
-.m-nfh u+u{width:24%;opacity:.4}
-.m-nfr{display:grid;grid-template-columns:repeat(6,1fr);gap:.5em;padding:.7em .9em}
-.m-nfr i{height:4.2em;border-radius:.35em;background:linear-gradient(160deg,hsl(var(--h) 55% 38%),hsl(var(--h) 45% 20%))}
-
-/* Settings, also the Wallpaper page */
-.m-set{display:grid;grid-template-columns:34% 1fr;background:var(--surface-2)}
-.m-ss{display:flex;flex-direction:column;gap:.5em;padding:.7em;border-right:1px solid var(--rule-soft)}
-.m-find{display:flex;gap:.5em;align-items:center;padding:.3em .6em;border-radius:.5em;background:var(--surface);border:1px solid var(--rule);color:var(--muted)}
-.m-find i{width:.8em;height:.8em;border:.15em solid var(--muted);border-radius:50%}
-.m-prof{display:flex;gap:.6em;align-items:center;padding:.2em .3em .4em}
-.m-prof>i{width:2.2em;height:2.2em;border-radius:50%;background:linear-gradient(135deg,#8e8e93,#5b5b60)}
-.m-prof span{display:flex;flex-direction:column;gap:.3em;flex:1}
-.m-prof b{display:block;width:70%;height:.55em;border-radius:.3em;background:var(--ink);opacity:.8}
-.m-prof em{display:block;width:50%;height:.45em;border-radius:.3em;background:var(--rule)}
-.m-ss ul{display:flex;flex-direction:column;gap:.05em}
-.m-ss li{display:flex;gap:.55em;align-items:center;padding:.22em .45em;border-radius:.4em}
-.m-ss li i{width:1.1em;height:1.1em;border-radius:.3em}
-.m-ss li.on{background:var(--blue);color:#fff}
-.m-sm{display:flex;flex-direction:column;gap:.6em;min-width:0;padding:.9em 1.1em}
-.m-sm>b{font-size:1.15em;font-weight:700}
-.m-card{display:flex;justify-content:space-between;align-items:center;padding:.55em .8em;border-radius:.55em;background:var(--surface);border:1px solid var(--rule-soft)}
-.m-card em{color:var(--muted)}
-.m-wp{height:4.6em;border-radius:.6em;background:linear-gradient(135deg,#3b6fd6,#9a5fd0 55%,#f08a5d)}
-.m-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:.4em}
-.m-tiles i{height:2.4em;border-radius:.4em;background:linear-gradient(135deg,hsl(var(--a) 60% 55%),hsl(var(--b) 60% 40%))}
-
-/* Notes */
-.m-notes{display:grid;grid-template-columns:34% 1fr}
-.m-nl{display:flex;flex-direction:column;gap:.2em;padding:.5em;background:var(--surface-2);border-right:1px solid var(--rule-soft)}
-.m-nl li{display:flex;flex-direction:column;padding:.5em .6em;border-radius:.5em}
-.m-nl b{font-weight:650}
-.m-nl span{font-size:.9em;color:var(--muted)}
-.m-nl li.on{background:#ffd60a;color:#1a1a1a}
-.m-nl li.on span{color:#4a4000}
-.m-nd{display:flex;flex-direction:column;gap:.6em;padding:1em 1.2em}
-.m-nd b{font-size:1.4em;font-weight:700}
-.m-nd i{height:.55em;border-radius:.3em;background:var(--rule-soft)}
-.m-nd i+i{width:80%}
-.m-nd i+i+i{width:55%}
-
-/* Activity Monitor */
-.m-am{display:flex;flex-direction:column}
-.m-tabs{display:flex;justify-content:center;gap:.2em;padding:.5em;background:var(--surface-2);border-bottom:1px solid var(--rule-soft)}
-.m-tabs span{padding:.2em .8em;border-radius:.4em;color:var(--muted)}
-.m-tabs .on{background:var(--rule);color:var(--ink)}
-.m-tb li{display:grid;grid-template-columns:1fr 38%;align-items:center;padding:.3em 1em;border-bottom:1px solid var(--rule-soft)}
-.m-tb .h{font-size:.9em;color:var(--muted);background:var(--surface-2)}
-.m-tb li i{height:.6em;border-radius:.3em;background:var(--rule-soft)}
-.m-tb li u{height:100%;border-radius:.3em;background:#34c759}
-
-/* Spotify */
-.m-sp{display:grid;grid-template-columns:28% 1fr;grid-template-rows:minmax(0,1fr) 2.7em;background:#121212;color:#fff}
-.m-sn{display:flex;flex-direction:column;gap:.75em;padding:1em 1.1em;background:#000;color:#b3b3b3}
-.m-sn li{display:flex;align-items:center;gap:.7em}
-.m-sn li::before{content:"";width:1em;height:1em;border-radius:.25em;background:currentColor;opacity:.55}
-.m-sn .on{color:#fff;font-weight:650}
-.m-sn .on::before{opacity:1}
-.m-sm2{display:flex;flex-direction:column;gap:.7em;padding:1em 1.2em;background:linear-gradient(180deg,#2a3a2f,#121212 55%)}
-.m-sm2 b{font-size:1.3em;font-weight:800}
-.m-st{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
-.m-st i{height:3.4em;border-radius:.4em;background:linear-gradient(140deg,hsl(var(--h) 45% 38%),hsl(var(--h) 40% 22%))}
-.m-pl{grid-column:1/-1;display:flex;align-items:center;gap:.8em;padding:0 1.1em;background:#181818;border-top:1px solid #282828}
-.m-pl>i{width:1.9em;height:1.9em;border-radius:.3em;background:linear-gradient(140deg,#1db954,#0d5b2a)}
-.m-pl .t{display:flex;flex-direction:column;gap:.35em}
-.m-pl .t b{display:block;width:6em;height:.5em;border-radius:.3em;background:#b3b3b3}
-.m-pl .t b+b{width:4em;background:#6a6a6a}
-.m-pl .pp{margin-left:auto;width:1.7em;height:1.7em;border-radius:50%;background:#fff}
-.m-pl em{display:block;width:30%;height:.35em;border-radius:.3em;background:#535353}
-
-/* Contacts, with File open: New Card is greyed out */
-.m-con{position:relative;display:grid;grid-template-columns:22% 30% 1fr}
-.m-cg{display:flex;flex-direction:column;gap:.2em;padding:.6em .5em;background:var(--surface-2);border-right:1px solid var(--rule-soft)}
-.m-cg li{padding:.25em .5em;border-radius:.35em}
-.m-cg .on{background:var(--rule)}
-.m-cl{display:flex;flex-direction:column;padding:.4em;border-right:1px solid var(--rule-soft)}
-.m-cl li{display:flex;align-items:center;gap:.5em;padding:.4em .5em;border-bottom:1px solid var(--rule-soft)}
-.m-cl li i{width:1.6em;height:1.6em;border-radius:50%;background:var(--rule)}
-.m-cd{display:flex;flex-direction:column;align-items:center;gap:.6em;padding:1.2em}
-.m-cd i{width:4em;height:4em;border-radius:50%;background:var(--rule)}
-.m-cd b{display:block;width:60%;height:.7em;border-radius:.3em;background:var(--rule)}
-.m-cd em{display:block;width:40%;height:.5em;border-radius:.3em;background:var(--rule-soft)}
-.m-menu{position:absolute;left:25%;top:.4em;width:13em;padding:.4em;border-radius:.6em;background:var(--surface);border:1px solid var(--rule);box-shadow:0 .6em 1.4em -.4em rgba(0,0,0,.45)}
-.m-menu p{padding:.25em .6em;border-radius:.3em}
-.m-menu .h{font-size:.85em;color:var(--muted)}
-.m-menu .off{color:var(--muted);opacity:.55}
-
-.g{display:inline-block;width:1.2em;text-align:center;font-weight:700}
-
-/* The score for all 19 */
-.board,.fact{position:absolute;inset:8.5% 3% 3.5% 3%;z-index:6;background:var(--surface);border:1px solid var(--rule);border-radius:.8em;box-shadow:var(--win-shadow);
-  padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.8em;font-size:1.1em}
-.bh{margin:0;color:var(--muted)}
-.fb{flex:1;display:flex;align-items:center;gap:1.6em;min-height:0}
-.fs{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-self:stretch;gap:.6em}
-.fs li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:.7em;align-items:center;line-height:1.35}
-.fs li>b{font-size:1.9em;font-weight:700;letter-spacing:-.03em;text-align:right;line-height:1}
-.fs em{font-style:normal;font-weight:700;color:var(--ink)}
-.fs .ck{color:var(--green);font-weight:700;font-size:1.3em;text-align:center}
-.th15{width:46%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em}
-.th15 i{position:relative;aspect-ratio:4/3;border-radius:.35em;background:var(--surface-2);border:1px solid var(--rule)}
-.th15 i::before{content:"";position:absolute;left:0;right:0;top:0;height:.5em;border-radius:.35em .35em 0 0;background:var(--rule-soft)}
-.th15 i::after{content:"";position:absolute;left:.35em;right:.35em;bottom:.35em;height:.4em;border-radius:.25em;background:hsl(var(--h) 55% 55%)}
-.lap{position:relative;width:34%;aspect-ratio:4/3;flex:none}
-.lap .scr{position:absolute;left:8%;top:4%;width:84%;height:70%;border-radius:.5em;border:.3em solid var(--ink);background:var(--surface-2)}
-.lap .base{position:absolute;left:0;right:0;bottom:6%;height:.5em;border-radius:.3em;background:var(--ink)}
-.lap .lock{position:absolute;left:50%;top:39%;width:2.2em;height:1.7em;margin-left:-1.1em;border-radius:.35em;background:var(--ink)}
-.lap .lock::before{content:"";position:absolute;left:50%;top:-1em;width:1.3em;height:1.2em;margin-left:-.65em;border:.3em solid var(--ink);border-bottom:0;border-radius:.8em .8em 0 0}
-.bh b{color:var(--ink);font-weight:650}
-.chips{list-style:none;margin:0;padding:0;flex:1;align-content:space-evenly;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(7,auto);gap:.55em 1em}
-.chip{display:flex;align-items:baseline;gap:.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.chip.ok .g,.legend .ok .g{color:var(--green)}
-.chip.part .g,.legend .part .g{color:var(--ink)}
-.chip.no .g,.legend .no .g{color:var(--orange)}
-.chip.no{color:var(--muted)}
-.legend{margin:auto 0 0;display:flex;flex-wrap:wrap;gap:.3em 1.4em;font-size:.95em;color:var(--muted);padding-top:.7em;border-top:1px solid var(--rule-soft)}
-.legend span{white-space:nowrap}
-
-.ptr{position:absolute;left:52%;top:79%;z-index:3;display:flex;align-items:flex-start;gap:.5em}
-.ptr svg{width:1.4em;height:auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.tag{background:var(--ink);color:var(--desk);padding:.25em .7em;border-radius:.45em;white-space:nowrap;margin-top:.8em}
-.drawn{margin:10px 0 0;font-size:14px;color:var(--muted)}
-.jobs{margin-top:12px}
-.jobs ul{list-style:none;margin:0;padding:0 20px 16px;display:grid;gap:.35em;font-size:15px;color:var(--muted)}
-.jobs li{display:flex;gap:.5em}
-.jobs .g{color:var(--ink)}
-.under{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:12px}
-.cap{display:grid;font-size:15.5px;color:var(--muted);margin:0}
-.cap span{grid-area:1/1;opacity:0}
-.cap code{color:var(--ink);background:var(--surface);border:1px solid var(--rule-soft);border-radius:5px;padding:.05em .4em;font-size:.9em}
-.cap code b{font-weight:650}
-.cap small{display:inline-block;margin-top:.3em;font-size:.92em;font-weight:600}
-.cap small.ok{color:var(--green)}
-.cap small.part{color:var(--ink)}
-.ctl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rule);cursor:pointer;color:var(--ink);font-size:15px;background:var(--surface)}
-.ctl .play{display:none}
-#pause:checked ~ .under .ctl .play{display:inline}
-#pause:checked ~ .under .ctl .pz{display:none}
-#pause:focus-visible ~ .under .ctl{outline:2px solid var(--blue);outline-offset:3px}
-.progress{height:3px;border-radius:2px;background:var(--rule-soft);margin-top:10px;overflow:hidden}
-.progress i{display:block;height:100%;background:var(--muted);transform-origin:left}
-
-/* Static frame (reduced motion): the score, which is the whole answer */
-.job,.fact{opacity:0}
-.cap span.k2{opacity:1}
-
-@media (prefers-reduced-motion:no-preference){
-  .desk *, .cap span, .progress i{animation-duration:var(--film);animation-iteration-count:infinite;animation-timing-function:linear;animation-fill-mode:both;
-    animation-delay:calc(var(--i,0) * var(--slot) - var(--seek,0s))}
-  .chip{--slot:.06s}
-  .job{animation-name:job} .m-after{animation-name:after} .m-before{animation-name:before}
-  .sel{animation-name:sel} .ring{animation-name:ring}
-  .board{animation-name:board} .chip{animation-name:chip}
-  .tt{animation-name:type}
-  .caret{animation-name:blink;animation-timing-function:steps(2,start);animation-duration:1s;animation-delay:0s}
-  .cap .c{animation-name:capc} .cap .k2{animation-name:k2} .cap .cf1{animation-name:capf1} .cap .cf2{animation-name:capf2}
-  .f1{animation-name:fa1} .f2{animation-name:fa2} .th15 i{--slot:.09s;animation-name:th}
-  .progress i{animation-name:bar}
-  #pause:checked ~ .desk *, #pause:checked ~ .under .cap span, #pause:checked ~ .progress i{animation-play-state:paused}
-}
-@media (prefers-reduced-motion:reduce){ .ctl,.progress,#pause{display:none} .under{grid-template-columns:1fr} }
-
-/* One 48-second timeline. A card is 3 s (6.25%), 11 cards fill the first 33 s, then two facts (3 s each), then the score for about 7 s. The proof shows from 1.2 s to 2.7 s. */
-@keyframes job{0%{opacity:0;transform:translateY(.6em) scale(.985)}.6%,5.6%{opacity:1;transform:none}6.25%,100%{opacity:0;transform:none}}
-@keyframes after{0%,1.7%{opacity:0}2.5%,100%{opacity:1}}
-@keyframes before{0%,1.7%{opacity:1}2.5%,100%{opacity:0}}
-@keyframes sel{0%,1.7%{background:transparent;color:var(--ink)}2.5%,100%{background:var(--blue);color:#fff}}
-@keyframes ring{0%,1.7%{box-shadow:0 0 0 0 transparent}2.5%,100%{box-shadow:0 0 0 .2em color-mix(in srgb,var(--blue) 45%,transparent)}}
-@keyframes fa1{0%,68.5%{opacity:0;transform:translateY(.8em)}69.4%,74.4%{opacity:1;transform:none}75%,100%{opacity:0;transform:none}}
-@keyframes fa2{0%,75%{opacity:0;transform:translateY(.8em)}75.9%,80.8%{opacity:1;transform:none}81.5%,100%{opacity:0;transform:none}}
-@keyframes th{0%,69.5%{opacity:.12}70.4%,100%{opacity:1}}
-@keyframes board{0%,81.8%{opacity:0;transform:translateY(.8em)}83.3%,97.5%{opacity:1;transform:none}99%,100%{opacity:0;transform:none}}
-@keyframes chip{0%,82.6%{opacity:0;transform:scale(.92)}83.7%,100%{opacity:1;transform:none}}
-@keyframes type{0%{width:0;animation-timing-function:steps(21,end)}46%,100%{width:21ch}}
-@keyframes blink{to{opacity:0}}
-@keyframes capc{0%{opacity:0}.5%,5.8%{opacity:1}6.2%,100%{opacity:0}}
-@keyframes capf1{0%,68.7%{opacity:0}69.6%,74.6%{opacity:1}75%,100%{opacity:0}}
-@keyframes capf2{0%,75.1%{opacity:0}76%,81%{opacity:1}81.6%,100%{opacity:0}}
-@keyframes k2{0%,82.3%{opacity:0}83.8%,97.5%{opacity:1}99%,100%{opacity:0}}
-@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-
-@media (max-width:640px){
-  .desk{aspect-ratio:4/5;font-size:2.9cqw}
-  .job{left:5%;top:8%;width:90%;height:56%}
-  .front{left:4%;top:67%;width:58%;height:25%}
-  .ptr{left:auto;right:4%;top:70%;flex-direction:column;align-items:flex-end;gap:.2em}
-  .tag{margin-top:.2em;white-space:normal;text-align:right;max-width:8.5em}
-  .board{inset:8% 3% 3% 3%;padding:1em;font-size:1.12em}
-  .chips{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(10,auto);font-size:1em}
-  .fb{flex-direction:column;align-items:stretch;gap:.9em}
-  .th15{width:100%}
-  .lap{width:42%;align-self:center}
-  .fs li>b{font-size:1.6em}
-  .under{grid-template-columns:1fr}
-  .ctl{justify-self:start}
-}
-
-/* Where no API reaches */
-.uses h2{max-width:20ch}
-.uses .grid{margin-top:28px}
-
-.cmd .nb{white-space:nowrap}
-/* The real recording at the top */
-.clip{margin:0}
-.clip video,.clip img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:16px;border:1px solid var(--rule);box-shadow:var(--win-shadow);background:#14161A}
-.clip img{display:none}
-.clip figcaption{margin-top:12px;font-size:15px;line-height:1.5;color:var(--muted)}
-.clip figcaption b{color:var(--ink);font-weight:600}
-@media (prefers-reduced-motion: reduce){.clip video{display:none}.clip img{display:block}}
-.rec-sec .clip{max-width:760px;margin-top:28px}
-
-/* Sections */
-main section{padding-block:72px}
-h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.025em;font-weight:700}
-h3{font-size:19px;line-height:1.3;letter-spacing:-.01em;font-weight:650}
-.lead{color:var(--muted);font-size:18px;margin:12px 0 0;max-width:58ch}
-
-.trust{padding-block:40px 8px;text-align:center;color:var(--muted);font-size:15px}
-.clients{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:12px 0 0;padding:0;list-style:none;color:var(--ink);font-weight:600;font-size:17px}
-.trust p{margin:14px 0 0}
-
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.grid.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
-.card p{margin:0;color:var(--muted)}
-.card .line{margin-top:auto;padding-top:12px;font-family:var(--mono);font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule-soft);overflow-wrap:anywhere}
-.card .line b{color:var(--ink);font-weight:600}
-.card .line .no{color:var(--red);font-weight:600}
-.after{margin:22px 0 0;color:var(--muted)}
-
-.steps{counter-reset:s;list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px;max-width:820px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px}
-.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--desk);font-weight:650;font-size:15px}
-.steps li>div{min-width:0}
-.steps p{margin:3px 0 0;color:var(--muted)}
-.steps pre{margin:8px 0 0;font-family:var(--mono);font-size:13.5px;background:var(--surface-2);border:1px solid var(--rule-soft);border-radius:10px;padding:11px 13px;
-  white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-.box.warn{max-width:820px;margin:20px 0 0;background:var(--surface);border:1px solid var(--rule);box-shadow:inset 4px 0 0 var(--ink);border-radius:14px;padding:14px 18px 14px 22px;font-size:15.5px}
-.box.warn p{margin:0}
-.fine{max-width:820px;margin:16px 0 0;color:var(--muted);font-size:15.5px}
-
-.reel{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--rule);background:var(--desk);box-shadow:var(--win-shadow);max-width:900px}
-.reel video,.reel img{display:block;width:100%;height:auto}
-
-.limits{list-style:none;padding:0;margin:24px 0 0;max-width:820px;border-top:1px solid var(--rule)}
-.limits li{padding:14px 0;border-bottom:1px solid var(--rule);color:var(--muted)}
-.limits b{color:var(--ink);font-weight:650}
-
-.faq{margin-top:24px;max-width:820px;display:grid;gap:10px}
-details{background:var(--surface);border:1px solid var(--rule);border-radius:12px}
-summary{cursor:pointer;list-style:none;padding:14px 20px;font-weight:600;display:flex;gap:12px;align-items:baseline;min-height:44px}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"+";content:"+" / "";color:var(--blue);font-weight:500;width:12px;flex:0 0 auto}
-details[open] summary::before{content:"\2212";content:"\2212" / ""}
-details p{margin:0;padding:0 20px 16px 44px;color:var(--muted)}
-
-.close{padding-block:24px 56px}
-.close .card2{background:var(--ink);color:var(--desk);border-radius:22px;padding:clamp(28px,6vw,64px);text-align:center}
-.close h2{color:var(--desk);margin-inline:auto;max-width:18ch}
-.close p{margin:14px auto 0;color:color-mix(in srgb,var(--desk) 72%,var(--ink));max-width:44ch}
-.close pre{margin:26px auto 0;max-width:560px;text-align:left;font-family:var(--mono);font-size:14px;background:color-mix(in srgb,var(--desk) 10%,var(--ink));color:var(--desk);
-  border-radius:12px;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;border:1px solid color-mix(in srgb,var(--desk) 18%,var(--ink))}
-.close .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .12s var(--ease-out)}
-.btn:active{transform:scale(.97)}
-.btn.primary{background:var(--desk);color:var(--ink)}
-.btn.line2{color:var(--desk);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--desk) 35%,var(--ink))}
-.close :focus-visible{outline-color:var(--desk)}
-
-footer{color:var(--muted);font-size:15px;padding:24px 0 calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule-soft)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-footer a{color:var(--muted)}
-footer .right{margin-left:auto}
-/* go deeper v2 */
-.more{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.more-card em{font:600 11px/1 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:4px}
-.more-card{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
-.more-card b{font-weight:650;line-height:1.3}
-.more-card span{color:var(--muted);font-size:14.5px;line-height:1.45}
-@media (hover:hover) and (pointer:fine){.more-card:hover{border-color:var(--muted)}}
-</style>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
+<!-- NAV -->
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="./"><img src="./logo.svg" alt="" width="26" height="26"><span>Computer MCP</span></a>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"><span>Computer MCP</span></a>
   <nav aria-label="Site">
-    <a class="opt" href="#install">Install</a>
-    <a class="opt" href="./tools.html">Tools</a>
-    <a class="opt" href="./security.html">Security</a>
+    <a class="opt" href="/#install">Install</a>
+    <a class="opt" href="/tools.html">Tools</a>
+    <a class="opt" href="/security.html">Security</a>
+    <details class="menu"><summary>More</summary>
+      <div class="menu-panel">
+      <div class="menu-group"><p class="mh">Install</p>
+        <a href="/docs/install-claude-code/">Claude Code</a>
+        <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+        <a href="/docs/install-cline/">Cline</a>
+        <a href="/docs/install-codex/">Codex</a>
+        <a href="/docs/install-copilot/">Copilot</a>
+        <a href="/docs/install-cursor/">Cursor</a>
+        <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+        <a href="/docs/install-opencode/">OpenCode</a>
+        <a href="/docs/install-vscode/">VS Code</a>
+        <a href="/docs/install-windsurf/">Windsurf</a>
+        <a href="/remote/">Computer MCP Remote</a>
+      </div>
+      <div class="menu-group"><p class="mh">Reference</p>
+        <a href="/tools.html">Tool reference</a>
+        <a href="/docs/capability-matrix/">What it can and cannot do</a>
+        <a href="/security.html">Security model</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/troubleshooting.html">Troubleshooting</a>
+        <a href="/docs/when-not-to-use/">When not to use it</a>
+        <a href="/docs/uninstall/">Uninstall</a>
+        <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+      </div>
+      <div class="menu-group"><p class="mh">Learn</p>
+        <a href="/learn/computer-use-mcp/">What is computer use?</a>
+        <a href="/learn/mcp-security/">MCP security</a>
+        <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <div class="menu-group"><p class="mh">Compare</p>
+        <a href="/compare/">Ways to do it, compared</a>
+        <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+        <a href="/compare/claude-computer-use/">Claude computer use</a>
+        <a href="/compare/codex-computer-use/">Codex computer use</a>
+        <a href="/compare/peekaboo/">Peekaboo</a>
+        <a href="/compare/skydive-alternative/">Skydive alternative</a>
+      </div>
+      <div class="menu-group"><p class="mh">Use cases</p>
+        <a href="/use-cases/unattended-runs/">Unattended runs</a>
+        <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+        <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+      </div>
+      </div>
+    </details>
     <a class="star" href="https://github.com/agent360dev/computerMCP" aria-label="Star Computer MCP on GitHub, 1 star"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star</span><!-- STJERNER --><b>1</b><!-- /STJERNER --></a>
   </nav>
 </div></header>
+<!-- /NAV -->
 
 <main id="main">
 
 <div class="hero wrap">
   <div>
+    <p class="def">Computer MCP is a free, open-source macOS MCP server that lets an AI agent use native Mac apps through the accessibility layer. Also written Agent360 Computer MCP, computerMCP and <code translate="no">@agent360/computer-mcp</code>, the npm package.</p>
     <h1>Your agent uses your Mac like you do.</h1>
     <p class="sub">Free and local. Ten agents can work in the windows <b>behind</b> yours while you keep typing.</p>
     <div class="ctas">
@@ -514,6 +106,105 @@ footer .right{margin-left:auto}
     <p class="small"><a href="https://github.com/agent360dev/computerMCP/blob/main/LICENSE">MIT-licensed</a>. macOS 14 or later, tested on 15. No account, no server of ours.</p>
   </div>
 
+  <figure class="launch" id="watch">
+    <video controls preload="none" playsinline poster="/hero-10.jpg" width="960" height="720"
+      aria-label="A real screen recording, sped up twice. A text editor stays in front while a test types into it. Behind it, ten agents use Chess, Safari, System Settings and other apps. Twice, Finder comes forward for a moment, and the screen goes straight back to the text editor. It ends on: 10 agents at once, 165 of 165 typed words landed, Finder came forward twice and the screen went straight back.">
+      <source src="/hero-10.mp4" type="video/mp4">
+    </video>
+    <figcaption><b>Watch it work.</b> A real recording, sped up 2×: ten agents at once on GitHub’s Mac (2 Oct), behind a window where a test kept typing. 165 of 165 typed words landed. Twice, Finder came forward for a moment, and the screen went straight back. The test does the typing, not a person.</figcaption>
+  </figure>
+</div>
+
+<div class="trust wrap">
+  <span>Works with the client you already use</span>
+  <ul class="clients"><li>Claude Code</li><li>Claude Desktop</li><li>Cursor</li><li>VS Code</li><li>Copilot</li><li>Codex</li></ul>
+  <p>Every change is built and tested on a Mac on GitHub before it can land. <a href="https://github.com/agent360dev/computerMCP/actions">See the runs</a>.</p>
+</div>
+
+<section id="behind" class="wrap" aria-labelledby="behind-h">
+  <h2 id="behind-h">It works in the windows behind yours</h2>
+  <p class="lead">Ten agents can work in the apps behind yours while you keep typing. This is what lets you leave it running.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Keep working while it works</h3>
+      <p>It acts in windows behind yours and leaves your pointer where you put it.</p>
+      <div class="line"><b>took_screen</b>: false</div></div>
+    <div class="card"><h3>Find, then press</h3>
+      <p>It finds “the Log in button” instead of guessing a coordinate, then presses it. No pointer movement, so it works while the window is behind another one.</p>
+      <div class="line"><b>find</b>, then <b>press</b></div></div>
+    <div class="card"><h3>If an app jumps forward, it goes back</h3>
+      <p>An app that pulls itself forward is handed back, and the reply says whether that worked.</p>
+      <div class="line"><b>Finder</b>: came forward twice, handed back twice</div></div>
+  </div>
+</section>
+
+<section id="ten-agents" class="wrap" aria-labelledby="ten-h">
+  <h2 id="ten-h">Ten agents at once, recorded</h2>
+  <p class="lead">Not a drawing: a real run on GitHub’s Mac, where a test kept typing in front while ten agents worked in the apps behind it. <a href="#watch">Watch the recording</a>.</p>
+  <ul class="stats">
+    <li><b>165 of 165</b>typed words landed, with ten agents working behind the test</li>
+    <li><b>2</b>times Finder came forward for a moment, and the screen went straight back</li>
+    <li><b>184 of 184</b>words landed with 15 agents side by side. Two agents in one app take turns, so their typing never mixes.</li>
+  </ul>
+</section>
+
+<section id="gates" class="wrap" aria-labelledby="gates-h">
+  <h2 id="gates-h">The three gates</h2>
+  <p class="lead">In the order they run. The <a href="./security.html">security model</a> explains each one, including what it does not protect you from.</p>
+  <div class="reel"><img src="demo-poster.jpg" alt="Gate 1: a secure field painted black in memory before the screenshot is written. Gate 2: the menu bar icon turns orange and asks before a file goes to the Trash; password managers are refused. Gate 3: a log line where typed text is a length and a salted fingerprint." width="1920" height="1080" loading="lazy"></div>
+  <div class="grid g3">
+    <div class="card"><h3>Your passwords stay yours</h3>
+      <p>Password boxes are blacked out before a screenshot exists. Keychain, 1Password and eight other password managers are refused: the menu bar cannot approve them.</p>
+      <div class="line">1Password: <span class="no">denied</span></div></div>
+    <div class="card"><h3>No silent failures</h3>
+      <p>When a step fails or is ambiguous, it says so and why.</p>
+      <div class="line"><span class="no">error</span>: found 3 matches - narrow the search</div></div>
+    <div class="card"><h3>A log you can read back</h3>
+      <p>Every call is written down, typed text only as a fingerprint. Run several agents; the log says which did what.</p>
+      <div class="line"><b>session</b> 3e6f9a44, <b>client</b> cursor</div></div>
+  </div>
+  <p class="after">32 tools: 14 that look, 18 that touch. No shell, no file access, no web fetching, on purpose.
+  <a href="./tools.html">See every tool</a>.</p>
+</section>
+
+<section id="panel" class="wrap" aria-labelledby="panel-h">
+  <h2 id="panel-h">The menu bar icon is your control</h2>
+  <p class="lead">Whatever your agents are doing, the Computer MCP icon in the menu bar is where you say yes, say stop, or lend the screen.</p>
+  <div class="grid g3">
+    <div class="card"><h3>It asks before the risky things</h3>
+      <p>A few things never happen without a person saying yes: anything whose name looks like it deletes, clears or discards, sending a message in the chat and mail apps it recognises, and starting a screen recording. They wait in the menu bar icon, which turns orange.</p>
+      <div class="line">If nobody answers: <span class="no">no</span></div></div>
+    <div class="card"><h3>Stop every agent at once</h3>
+      <p><em>Stop all agents now</em> in the menu bar icon, or <code>⌃⌥⌘.</code> from any app when the menu shows it. Nothing waiting is carried out, and for two minutes nothing that writes goes through.</p>
+      <div class="line"><b>every agent</b>: <span class="no">Stopped</span></div></div>
+    <div class="card"><h3>Lend it the screen, take it back</h3>
+      <p>When a step needs the real pointer, the agent asks to borrow your screen for up to fifteen minutes. You confirm with Touch ID, each step waits while you use the mouse or keyboard, and you take it back from the box or the menu bar.</p>
+      <div class="line"><b>lend the screen</b>: 10 min, Touch ID</div></div>
+  </div>
+</section>
+
+<section id="uses" class="wrap uses" aria-labelledby="uses-h">
+  <h2 id="uses-h">Where no API reaches</h2>
+  <p class="lead">Your agent already gets into most tools through an API. These four only have a window.</p>
+  <div class="grid">
+    <div class="card"><h3>Your chats</h3>
+      <p>WhatsApp has no API for your own messages. It can leave a reply as a draft in the message box (measured once on our Mac). Sending stays yours.</p>
+      <div class="line"><b>set_value</b>: draft verified once</div></div>
+    <div class="card"><h3>The app you are building</h3>
+      <p>It clicks through your app the way a tester would, in a window behind yours, and reports what it can see.</p>
+      <div class="line"><b>pressable</b>: 73 of 73 buttons in one app</div></div>
+    <div class="card"><h3>What only lives in a menu</h3>
+      <p>Much of macOS has no button at all. It reads every menu item and its shortcut, then picks the one it needs.</p>
+      <div class="line"><b>menu</b> File › Export as…</div></div>
+    <div class="card"><h3>The tool at work</h3>
+      <p>The internal or old desktop app nobody wrote an API for. If VoiceOver can read it, so can your agent.</p>
+      <div class="line"><b>Electron</b>: 0 buttons before, 728 after the tree is switched on</div></div>
+  </div>
+</section>
+
+<section id="jobs" class="wrap" aria-labelledby="jobs-h">
+  <h2 id="jobs-h">19 everyday jobs, tested and scored</h2>
+  <p class="lead">Drawn by us from our real test runs: one job after another in the windows behind yours, then the score. Every card says what the app itself showed afterwards.</p>
+  <div class="film-wrap">
   <div class="film">
     <input type="checkbox" id="pause">
     <div class="desk" role="img" aria-label="A 48-second film, drawn from our real test runs. While you keep typing in your editor, an agent does eleven everyday jobs in the windows behind yours: Calculator, chess, Finder, Maps, Netflix, Settings, Notes, Activity Monitor, Spotify, the Wallpaper page and Contacts. Then two facts, and a score for all 19 jobs we test: 7 proven, 9 partly, 3 not tested yet.">
@@ -671,68 +362,7 @@ footer .right{margin-left:auto}
       </ul>
     </details>
   </div>
-</div>
-
-<div class="trust wrap">
-  <span>Works with the client you already use</span>
-  <ul class="clients"><li>Claude Code</li><li>Claude Desktop</li><li>Cursor</li><li>VS Code</li><li>Copilot</li><li>Codex</li></ul>
-  <p>Every change is built and tested on a Mac on GitHub before it can land. <a href="https://github.com/agent360dev/computerMCP/actions">See the runs</a>.</p>
-</div>
-
-<section id="recording" class="wrap rec-sec" aria-labelledby="rec-h">
-  <h2 id="rec-h">Ten agents at once, recorded</h2>
-  <p class="lead">Not a drawing: a real run on GitHub’s Mac, where a test kept typing in front while ten agents worked in the apps behind it.</p>
-  <figure class="clip">
-    <video src="hero-10.mp4" poster="hero-10.jpg" autoplay muted loop playsinline controls preload="auto" width="960" height="720"
-      aria-label="A real screen recording, sped up twice. A text editor stays in front while a test types into it. Behind it, ten agents use Chess, Safari, System Settings and other apps. Twice, Finder comes forward for a moment, and the screen goes straight back to the text editor. It ends on: 10 agents at once, 165 of 165 typed words landed, Finder came forward twice and the screen went straight back."></video>
-    <img src="hero-10.jpg" alt="A text editor in front with ten agents working in the apps behind it" width="960" height="720">
-    <figcaption><b>Real recording, sped up 2×.</b> Ten agents at once on GitHub’s Mac (2 Oct), behind a window where a test kept typing: 165 of 165 typed words landed. Twice, Finder came forward for a moment, and the screen went straight back. The test does the typing, not a person.</figcaption>
-  </figure>
-</section>
-
-<section class="wrap uses" aria-labelledby="uses-h">
-  <h2 id="uses-h">Where no API reaches</h2>
-  <p class="lead">Your agent already gets into most tools through an API. These four only have a window.</p>
-  <div class="grid">
-    <div class="card"><h3>Your chats</h3>
-      <p>WhatsApp has no API for your own messages. It can leave a reply as a draft in the message box (measured once on our Mac). Sending stays yours.</p>
-      <div class="line"><b>set_value</b>: draft verified once</div></div>
-    <div class="card"><h3>The app you are building</h3>
-      <p>It clicks through your app the way a tester would, in a window behind yours, and reports what it can see.</p>
-      <div class="line"><b>pressable</b>: 73 of 73 buttons in one app</div></div>
-    <div class="card"><h3>What only lives in a menu</h3>
-      <p>Much of macOS has no button at all. It reads every menu item and its shortcut, then picks the one it needs.</p>
-      <div class="line"><b>menu</b> File › Export as…</div></div>
-    <div class="card"><h3>The tool at work</h3>
-      <p>The internal or old desktop app nobody wrote an API for. If VoiceOver can read it, so can your agent.</p>
-      <div class="line"><b>Electron</b>: 0 buttons before, 728 after the tree is switched on</div></div>
   </div>
-</section>
-
-<section class="wrap" aria-labelledby="why-h">
-  <h2 id="why-h" class="sr">Why it is safe to leave running</h2>
-  <div class="grid g3">
-    <div class="card"><h3>Keep working while it works</h3>
-      <p>It acts in windows behind yours and leaves your pointer where you put it.</p>
-      <div class="line"><b>took_screen</b>: false</div></div>
-    <div class="card"><h3>No silent failures</h3>
-      <p>When a step fails or is ambiguous, it says so and why.</p>
-      <div class="line"><span class="no">error</span>: found 3 matches - narrow the search</div></div>
-    <div class="card"><h3>Your passwords stay yours</h3>
-      <p>Password boxes are blacked out before a screenshot exists. Keychain, 1Password and five other password managers are refused: the menu bar cannot approve them.</p>
-      <div class="line">1Password: <span class="no">denied</span></div></div>
-    <div class="card"><h3>A log you can read back</h3>
-      <p>Every call is written down, typed text only as a fingerprint. Run several agents; the log says which did what.</p>
-      <div class="line"><b>session</b> 3e6f9a44, <b>client</b> cursor</div></div>
-    <div class="card"><h3>Stop every agent at once</h3>
-      <p><em>Stop all agents now</em> in the menu bar icon, or <code>⌃⌥⌘.</code> from any app when the menu shows it. Nothing waiting is carried out, and for two minutes nothing that writes goes through.</p>
-      <div class="line"><b>every agent</b>: <span class="no">Stopped</span></div></div>
-    <div class="card"><h3>Lend it the screen, take it back</h3>
-      <p>When a step needs the real pointer, the agent asks to borrow your screen for up to fifteen minutes. You confirm with Touch ID, each step waits while you use the mouse or keyboard, and you take it back from the box or the menu bar.</p>
-      <div class="line"><b>lend the screen</b>: 10 min, Touch ID</div></div>
-  </div>
-  <p class="after">32 tools: 14 that look, 18 that touch. No shell, no file access, no web fetching, on purpose.
-  <a href="./tools.html">See every tool</a>.</p>
 </section>
 
 <section id="install" class="wrap" aria-labelledby="install-h">
@@ -753,19 +383,19 @@ footer .right{margin-left:auto}
   your screen by default; <code>CMCP_BACKGROUND=0</code> adds the seven that do. An app that pulls itself forward is handed back, and the reply says whether that worked.
   Guides: <a href="./docs/install-claude-code/">Claude Code</a>, <a href="./docs/install-codex/">Codex</a>,
   <a href="./docs/install-cursor/">Cursor</a>, <a href="./docs/install-copilot/">Copilot</a>,
-  <a href="./docs/install-claude-desktop/">Claude Desktop</a>, <a href="./docs/install-vscode/">VS Code</a>.</p>
+  <a href="./docs/install-claude-desktop/">Claude Desktop</a>, <a href="./docs/install-vscode/">VS Code</a>,
+  <a href="./docs/install-opencode/">OpenCode</a>, <a href="./docs/install-gemini-cli/">Gemini CLI</a>,
+  <a href="./docs/install-windsurf/">Windsurf</a>, <a href="./docs/install-cline/">Cline</a>.</p>
 </section>
 
-<section id="film" class="wrap" aria-labelledby="film-h">
-  <h2 id="film-h">The three gates</h2>
-  <p class="lead">In the order they run. The <a href="./security.html">security model</a> explains each one, including what it does not protect you from.</p>
-  <div class="reel"><img src="demo-poster.jpg" alt="Gate 1: a secure field painted black in memory before the screenshot is written. Gate 2: the menu bar icon turns orange and asks before a file goes to the Trash; password managers are refused. Gate 3: a log line where typed text is a length and a salted fingerprint." width="1920" height="1080" loading="lazy"></div>
-</section>
+<!-- PORT-0.5.0
+<section id="remote"></section>
+/PORT-0.5.0 -->
 
 <section id="honest" class="wrap" aria-labelledby="honest-h">
   <h2 id="honest-h">Honest limits</h2>
   <ul class="limits">
-    <li><b>macOS only.</b> No Windows or Linux build is planned.</li>
+    <li><b>macOS only.</b> Linux and Windows are on a public roadmap (GitHub issue #42).</li>
     <li><b>Web pages in Chrome, not in Safari or Firefox.</b> Chrome's page is readable once Chrome has built it (3 to 15 seconds the first time); use a browser tool for the page when you have one.</li>
     <li><b>Apps that paint everything on a canvas</b> are a blind spot.</li>
     <li><b>Only fields macOS marks as secure</b> are blacked out. A password in a plain text file is not.</li>
@@ -778,9 +408,27 @@ footer .right{margin-left:auto}
   <div class="faq">
   <details><summary>What is an MCP server?</summary><p>A small program that hands your AI assistant a set of tools. You install it once, and your assistant can do things it could not before. This one hands it your Mac. It runs on your own machine, and your assistant keeps talking to whichever AI you already pay for.</p></details>
   <details><summary>Does anything leave my machine?</summary><p>No. There is no account, no telemetry and no server of ours involved. Screenshots go to the MCP client you configured, the same place the rest of your conversation goes, and nowhere else. The same rule holds for this website: no analytics, no cookies, no third-party requests. The only <code>&lt;script&gt;</code> tag on the site is <code>application/ld+json</code> structured data, which your browser does not execute. View source and check.</p></details>
-  <details><summary>Does it ask me before it does things?</summary><p>Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything that deletes or clears, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no.</p></details>
+  <details><summary>Does it ask me before it does things?</summary><p>Not for ordinary work: it acts, and every call lands in the log. A few things never happen without a person saying yes: your password manager, anything whose name looks like it deletes, clears or discards, sending a message in the chat and mail apps it recognises, and starting a screen recording. In the default mode they wait in the menu bar icon, which turns orange; a password manager cannot be approved there, so it is refused. If nobody answers, the answer is no.</p></details>
   <details><summary>How is this different from the other macOS MCP servers?</summary><p>Capability-wise, not enormously: screenshots, clicks, keystrokes, the accessibility tree. The difference is what happens in the hours you are not watching. It works in windows behind the one you are in and leaves your pointer where you put it. It tells you when something failed instead of carrying on as if it worked. Several can run at once. And it will not go near your password manager.</p></details>
   <details><summary>Does it work in Claude Code’s auto mode?</summary><p>Partly. Auto mode judges every call on its own, so expect some refusals. The tools that take the screen are refused: measured on 1 October, auto mode turned them down even after the person had lent the screen with Touch ID. That is the client’s own guard, not this server’s, and it is right to be careful. To use them, run the session without auto mode and approve each call when Claude Code asks; the gates in this server still apply on top.</p></details>
+  </div>
+</section>
+
+<section id="help" class="wrap helpus" aria-labelledby="help-h">
+  <h2 id="help-h">Help us make it better</h2>
+  <p class="lead">Computer MCP is free and open source, and it gets better from what people tell us. A star helps other people find it. A report tells us what to fix.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Star it</h3>
+      <p>One click on GitHub, and the next person looking for a Mac MCP server has a better chance of finding it.</p></div>
+    <div class="card"><h3>Report a problem</h3>
+      <p>Something failed, got in your way, or did not work in an app you use? Tell us the app and what you saw.</p></div>
+    <div class="card"><h3>Ask for a feature</h3>
+      <p>Missing something? Say what you wanted your agent to do on your Mac, and we will see how it fits.</p></div>
+  </div>
+  <div class="links">
+    <a class="btn primary star-cta" href="https://github.com/agent360dev/computerMCP"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg>Star it on GitHub</a>
+    <a class="btn line2" href="https://github.com/agent360dev/computerMCP/issues/new/choose">Report a problem</a>
+    <a class="btn line2" href="https://github.com/agent360dev/computerMCP/issues/new/choose">Ask for a feature</a>
   </div>
 </section>
 
@@ -791,15 +439,24 @@ footer .right{margin-left:auto}
   <div class="more">
     <a class="more-card" href="./use-cases/unattended-runs/"><em>Use cases</em><b>Leaving an AI agent running on your Mac overnight</b><span>What makes a long unattended run survivable: password fields blacked out before the screenshot is written, password…</span></a>
     <a class="more-card" href="./use-cases/without-taking-over-your-screen/"><em>Use cases</em><b>Let an agent work while you keep using your Mac</b><span>Seven of the thirty-two tools act on a background window without moving your pointer: press an element by its own…</span></a>
+    <a class="more-card" href="./use-cases/with-browser-mcp/"><em>Use cases</em><b>Browser MCP and Computer MCP together</b><span>Let the browser tool work inside web pages and let Computer MCP handle the rest of the Mac: native apps, dialogs, and pages where…</span></a>
     <a class="more-card" href="./learn/computer-use-mcp/"><em>Learn</em><b>What is a computer-use MCP server?</b><span>How computer-use MCP servers actually work on macOS - the accessibility tree versus pixels versus a shell, five…</span></a>
     <a class="more-card" href="./learn/mcp-security/"><em>Learn</em><b>MCP security: what a server can reach, and how to bound it</b><span>Written while shipping a computer-use MCP server. Every control below is one we had to implement, and each has a…</span></a>
     <a class="more-card" href="./learn/owasp-mcp-top-10/"><em>Learn</em><b>The OWASP MCP Top 10, answered with running code</b><span>All ten OWASP MCP risk categories, and what one macOS computer-use server actually does about each - including the…</span></a>
+    <a class="more-card" href="./compare/"><em>Compare</em><b>Ways to let an AI agent use your Mac, compared</b><span>Containers, script runners, pointer-and-screenshot servers and the accessibility tree: where each approach to computer use draws its line…</span></a>
+    <a class="more-card" href="./compare/skydive-alternative/"><em>Compare</em><b>An open source alternative to OpenAI Skydive?</b><span>An open source alternative to OpenAI Skydive: Computer MCP is a free, MIT-licensed MCP server for macOS. Facts and sources, measured 22 December 2026.</span></a>
+    <a class="more-card" href="./compare/peekaboo/"><em>Compare</em><b>Peekaboo or Computer MCP: a comparison you can check</b><span>Peekaboo or Computer MCP for driving a Mac from an AI agent? A fact-by-fact comparison with sources, measured 22 December 2026.</span></a>
+    <a class="more-card" href="./compare/best-macos-mcp-servers/"><em>Compare</em><b>Best macOS MCP servers, compared by facts you can check</b><span>Which macOS MCP server fits? Eight projects compared on licence, version, tool count and platform, with sources, measured 22 December 2026.</span></a>
+    <a class="more-card" href="./compare/codex-computer-use/"><em>Compare</em><b>A Codex computer use alternative for your Mac</b><span>A Codex computer use alternative for macOS: Computer MCP is a free MIT-licensed MCP server that Codex can use too. Sources, measured 22 December 2026.</span></a>
+    <a class="more-card" href="./compare/claude-computer-use/"><em>Compare</em><b>Claude computer use or Computer MCP: one session or many</b><span>Claude Code has built-in computer use. Computer MCP is a standalone MCP server for any client, with several sessions at once. Measured 22 December 2026.</span></a>
+    <a class="more-card" href="./remote/"><em>Remote</em><b>Computer MCP Remote</b><span>Let ChatGPT, Claude or Claude Code reach your own Mac through a tunnel.</span></a>
     <a class="more-card" href="./tools.html"><em>Reference</em><b>Tool reference</b><span>Every tool Computer MCP exposes: what it does, what it takes, and when to reach for it instead of the obvious one.</span></a>
     <a class="more-card" href="./docs/capability-matrix/"><em>Reference</em><b>What it can and cannot do</b><span>&quot;Can an agent do everything a human can on a Mac?&quot; is not a yes or a no.</span></a>
     <a class="more-card" href="./security.html"><em>Reference</em><b>Security model</b><span>What this defends against, how each gate actually works, and - the part most pages skip - what it does not protect…</span></a>
     <a class="more-card" href="./docs/when-not-to-use/"><em>Reference</em><b>When NOT to use Computer MCP</b><span>It is not a sandbox, it needs a Mac with a logged-in screen session, it is macOS only, and for anything in a browser…</span></a>
     <a class="more-card" href="./troubleshooting.html"><em>Reference</em><b>Troubleshooting</b><span>Every failure on this page is one we hit ourselves building the thing.</span></a>
     <a class="more-card" href="./docs/uninstall/"><em>Reference</em><b>Uninstalling Computer MCP, and exactly what data it touches</b><span>Three steps to remove it, its state folder and the other local data it writes, what each macOS permission is for,…</span></a>
+    <a class="more-card" href="./docs/remove-mcp-server/"><em>Reference</em><b>Remove an MCP server from Claude Code, Codex, Cursor and more</b><span>Exact commands and config edits that remove an MCP server from Claude Code, Claude Desktop, Codex, Cursor, VS Code and Copilot, and how to check it is gone.</span></a>
     <a class="more-card" href="./privacy.html"><em>Reference</em><b>Privacy</b><span>This page is short because there is very little to say. Computer MCP has no account, no API key, no telemetry and no…</span></a>
     <a class="more-card" href="./blog/screenshot-password-leak.html"><em>Writing</em><b>Your agent&#x27;s screenshot tool is reading your passwords</b><span>If you have given an AI agent a screenshot tool on the Mac you actually work on, it has almost certainly seen…</span></a>
     <a class="more-card" href="./blog/driving-macos-from-an-ai-agent.html"><em>Writing</em><b>Driving macOS from an AI agent: what actually works</b><span>Five findings from building a macOS computer-use server. Each one cost real time to learn, and each one looks like a…</span></a>
@@ -821,19 +478,61 @@ footer .right{margin-left:auto}
 
 </main>
 
+<!-- FOOTER -->
 <footer><div class="wrap">
-  <span>Computer MCP, by <a href="https://agent360.dk">Agent360</a></span>
-  <span>Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a></span>
-  <a href="./tools.html">Tools</a>
-  <a href="./security.html">Security</a>
-  <a href="./docs/capability-matrix/">Matrix</a>
-  <a href="./learn/mcp-security/">Learn</a>
-  <a href="./blog/">Blog</a>
-  <a href="./troubleshooting.html">Help</a>
-  <a href="./privacy.html">Privacy</a>
-  <a href="https://browsermcp.dev">Browser MCP</a>
-  <span class="right">MIT</span>
+  <div class="sitemap">
+    <div><p class="fh">Install</p>
+      <a href="/docs/install-claude-code/">Claude Code</a>
+      <a href="/docs/install-claude-desktop/">Claude Desktop</a>
+      <a href="/docs/install-cline/">Cline</a>
+      <a href="/docs/install-codex/">Codex</a>
+      <a href="/docs/install-copilot/">Copilot</a>
+      <a href="/docs/install-cursor/">Cursor</a>
+      <a href="/docs/install-gemini-cli/">Gemini CLI</a>
+      <a href="/docs/install-opencode/">OpenCode</a>
+      <a href="/docs/install-vscode/">VS Code</a>
+      <a href="/docs/install-windsurf/">Windsurf</a>
+      <a href="/remote/">Computer MCP Remote</a>
+    </div>
+    <div><p class="fh">Reference</p>
+      <a href="/tools.html">Tool reference</a>
+      <a href="/docs/capability-matrix/">What it can and cannot do</a>
+      <a href="/security.html">Security model</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/troubleshooting.html">Troubleshooting</a>
+      <a href="/docs/when-not-to-use/">When not to use it</a>
+      <a href="/docs/uninstall/">Uninstall</a>
+      <a href="/docs/remove-mcp-server/">Remove an MCP server</a>
+    </div>
+    <div><p class="fh">Learn</p>
+      <a href="/learn/computer-use-mcp/">What is computer use?</a>
+      <a href="/learn/mcp-security/">MCP security</a>
+      <a href="/learn/owasp-mcp-top-10/">OWASP MCP Top 10</a>
+      <a href="/blog/">Blog</a>
+    </div>
+    <div><p class="fh">Compare</p>
+      <a href="/compare/">Ways to do it, compared</a>
+      <a href="/compare/best-macos-mcp-servers/">Best macOS MCP servers</a>
+      <a href="/compare/claude-computer-use/">Claude computer use</a>
+      <a href="/compare/codex-computer-use/">Codex computer use</a>
+      <a href="/compare/peekaboo/">Peekaboo</a>
+      <a href="/compare/skydive-alternative/">Skydive alternative</a>
+    </div>
+    <div><p class="fh">Use cases</p>
+      <a href="/use-cases/unattended-runs/">Unattended runs</a>
+      <a href="/use-cases/without-taking-over-your-screen/">Without taking over your screen</a>
+      <a href="/use-cases/with-browser-mcp/">With Browser MCP</a>
+    </div>
+    <div><p class="fh">Project</p>
+      <a href="https://github.com/agent360dev/computerMCP">GitHub</a>
+      <a href="https://github.com/agent360dev/computerMCP/issues/new/choose">Report a problem</a>
+      <a href="https://www.npmjs.com/package/@agent360/computer-mcp">npm package</a>
+      <a href="https://browsermcp.dev">Browser MCP</a>
+    </div>
+  </div>
+  <p class="colophon">Computer MCP, by <a href="https://agent360.dk">Agent360</a>. Made by <a href="https://gustavlouv.com/" rel="author">Gustav Louv</a>. <a href="https://github.com/agent360dev/computerMCP/blob/main/LICENSE">MIT-licensed</a>.</p>
 </div></footer>
+<!-- /FOOTER -->
 
 </body>
 </html>

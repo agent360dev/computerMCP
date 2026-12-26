@@ -1,7 +1,7 @@
 // GENÅBN: et program der kører UDEN vindue, skal kunne åbnes i baggrunden.
 //
 // ⛔ HVORFOR DEN FINDES (27/9-2026)
-//    Brugsscenarierne på Gustavs Mac: Aktivitetsovervågning og Spotify kørte, men
+//    Brugsscenarierne på ejerens Mac: Aktivitetsovervågning og Spotify kørte, men
 //    mennesket havde lukket vinduerne. `launch --background` svarede «was already
 //    running - left where it was», og der var intet vindue at nå. Et menneske
 //    klikker på Dock-ikonet, og det henter programmet frem. Vi beder programmet om
@@ -14,6 +14,8 @@ import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HJAELPER = [process.env.CMCP_HELPER, join(ROOT, 'mcp-server', 'vendor', 'cmcp-helper')].find(p => p && existsSync(p));

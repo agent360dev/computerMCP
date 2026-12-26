@@ -1,6 +1,6 @@
 // Tastatur-input uden program lander i det program der er forrest NAAR det sendes.
 //
-// ⛔ ASTRA, 25/9 (Critical): med CMCP_BACKGROUND=0 blev `type`/`key`/`paste` uden
+// ⛔ REVIEW, 25/9 (Critical): med CMCP_BACKGROUND=0 blev `type`/`key`/`paste` uden
 //    app vurderet paa det forreste program ved vurderingen - og ikke genmaalt
 //    efter ventetiden. Skiftede mennesket til Passwords mens dialogen stod
 //    aaben, fik Passwords tastetrykkene uden godkendelse.
@@ -62,7 +62,7 @@ const r2 = await koer(true);
 check('2 skifter forreste program til Passwords mens dialogen staar aaben -> intet skrives',
       typet() === foer2 && /app in front changed/.test(r2), r2.slice(0, 110));
 
-// 2b/2c. ⛔ Fable 25/9: `set_value` uden app havde samme hul som type (#16), urettet.
+// 2b/2c. ⛔ review 25/9: `set_value` uden app havde samme hul som type (#16), urettet.
 const saetVaerdi = () => (existsSync(ARGV) ? readFileSync(ARGV, 'utf8') : '').split('\n').filter(l => l.startsWith('set-value ')).length;
 const sv0 = saetVaerdi();
 const r2b = await koer(true, 'computer_set_value', { text: 'hej' }, '-sv');
@@ -72,7 +72,7 @@ const r2c = await koer(false, 'computer_set_value', { text: 'hej', title: 'Searc
 check('2c set_value med soegekriterier men uden app afvises - den ville soege i ALLE programmer',
       saetVaerdi() === sv0 && /searches every app/.test(r2c), r2c.slice(0, 100));
 
-// 3. ⛔ ASTRA 25/9: logvagten tjekkede foer programlaasen, som kan vente et minut.
+// 3. ⛔ REVIEW 25/9: logvagten tjekkede foer programlaasen, som kan vente et minut.
 //    Her holder proeven SELV programlaasen, venter til beslutningslinjen staar i
 //    loggen, laaser saa logfilen og slipper laasen. Kaldet ser foerst problemet
 //    efter ventetiden - praecis det scenarie rettelsen findes for.
@@ -116,7 +116,7 @@ esac
         typet() === foer3 && /could not be written just before acting/.test(r3), r3.slice(0, 100));
 }
 
-// 3c. ⛔ Fable 25/9: ingen proeve saa RAEKKEFOELGEN i laasen - at bytte genmaaling og
+// 3c. ⛔ review 25/9: ingen proeve saa RAEKKEFOELGEN i laasen - at bytte genmaaling og
 //     loglinje gav stadig groent. Her laases loggen UNDER genmaalingen. Rigtig
 //     raekkefoelge (loglinje, saa genmaaling): linjen staar allerede, handlingen sker,
 //     og svaret siger at UDFALDET ikke kunne skrives. Forkert raekkefoelge: afvist.
@@ -197,14 +197,14 @@ esac
   }
   // 5. Et adgangskode-program NAVNGIVET ved sit navn, ikke forrest: spoerger hver
   //    gang, og afvisningen siger at det er et adgangskode-program. baggrund-stille
-  //    kunne kun maale det naar Keychain Access koerte paa Gustavs Mac.
+  //    kunne kun maale det naar Keychain Access koerte paa ejerens Mac.
   const kc = await proev('computer_scroll', { app: 'Keychain Access', dx: 0, dy: 1 }, 'scroll');
   check('5 et navngivet adgangskode-program der ikke er forrest, spoerger - og ruller ikke uden ja',
         kc.spurgt && !kc.naaede, kc.r.slice(0, 70));
   srv.kill();
 }
 
-// 6. ⛔ ASTRA runde 2: grenen spurgte `tool.tier`, saa et usloeret skaermbillede
+// 6. ⛔ REVIEW runde 2: grenen spurgte `tool.tier`, saa et usloeret skaermbillede
 //    (et laesende vaerktoej loeftet til skrivende) sprang programlaasen og linjen
 //    foer handlingen over. Spoergeren siger ja; attrappen tager intet billede.
 {

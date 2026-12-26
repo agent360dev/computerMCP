@@ -1,6 +1,6 @@
 // BUNDET MAAL: det program porten vurderede, er det program handlingen rammer.
 //
-// ⛔ R17 (Astra + Opus, enige 9/10): navnet blev fortolket to gange - af porten og igen
+// ⛔ R17 (review + Opus, enige 9/10): navnet blev fortolket to gange - af porten og igen
 //    af hjaelperen. Selv med samme regel kunne de to vaelge forskelligt (listen aendrer
 //    sig imellem; to processer med samme id). Nu faar alt efter porten det valgte id som
 //    `=<id>`, og hjaelperen slaar kun det praecise id op. Opstart af et LUKKET program
@@ -15,14 +15,49 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { runInNewContext } from 'node:vm';
+import { menuSerFarlig } from '../mcp-server/policy.js';
 import { lavFalskHjaelper, lavFalskSpoerger } from './falsk-hjaelper.mjs';
-// S1b: skridt venter selv paa mennesket (standard 40 s); proeven bruger en kort ventetid.
-process.env.CMCP_WAIT_SEK = process.env.CMCP_WAIT_SEK || '1';
+// S1b: skridt venter selv paa mennesket (standard 40 s). 23/12: foer 1 s her - opslaget «hvilket program sidder mennesket i»
+// faar saa kun 2 s, og under hoej load svarede attrap-hjaelperen ikke i tide («Waiting: it could not be seen»). Proeven maaler
+// hvilket program der rammes, ikke hvor hurtigt. 30 s: kun de tilfaelde hvor maalet er aktivt, venter tiden ud.
+process.env.CMCP_WAIT_SEK = process.env.CMCP_WAIT_SEK || '30';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fails = [];
 const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? ' - ' + d : ''}`); if (!c) fails.push(l); };
 const LRM = '‎';
+
+// Q26: efter R9d genbruger MCP-porten ejerens opslag. found:false bliver derfor
+// afvist FOER knapErFarlig, mens 11a nedenfor maaler genkontrollen. Proev selve
+// sikkerhedsgrenen med den AKTUELLE funktion fra index.js, ikke en kopi af den.
+// Kalibreringen med en ufarlig knap sikrer, at catch/return true ikke kan give
+// falsk groen, fx hvis et navn mangler i harnesset. Ingen server eller skaerm.
+{
+  const ix = readFileSync(join(ROOT, 'mcp-server', 'index.js'), 'utf8');
+  const fra = ix.indexOf('const KLIK_LIG =');
+  const til = ix.indexOf('\nasync function sendeDom(', fra);
+  if (fra < 0 || til < fra) throw new Error('Q26-instrument: klikfunktionerne blev ikke fundet');
+  let svar; const opslag = [];
+  const dom = runInNewContext(ix.slice(fra, til) + '\nknapErFarlig;', {
+    menuSerFarlig,
+    callHelper: async (argv) => { opslag.push(argv); return svar; },
+  }, { filename: 'index.js:klikfunktionerne' });
+  for (const [nr, fund, farlig] of [
+    ['kalibrering', { found: true, role: 'AXButton', title: 'OK' }, false],
+    ['intet-fundet', { found: false }, true],
+    ['manglende-found', {}, true],
+    ['intet-svar', null, true],
+  ]) {
+    svar = fund; opslag.length = 0;
+    const faktisk = await dom('computer_click', { x: 10, y: 20 });
+    check(`11a-Q26 ${nr}: ukendt klik doemmes farligt, kendt OK-knap er ufarlig`,
+      faktisk === farlig && JSON.stringify(opslag) === JSON.stringify([['at', '--x', '10', '--y', '20']]),
+      `farlig=${faktisk}, forventet=${farlig}, opslag=${opslag.length}`);
+  }
+}
+// Den snævre maaling kan ogsaa koeres uden de senere MCP-/socket-proever.
+if (process.argv.includes('--q26')) process.exit(fails.length ? 1 : 0);
 
 function klient(svar, ekstraEnv = {}) {
   let spoerger = null;
@@ -47,7 +82,8 @@ function klient(svar, ekstraEnv = {}) {
   const rpc = (method, params) => new Promise((res, rej) => {
     const id = ++n; venter.set(id, res);
     srv.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
-    setTimeout(() => rej(new Error('timeout ' + method)), 20000);
+    // 23/12: foer 20 s. Under hoej load naaede serveren ikke at starte; svartiden er maskinens fart, ikke det der maales.
+    setTimeout(() => rej(new Error('timeout ' + method)), 180_000);
   });
   const kald = async (name, args) => {
     const r = await rpc('tools/call', { name, arguments: args });
@@ -102,7 +138,7 @@ const appArgv = (k) => { const i = k.argv.indexOf('--app'); return i >= 0 ? k.ar
   srv.kill();
 }
 
-// 4 · sendeportens eget opslag faar ogsaa det bundne maal (R18, Astra: «samtale --app com.google.Chrome»)
+// 4 · sendeportens eget opslag faar ogsaa det bundne maal (R18, review: «samtale --app com.google.Chrome»)
 {
   const { srv, rpc, kald, hj } = klient({
     apps: { apps: [{ name: 'Finder', bundleId: 'com.apple.finder', pid: 3301, active: true },
@@ -117,7 +153,7 @@ const appArgv = (k) => { const i = k.argv.indexOf('--app'); return i >= 0 ? k.ar
   srv.kill();
 }
 
-// 6 · visningstjenester: samme id, hvert sit navn (R18, Opus - maalt live paa Gustavs Mac)
+// 6 · visningstjenester: samme id, hvert sit navn (R18, Opus - maalt live paa ejerens Mac)
 {
   const { srv, rpc, kald, hj } = klient({ apps: { apps: [
     { name: 'Autoudfyld (Agent360 IDE)', bundleId: 'com.apple.SafariPlatformSupport.Helper', pid: 3798, active: false },
@@ -137,7 +173,7 @@ for (const [bundleId, svar, maaStarte, hvad] of [
   ['Passwords', { app: 'Passwords', bundleId: 'com.apple.Passwords', running: false }, false, 'navnet paa et adgangskodeprogram'],
   ['com.apple.passwords', { app: 'com.apple.passwords', bundleId: 'com.apple.Passwords', running: false }, false, 'id med andre store/smaa'],
   ['com.spotify.client', { app: 'com.spotify.client', bundleId: 'com.spotify.client', running: false }, true, 'et praecist id paa et lukket program'],
-  // R20 (Astra): det praecise id paa et adgangskodeprogram afvises af adgangskode-reglen; et fejlet opslag afvises
+  // R20 (review): det praecise id paa et adgangskodeprogram afvises af adgangskode-reglen; et fejlet opslag afvises
   ['com.apple.Passwords', { app: 'com.apple.Passwords', bundleId: 'com.apple.Passwords', running: false }, false, 'det praecise id paa et adgangskodeprogram'],
   ['dk.findes.ikke', { ok: false, code: 'not-found', error: 'could not find' }, false, 'et opslag der fejler'],
   // R20 (Opus, MAALT): ogsaa noeglering og terminal slap udenom med en anden stavemaade
@@ -159,7 +195,7 @@ for (const [bundleId, svar, maaStarte, hvad] of [
   srv.kill();
 }
 
-// 5 · bindingen dækker ogsaa et usloeret skaermbillede, som porten vurderer som en skrivning (R18, Astra)
+// 5 · bindingen dækker ogsaa et usloeret skaermbillede, som porten vurderer som en skrivning (R18, review)
 {
   const { readFileSync } = await import('node:fs');
   const ix = readFileSync(join(ROOT, 'mcp-server', 'index.js'), 'utf8');
@@ -293,7 +329,7 @@ for (const [nr, tekst, args, rolle] of [
     !rv.fejl && sv9m.length === 1 && sv9m[0].took_screen === true, rv.tekst.slice(0, 120) + ' · ' + JSON.stringify(sv9m).slice(0, 200));
 }
 {
-  // 9o · R34 (Astra, maalt): et fejlsvar med en lang punktliste maa ikke skære statusfelterne af.
+  // 9o · R34 (review, maalt): et fejlsvar med en lang punktliste maa ikke skære statusfelterne af.
   const lange = Array.from({ length: 80 }, (_, i) => `punkt "${i}" med et langt navn 👩‍👩‍👧‍👦 og citat «${i}»`);
   const fejl = { ok: false, code: 'no-such-item', error: "the pop-up has no item called 'X' - nothing was chosen.", items: lange, items_total: 80,
                  menu_opened: true, took_screen: true, menu_closed: false, menu_check: 'unknown', value_now: 'B', element: { app: 'Notes', role: 'AXPopUpButton', name: 'A' } };
@@ -305,7 +341,7 @@ for (const [nr, tekst, args, rolle] of [
     rf.fejl && ['"menu_closed": false', '"took_screen": true', '"value_now": "B"', '"menu_check": "unknown"', '"items_cut": true'].every(t => rf.tekst.includes(t)), rf.tekst.slice(0, 200));
 }
 {
-  // 9p · R35 (Astra, maalt): en lang VAERDI maa ikke skaeres midt i strengen - svaret skal vaere gyldig JSON med
+  // 9p · R35 (review, maalt): en lang VAERDI maa ikke skaeres midt i strengen - svaret skal vaere gyldig JSON med
   //      statusfelterne, og to lange kandidatnavne maa ikke blive til en tom liste.
   const famille = '👨‍👩‍👧‍👦'.repeat(120);
   const lang = (i) => `kandidat ${i} ` + 'meget langt navn '.repeat(60);
@@ -363,7 +399,7 @@ for (const [nr, tekst, args, rolle] of [
   check('10a uden punkt: midten af programmets forreste vindue (300, 350)', rul.length === 2 && iv(rul[0], '--x') === '300' && iv(rul[0], '--y') === '350' && /at 300, 350/.test(r1.tekst),
     JSON.stringify(rul.map(k => k.argv)) + ' · ' + r1.tekst.slice(0, 80));
   check('10b med punkt: agentens punkt sendes uaendret', iv(rul[1], '--x') === '150' && iv(rul[1], '--y') === '260', JSON.stringify(rul[1]?.argv));
-  // R28 (Astra): uden `app` doemmes rullet ved markoeren - et punkt maa saa ikke sendes. Og et halvt punkt kasseres ikke i stilhed.
+  // R28 (review): uden `app` doemmes rullet ved markoeren - et punkt maa saa ikke sendes. Og et halvt punkt kasseres ikke i stilhed.
   const foer = hj.kald().filter(k => k.argv[0] === 'scroll').length;
   const r4 = await kald('computer_scroll', { app: 'Notes', dy: -40, x: 999 });
   const efter = hj.kald().filter(k => k.argv[0] === 'scroll').length;
@@ -384,7 +420,7 @@ for (const [nr, tekst, args, rolle] of [
   srv.kill();
 }
 
-// 11 · R29 (Astra): Q26 og R4-opslagsfejl er IKKE ækvivalente - to opslag efter hinanden kan
+// 11 · R29 (review): Q26 og R4-opslagsfejl er IKKE ækvivalente - to opslag efter hinanden kan
 //      svare forskelligt (et program der er optaget, en knap mere i chatten). Forgrund, saa
 //      spoergsmaal gaar til attrappen og kan taelles.
 {
@@ -396,7 +432,7 @@ for (const [nr, tekst, args, rolle] of [
   await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'bundet', version: '1' } });
   const r = await kald('computer_click', { x: 10, y: 20 });
   const klik = hj.kald().filter(k => k.argv[0] === 'click');
-  // R9d: ét opslag doemmer nu ejer OG knap (Astra R9-1); det andet opslag er genmaalingen under laasen. Egenskaben er den
+  // R9d: ét opslag doemmer nu ejer OG knap (review R9-1); det andet opslag er genmaalingen under laasen. Egenskaben er den
   //      samme som foer: svarer et opslag intet, klikkes der ikke.
   check('11a klik uden app: ejeren fundet ved dommen, genmaalingen svarer intet - intet klik',
     klik.length === 0 && r.fejl && /could not be confirmed just before acting/.test(r.tekst), `klik ${klik.length} · spurgt ${spoerger.gangeSpurgt()} · ` + r.tekst.slice(0, 120));
@@ -411,7 +447,10 @@ for (const [nr, tekst, args, rolle] of [
   const fra = src.indexOf('async function knapErFarlig('), til = src.indexOf('\n}\n', fra);
   const krop = fra >= 0 && til > fra ? src.slice(fra, til) : '';
   check('11a-kilde knapErFarlig: et opslag der intet fandt, doemmes farligt (fejler lukket), ogsaa naar opslaget kaster',
-    /\n\s+if \(!d\?\.found\) return true;\n/.test(krop) && /\} catch \{ return true; \}/.test(krop) && !/if \(!d\?\.found\) return false/.test(krop),
+    // since C3 (7/12) both branches also record why in `grund.v` before returning true
+    /\n\s+if \(!d\?\.found\) \{ (if \(grund\) grund\.v = '[a-z-]+'; )?return true; \}\n/.test(krop)
+      && /\} catch \{ (if \(grund\) grund\.v = '[a-z-]+'; )?return true; \}/.test(krop)
+      && !/if \(!d\?\.found\) (\{ )?return false/.test(krop),
     krop ? `${krop.length} tegn` : 'knapErFarlig ikke fundet');
 }
 {
@@ -440,7 +479,7 @@ for (const [nr, tekst, args, rolle] of [
   srv.kill();
 }
 {
-  // 9l · R29 (Astra): kunne nettet ikke se, om en menu aabnede, skal agenten vide det.
+  // 9l · R29 (review): kunne nettet ikke se, om en menu aabnede, skal agenten vide det.
   const AT = { found: true, app: 'Notes', bundleId: 'com.apple.Notes', pid: 3303, role: 'AXButton', title: 'Vis', description: '', window: 'Note', window_number: 777, under: [] };
   const ukendt = { took_screen: false, menu_check: 'unknown', why: 'whether a menu opened on the person\'s screen could not be checked (the window list could not be read)' };
   const { srv, rpc, kald } = klient({ apps: APPS8, at: AT, 'at --app': AT,
@@ -448,7 +487,7 @@ for (const [nr, tekst, args, rolle] of [
   await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'bundet', version: '1' } });
   const svar = [await kald('computer_click', { app: 'Notes', x: 10, y: 20 }), await kald('computer_key', { app: 'Notes', combo: 'space' }), await kald('computer_type', { app: 'Notes', text: 'x' })];
   check('9l ukendt menustatus naar agenten fra klik, tast og tekst', svar.every(r => /could not be checked/.test(r.tekst)), svar.map(r => r.tekst.slice(0, 90)).join(' · '));
-  // R30 (Astra): ...og svaret lover ikke bagefter, at intet kom frem - det kan ikke vides.
+  // R30 (review): ...og svaret lover ikke bagefter, at intet kom frem - det kan ikke vides.
   check('9m ukendt menustatus: intet «nothing came to the front» i svaret', svar.every(r => !/nothing came to the front/i.test(r.tekst)), svar.map(r => r.tekst.slice(-120)).join(' · '));
   srv.kill();
 }
@@ -478,7 +517,7 @@ for (const [nr, tekst, args, rolle] of [
     srv.kill();
   }
 }
-// 12d-12l · R6-R10 (Astra + Opus, MAALT over fire runder): et klik UDEN app i en adgangskode-side - genkendt eller ikke
+// 12d-12l · R6-R10 (review + Opus, MAALT over fire runder): et klik UDEN app i en adgangskode-side - genkendt eller ikke
 //          udelukket - afvises nu, som et klik med app. Et ja til et blindt klik kunne ikke bindes til siden (pid, ramme og
 //          note overlever en navigation), saa ingen spoerges. Doemt paa ét opslag (ejeren) i alle browsere. Forgrund, og
 //          personen ville sige ja - det maa ikke hjaelpe. Raekkefoelgen af `at`: [0] ejer/dom, [1] genmaaling under laasen.
@@ -516,7 +555,7 @@ for (const [nr, tekst, args, rolle] of [
   }
 }
 
-// 13 · R10c/R11 (Opus R10-O1, Astra R11, MAALT): et traek (altid uden app) sender mouseDown paa startpunktet, og hjaelperens
+// 13 · R10c/R11 (Opus R10-O1, review R11, MAALT): et traek (altid uden app) sender mouseDown paa startpunktet, og hjaelperens
 //      stopvej sender mouseUp samme sted - startpunktet doemmes derfor praecis som et klik (sende-dom, farlige knapper,
 //      adgangskode-sider); en ende i en adgangskode-side afvises. Ingen «samme element»-heuristik: skydere og tekstmarkering
 //      gaar igennem. Raekkefoelgen af `at`: [0] start, [1] slut (dommen), [2] start, [3] slut (genmaalingen). Forgrund.
@@ -533,14 +572,14 @@ for (const [nr, tekst, args, rolle] of [
   for (const [id, hvad, fra, til, raekke, vindue, tekst, skalSendes] of [
     ['13a', 'traek paa 0 pt fra en webchat-Send: sende-dommen, intet traek uden en dom', [410, 610], [410, 610], [SEND, SEND, SEND, SEND], 'WhatsApp', /Send control|Nothing was sent|person said no/, false],
     ['13b', 'traek paa 200 pt der STARTER paa en webchat-Send: sende-dommen gaelder startpunktet', [410, 610], [410, 210], [SEND, B, SEND, B], 'WhatsApp', /Send control|Nothing was sent|person said no/, false],
-    ['13h', 'dommen ser almindelige elementer, genmaalingen ser Send paa startpunktet (Astra R11): intet traek', [10, 20], [10, 220], [A, B, SEND, B], 'WhatsApp', /changed|Send control|not sent/, false],
-    ['13i', 'Send med tom ramme (frame {}) i begge ender (Astra R11): sende-dommen, intet traek', [410, 610], [450, 610], [SEND_TOM, SEND_TOM, SEND_TOM, SEND_TOM], 'WhatsApp', /Send control|Nothing was sent|person said no/, false],
+    ['13h', 'dommen ser almindelige elementer, genmaalingen ser Send paa startpunktet (review R11): intet traek', [10, 20], [10, 220], [A, B, SEND, B], 'WhatsApp', /changed|Send control|not sent/, false],
+    ['13i', 'Send med tom ramme (frame {}) i begge ender (review R11): sende-dommen, intet traek', [410, 610], [450, 610], [SEND_TOM, SEND_TOM, SEND_TOM, SEND_TOM], 'WhatsApp', /Send control|Nothing was sent|person said no/, false],
     ['13c', 'traek der starter i en adgangskode-side: afvist, ingen spurgt', [10, 20], [10, 220], [V, B, V, B], 'Dokument', /a point of that drag is inside a password manager page/, false],
     ['13c2', 'traek der ender i en adgangskode-side: afvist', [10, 220], [10, 20], [B, V, B, V], 'Dokument', /a point of that drag is inside a password manager page/, false],
     ['13d', 'traekkets slutpunkt bliver en adgangskode-side under ventetiden: intet traek', [10, 20], [10, 220], [A, B, A, { ...V, frame: B.frame }], 'Dokument', /now inside a password manager page/, false],
     ['13e', 'kalibrering: et almindeligt traek mellem to forskellige elementer sendes', [10, 20], [10, 220], [A, B, A, B], 'Dokument', null, true],
-    ['13f', 'traek inden for en skyder (samme element) sendes - ingen over-blokering (Astra R11)', [10, 10], [200, 10], [SLIDER, SLIDER, SLIDER, SLIDER], 'Dokument', null, true],
-    ['13g', 'tekstmarkering inden for et tekstfelt (samme element) sendes (Astra R11)', [10, 10], [300, 150], [TEKST, TEKST, TEKST, TEKST], 'Dokument', null, true],
+    ['13f', 'traek inden for en skyder (samme element) sendes - ingen over-blokering (review R11)', [10, 10], [200, 10], [SLIDER, SLIDER, SLIDER, SLIDER], 'Dokument', null, true],
+    ['13g', 'tekstmarkering inden for et tekstfelt (samme element) sendes (review R11)', [10, 10], [300, 150], [TEKST, TEKST, TEKST, TEKST], 'Dokument', null, true],
   ]) {
     const sp = lavFalskSpoerger('udloeb', 'cmcp-bundet-traek');
     const { srv, rpc, kald, hj } = klient({ apps: APPS, at: { _raekke: raekke }, samtale: { window: vindue } }, { CMCP_BACKGROUND: '0', CMCP_OSASCRIPT: sp.sti });
@@ -552,7 +591,7 @@ for (const [nr, tekst, args, rolle] of [
     srv.kill();
   }
 }
-// 13j-13k · R12 (Astra, MAALT): samtykkets maal er det farligste program under BEGGE ender, men startpunktet er det der klikkes.
+// 13j-13k · R12 (review, MAALT): samtykkets maal er det farligste program under BEGGE ender, men startpunktet er det der klikkes.
 //          13j: et traek fra en Chrome-Send til Terminal - personen siger ja til Terminal - maa ikke slippe uden om sende-dommen.
 //          13k: start og slut bytter ejer under ventetiden (maengden er den samme) - startpunktet er nu en Send.
 {
@@ -574,7 +613,7 @@ for (const [nr, tekst, args, rolle] of [
     srv.kill();
   }
 }
-// 13l-13n · R13 (Astra R12, MAALT): farlig-knap-dommen gentages under laasen paa det genmaalte punkt. «OK» ved dommen og
+// 13l-13n · R13 (review R12, MAALT): farlig-knap-dommen gentages under laasen paa det genmaalte punkt. «OK» ved dommen og
 //          «Delete» lige foer handlingen: intet klik/traek. 13o kalibrerer: et uaendret «OK» klikkes stadig.
 {
   const OKF = { found: true, app: 'Finder', bundleId: 'com.apple.finder', pid: 300, role: 'AXButton', title: 'OK', description: '', window: 'Dokumenter', frame: { x: 0, y: 0, w: 60, h: 30 }, under: ['com.apple.finder'] };
@@ -606,7 +645,7 @@ for (const [nr, tekst, args, rolle] of [
     klik.length === 0 && r.fejl && /changed while the agent waited into something that looks like it deletes/.test(r.tekst) && atApp.length === 2, `klik ${klik.length} · at --app ${atApp.length} · ` + r.tekst.slice(0, 160));
   srv.kill();
 }
-// 13q · R14 (Astra R13-3, MAALT): med app i en BROWSER slaas punktet op to gange under laasen (adgangskode- og sende-genkontrol).
+// 13q · R14 (review R13-3, MAALT): med app i en BROWSER slaas punktet op to gange under laasen (adgangskode- og sende-genkontrol).
 //       [OK ved dommen, OK, Delete] skal afvises - dommen maa ikke bruge det aeldste genmaalte opslag. 13r kalibrerer: [OK, OK, OK] klikkes.
 {
   const OKC = { found: true, app: 'Google Chrome', bundleId: 'com.google.Chrome', pid: 400, role: 'AXButton', title: 'OK', description: '', window: 'Dokument', window_number: 901, frame: { x: 0, y: 0, w: 60, h: 30 }, under: ['com.google.Chrome'] };
@@ -743,7 +782,7 @@ for (const [nr, tekst, args, rolle] of [
     srv.kill();
   }
 }
-// 12m · R11 (Astra, mutant S): et klik uden app doemmes paa ÉT opslag - sende-dommen og knapErFarlig genbruger ejerens.
+// 12m · R11 (review, mutant S): et klik uden app doemmes paa ÉT opslag - sende-dommen og knapErFarlig genbruger ejerens.
 //       Et almindeligt klik i en browser giver derfor praecis to `at`: dommen og genmaalingen under laasen.
 {
   const O = { found: true, app: 'Google Chrome', bundleId: 'com.google.Chrome', pid: 400, role: 'AXButton', title: 'OK', description: '', window: 'Dokument', frame: { x: 0, y: 0, w: 120, h: 30 }, under: ['com.google.Chrome'] };

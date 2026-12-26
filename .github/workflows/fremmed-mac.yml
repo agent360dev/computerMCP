@@ -1,10 +1,10 @@
 name: Fremmed Mac
 
-# En Mac der ikke er Gustavs: GitHubs egen koerer.
+# En Mac der ikke er ejerens: GitHubs egen koerer.
 #
 # ⛔ HVORFOR DEN FINDES (27/9-2026)
 #    Slutkriterie 1: hver vej gennem produktet skal vaere bevist paa en maskine
-#    der IKKE er Gustavs. Hans egen Mac maa kun laeses («maal aldrig paa min
+#    der IKKE er ejerens. Hans egen Mac maa kun laeses («maal aldrig paa min
 #    skaerm»). CI-filen siger, at tilgaengelighed «ikke kan gives paa en
 #    byggekoerer» - det er aldrig maalt. Her maales det med de rettigheder
 #    koereren leveres med; intet aendres i dem. Har koereren ikke adgangen,
@@ -101,7 +101,7 @@ jobs:
       - name: Pillow
         run: python -m pip install --quiet --disable-pip-version-check pillow
 
-      # 1/10 (Gustav: «film hvordan den fungerer»): hvert scenarie og hver
+      # 1/10 (ejeren: «film hvordan den fungerer»): hvert scenarie og hver
       # parallel-koersel optages - kun her, paa GitHubs Mac.
       - name: Kamera til filmene
         run: |
@@ -162,7 +162,7 @@ jobs:
         if: always()
         run: bash .github/diagnose.sh forgrund
 
-      # 1/10 (Gustav): 5, 10 og 15 agenter samtidig i baggrunden, mens et menneske
+      # 1/10 (ejeren): 5, 10 og 15 agenter samtidig i baggrunden, mens et menneske
       # skriver i TextEdit. Forrest maales hvert 100. ms; teksten tegn for tegn.
       - name: Mange agenter samtidig
         id: par

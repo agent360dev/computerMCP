@@ -33,7 +33,7 @@ if (!IKON) { console.log('SPR. ingen ikon-binaer at maale'); process.exit(1); }
 
 // 1. Et almindeligt samtykke: hele teksten, fakta, Allow/Deny.
 // Serveren trimmer teksten foer ikonet faar den (godkend.js), saa proeven goer det samme.
-const lang = ('Send til Benjamin: ' + 'computer-MCP virker. '.repeat(40)).trim();
+const lang = ('Send til Alex: ' + 'computer-MCP virker. '.repeat(40)).trim();
 const a = vis({ text: lang });
 check('1 samtykke: Allow og Deny, i den raekkefoelge', JSON.stringify(a.buttons) === JSON.stringify(['Allow… (confirm with Touch ID)', 'Deny']), JSON.stringify(a.buttons));
 check('1 ...hele teksten staar i undermenuen', a.text.join(' ').replace(/\s+/g, '') === lang.trim().replace(/\s+/g, ''), `${a.text.length} linjer`);
@@ -75,7 +75,7 @@ check('3d ...og en Waiting-linje siger hvem og hvor laenge',
 const q2 = vis({ text: 'Use your screen for 3 minutes: resize a window', kind: 'screen', minutes: 3 });
 check('3e uden koe: Allow staar, ingen waitingForLoan-noegle', q2.buttons[0] === 'Allow… (confirm with Touch ID)' && !('waitingForLoan' in q2), JSON.stringify(q2.buttons));
 
-// 3f (2/11, Gustav: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen»): et skaerm-laan med
+// 3f (2/11, ejeren: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen»): et skaerm-laan med
 //    ask:false (serverens CMCP_SCREEN_ASK=0) gives uden spoergsmaal - men kun det, kun naar ingen anden har skaermen,
 //    og ikke lige efter at mennesket tog den tilbage. Samme regel (giverUdenSpoergsmaal) som det rigtige ikon bruger.
 const lan = { text: 'Use your screen for 3 minutes: upload seven images', kind: 'screen', minutes: 3 };
@@ -87,13 +87,13 @@ check('3f ask:false paa et goer-selv-spoergsmaal: spoerger stadig', vis({ text: 
 check('3f ask:false mens en ANDEN agent har skaermen: venter i koeen', vis({ ...lan, ask: false, simulateActiveLoan: { client: 'anden-agent', minutesLeft: 4 } }).lendsWithoutAsking === false);
 check('3f ask:false 30 s efter at mennesket tog skaermen tilbage: venter', vis({ ...lan, ask: false, simulateTakenBackSecondsAgo: 30 }).lendsWithoutAsking === false);
 check('3f ask:false 130 s efter: gives igen', vis({ ...lan, ask: false, simulateTakenBackSecondsAgo: 130 }).lendsWithoutAsking === true);
-// 3g (panel R1, Astra P1): (a) overdragelsen venter OVERDRAG_PAUSE (3 s) efter at et laan sluttede - den forriges hjaelpere
+// 3g (panel R1, review P1): (a) overdragelsen venter OVERDRAG_PAUSE (3 s) efter at et laan sluttede - den forriges hjaelpere
 //    faar SIGKILL 2 s efter SIGTERM (helper.js draebBlidt); (b) spaerringen efter «tag tilbage» overlever at ikonet
 //    genstartes: den laeses fra skaerm-spaerret.json i tilstandsmappen, og en vaerdi laengere fremme end pausen er ugyldig.
 check('3g et laan sluttede for 1 s siden: den naeste venter', vis({ ...lan, ask: false, simulateLoanEndedSecondsAgo: 1 }).lendsWithoutAsking === false);
 check('3g ...for 7 s siden: venter stadig (pausen er 8 s: 2 s stop + 5 s noedslip af et traek)', vis({ ...lan, ask: false, simulateLoanEndedSecondsAgo: 7 }).lendsWithoutAsking === false);
 check('3g ...for 9 s siden: gives', vis({ ...lan, ask: false, simulateLoanEndedSecondsAgo: 9 }).lendsWithoutAsking === true);
-// R2 (Astra P1): filen baerer opstartens id + en MONOTON frist; skriver -> laeser er samme format (rundtur).
+// R2 (review P1): filen baerer opstartens id + en MONOTON frist; skriver -> laeser er samme format (rundtur).
 const ur = vis({ ...lan, ask: false }).clock || {};
 check('3g instrument: ikonet oplyser opstart (kern.bootsessionuuid) og oppetid', typeof ur.boot === 'string' && ur.boot.length > 10 && ur.uptime > 0, JSON.stringify(ur));
 check('3g rundtur: skriverens linje laeses tilbage som ca. 60 s', Math.abs(vis(lan).blockFileRoundTrip - 60) < 2, String(vis(lan).blockFileRoundTrip));
@@ -111,7 +111,7 @@ const v10 = vis({ ...lan, ask: false });
 check('3g ...10 dage frem: spaerret, men hoejst pausen (falder lukket, ikke for evigt)', v10.lendsWithoutAsking === false && v10.standingBlockedSeconds <= 120, String(v10.standingBlockedSeconds));
 skriv('ikke json');
 check('3g ...en fil med ugyldigt indhold: spaerret (falder lukket)', vis({ ...lan, ask: false }).lendsWithoutAsking === false);
-// R3 (Astra P1): en fil der FINDES men ikke kan laeses, er ikke bevis for en genstart af Mac'en - spaerret.
+// R3 (review P1): en fil der FINDES men ikke kan laeses, er ikke bevis for en genstart af Mac'en - spaerret.
 writeFileSync(SPF, Buffer.from([0xff, 0xfe, 0x00, 0xc3]));
 check('3g ...en fil der ikke er tekst (ugyldig UTF-8): spaerret', vis({ ...lan, ask: false }).lendsWithoutAsking === false);
 c = nuUr(); skriv({ boot: c.boot, uptimeUntil: c.uptime + 60 }); chmodSync(SPF, 0o000);
@@ -119,7 +119,7 @@ check('3g ...en fil der ikke kan laeses (ingen adgang): spaerret', vis({ ...lan,
 chmodSync(SPF, 0o600);
 c = nuUr(); skriv({ boot: c.boot, uptimeUntil: c.uptime - 1 });
 check('3g ...en udloebet fil, men opstarten kan ikke laeses: spaerret (falder lukket)', vis({ ...lan, ask: false, simulateBootUnreadable: true }).lendsWithoutAsking === false);
-// R4 (Opus MS2, Astra): et opstarts-id der ikke er et UUID («», noget andet), er ukendt - spaerret.
+// R4 (Opus MS2, review): et opstarts-id der ikke er et UUID («», noget andet), er ukendt - spaerret.
 for (const b of ['', 'ikke-et-uuid']) {
   c = nuUr(); skriv({ boot: b, uptimeUntil: c.uptime - 1 });
   check(`3g ...opstarts-id «${b}» i filen: spaerret (falder lukket)`, vis({ ...lan, ask: false }).lendsWithoutAsking === false);

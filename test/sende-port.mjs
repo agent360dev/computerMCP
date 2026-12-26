@@ -139,7 +139,7 @@ try {
         && handlinger().filter(x => x === 'key').length === k0, g.tekst.slice(0, 100));
   svar();
 
-  // u (runde 1, Astra 3): kan modtager eller tekst IKKE laeses, kan et ja ikke bindes til
+  // u (runde 1, review 3): kan modtager eller tekst IKKE laeses, kan et ja ikke bindes til
   //   det der sendes - saa sendes intet, og mennesket spoerges ikke om noget ulaeseligt.
   for (const [navn, sam] of [['modtager', { window: '', headings: [], field: { role: 'AXTextArea', value: 'hej' } }],
                              ['tekst', { ...SAMTALE, field: { role: 'AXTextArea' } }]]) {
@@ -168,7 +168,7 @@ try {
   check('u2 en besked uden bogstaver («👍») spoerges om, afvises ikke', !/could not be read/.test(tu.tekst) && spurgt.length === foer + 1, tu.tekst.slice(0, 100));
   svar();
 
-  // R6 (runde 1, Astra 1 + Fable F3): «Afsend», en navnloes ikon-knap og mellemrum paa en knap sender ogsaa.
+  // R6 (runde 1, review 1 + review F3): «Afsend», en navnloes ikon-knap og mellemrum paa en knap sender ogsaa.
   ikonSvar = 'nej';
   for (const [navn, el] of [['«Afsend»', { name: 'Afsend', role: 'AXButton' }], ['«Besvar»', { name: 'Besvar', role: 'AXButton' }],
                             ['en navnloes knap', { role: 'AXButton' }]]) {
@@ -189,7 +189,7 @@ try {
   check('r6 ...men mellemrum i tekstfeltet spoerger ikke - og tasten trykkes', spurgt.length === foer && !spt.fejl
         && handlinger().filter(x => x === 'key').length === ksp + 1, `${spurgt.length - foer} · ${spt.tekst.slice(0, 60)}`);
 
-  // R6 (Fable P3): en webchat i en browser er ogsaa en afsendelse - en almindelig side er ikke.
+  // R6 (review P3): en webchat i en browser er ogsaa en afsendelse - en almindelig side er ikke.
   foer = spurgt.length; svar({ samtale: { ...SAMTALE, window: 'WhatsApp - Google Chrome' } });
   await kald('computer_key', { app: 'Google Chrome', combo: 'return' });
   check('r6 Return i WhatsApp Web i en browser spoerger', spurgt.length === foer + 1, `${spurgt.length - foer}`);
@@ -206,7 +206,7 @@ try {
   await kald('computer_key', { app: 'Google Chrome', combo: 'return' });
   check('r6 ...Return paa en almindelig side spoerger ikke', spurgt.length === foer && handlinger().filter(x => x === 'key').length === k1 + 1, `${spurgt.length - foer}`);
 
-  // R7 (Fable F8): i mail er Return en ny linje - og en mail med afsnit kan skrives.
+  // R7 (review F8): i mail er Return en ny linje - og en mail med afsnit kan skrives.
   foer = spurgt.length; svar({ samtale: { ...SAMTALE, window: 'Ny besked' } });
   const t1 = handlinger().filter(x => x === 'type').length;
   const mt = await kald('computer_type', { app: 'Mail', text: 'Hej Alex,\n\ncomputer-MCP virker.' });
@@ -218,15 +218,15 @@ try {
         && handlinger().filter(x => x === 'key').length === kmr + 1, `${spurgt.length - foer} · ${mr.tekst.slice(0, 60)}`);
   foer = spurgt.length;
   await kald('computer_key', { app: 'Mail', combo: 'cmd+return' });
-  check('r7 Cmd+Return i mail spoerger (Fable R2 8)', spurgt.length === foer + 1, `${spurgt.length - foer}`);
+  check('r7 Cmd+Return i mail spoerger (review R2 8)', spurgt.length === foer + 1, `${spurgt.length - foer}`);
   foer = spurgt.length;
   await kald('computer_key', { app: 'Mail', combo: 'cmd+shift+d' });
   check('r7 ...men cmd+shift+D i mail spoerger', spurgt.length === foer + 1, `${spurgt.length - foer}`);
   foer = spurgt.length; svar();
   const ctl = await kald('computer_type', { app: 'WhatsApp', text: 'hej\u0003' });
-  check('r7 andre styretegn i en chat afvises ogsaa (Fable F4)', ctl.fejl && /line break sends/.test(ctl.tekst), ctl.tekst.slice(0, 80));
+  check('r7 andre styretegn i en chat afvises ogsaa (review F4)', ctl.fejl && /line break sends/.test(ctl.tekst), ctl.tekst.slice(0, 80));
 
-  // R4 (runde 1, Astra 2): et klik der pegede paa Attach ved dommen og paa Send under
+  // R4 (runde 1, review 2): et klik der pegede paa Attach ved dommen og paa Send under
   //   laasen, maa ikke gaa igennem. Proeven holder laasen og skifter knappen imens.
   svar({ at: { found: true, bundleId: WA, role: 'AXButton', title: 'Attach', description: '', window_number: 4242 } });
   const LAAS = join(STATE, 'laase'); mkdirSync(LAAS, { recursive: true });
@@ -236,7 +236,7 @@ try {
   const atFoer = HJ.kald().filter(k => k.argv[0] === 'at').length;
   const venter = kald('computer_click', { app: 'WhatsApp', x: 500, y: 500 });
   // ⛔ 1/10: her stod en fast ventetid paa 1,2 s - under last naaede dommen ikke at se
-  //    «Attach» foer knappen blev byttet (1 af 3 roede paa Gustavs Mac). Nu ventes der
+  //    «Attach» foer knappen blev byttet (1 af 3 roede paa ejerens Mac). Nu ventes der
   //    til serveren HAR slaaet knappen op, og saa en ekstra tand for at den naar laasen.
   for (let i = 0; i < 100 && HJ.kald().filter(k => k.argv[0] === 'at').length === atFoer; i++) await new Promise(r => setTimeout(r, 100));
   await new Promise(r => setTimeout(r, 400));
@@ -247,7 +247,7 @@ try {
         && handlinger().filter(x => x === 'click').length === c0, r4.tekst.slice(0, 100));
   svar();
 
-  // R5 (runde 1, Astra 3): en ny overskrift eller vinduestitel efter ja er en anden samtale.
+  // R5 (runde 1, review 3): en ny overskrift eller vinduestitel efter ja er en anden samtale.
   foer = spurgt.length; ikonSvar = 'ja';
   const k2 = handlinger().filter(x => x === 'key').length;
   foerSvar = () => svar({ samtale: { ...SAMTALE, headings: ['Alex Hansen', 'online', 'Alice'], window: 'Alice' } });
@@ -263,7 +263,7 @@ try {
   check('r5b kun vinduet skiftede efter ja: intet sendt', g3.fejl && /changed after the person approved/.test(g3.tekst)
         && handlinger().filter(x => x === 'key').length === k3, g3.tekst.slice(0, 100));
   svar();
-  // Q3 (runde 2, Astra 3): binding til modtager, felt og vindue.
+  // Q3 (runde 2, review 3): binding til modtager, felt og vindue.
   ikonSvar = 'nej';
   const afvist = async (navn, sam, ekstra, kaldet = ['computer_key', { app: 'WhatsApp', combo: 'return' }], grund = /could not|not in the conversation/) => {
     foer = spurgt.length; svar({ samtale: sam, ...ekstra });
@@ -272,13 +272,13 @@ try {
   };
   await afvist('q3 uden kolonne (feltets placering ulaeselig): afvist, ikke spurgt', { ...SAMTALE, column: false }, {});
   await afvist('q3 et soegefelt med fokus er ikke en besked: afvist', { ...SAMTALE, field: { role: 'AXTextField', subrole: 'AXSearchField', value: 'Alex' } }, {});
-  await afvist('q3 Send-knappens vindue kan ikke laeses: afvist (Astra R3 2)', SAMTALE,
+  await afvist('q3 Send-knappens vindue kan ikke laeses: afvist (review R3 2)', SAMTALE,
                { 'press --dry': { would_press: { name: 'Send', role: 'AXButton', frame: KNAP.frame } } },
                ['computer_press', { app: 'WhatsApp', role: 'AXButton', title: 'Send' }]);
   await afvist('q3 Send-knappen ligger ikke ved beskedfeltet: afvist', SAMTALE,
                { 'press --dry': { would_press: { name: 'Send', role: 'AXButton', window: 'WhatsApp', frame: { x: 570, y: 80, w: 30, h: 30 } } } },
                ['computer_press', { app: 'WhatsApp', role: 'AXButton', title: 'Send' }]);
-  // Runde 4 (Astra 2): tre veje uden om bindingen.
+  // Runde 4 (review 2): tre veje uden om bindingen.
   await afvist('r4a samme titel og hoejde, men langt til hoejre for feltet: afvist', SAMTALE,
                { 'press --dry': { would_press: { name: 'Send', role: 'AXButton', window: 'WhatsApp', frame: { x: 1500, y: 605, w: 30, h: 30 } } } },
                ['computer_press', { app: 'WhatsApp', role: 'AXButton', title: 'Send' }]);
@@ -310,7 +310,7 @@ try {
           && handlinger().filter(x => x === 'press').length === p0, r.tekst.slice(0, 110));
   }
   {
-    // r4d (runde 5, Astra 2): browser, fokus paa en almindelig side, Send-kontrol hvis vindue
+    // r4d (runde 5, review 2): browser, fokus paa en almindelig side, Send-kontrol hvis vindue
     //      IKKE kan laeses -> ukendt vindue, doemmes som en chat: aldrig trykket uden ja.
     foer = spurgt.length;
     svar({ samtale: { ...SAMTALE, window: 'Wikipedia - Google Chrome' },
@@ -326,9 +326,9 @@ try {
   foer = spurgt.length; svar({ samtale: { ...SAMTALE, headings: ['Alex Hansen', 'online', 'hej ses i morgen'] } });
   await kald('computer_key', { app: 'WhatsApp', combo: 'return' });
   const qTo = spurgt[foer]?.text || '';
-  check('q3 kun den foerste overskrift vises som modtager (Fable R2 4)', /To \(read from the screen, above the text field\): Alex Hansen Message/.test(qTo) && !/ses i morgen/.test(qTo), qTo.slice(0, 160));
+  check('q3 kun den foerste overskrift vises som modtager (review R2 4)', /To \(read from the screen, above the text field\): Alex Hansen Message/.test(qTo) && !/ses i morgen/.test(qTo), qTo.slice(0, 160));
 
-  // W (1/10, MAALT i Gustavs rigtige WhatsApp): navnet staar i en KNAP oeverst i samtalen,
+  // W (1/10, MAALT i ejerens rigtige WhatsApp): navnet staar i en KNAP oeverst i samtalen,
   //   og overskrifterne over feltet er datoer. Hjaelperens «recipient» vinder over dem.
   foer = spurgt.length; svar({ samtale: { ...SAMTALE, headings: ['I dag'], recipient: 'Alex Hansen' } });
   await kald('computer_key', { app: 'WhatsApp', combo: 'return' });
@@ -338,7 +338,7 @@ try {
   await afvist('w2 hverken modtager eller overskrift: intet sendt', { ...SAMTALE, headings: [] }, {},
                ['computer_key', { app: 'WhatsApp', combo: 'return' }]);
 
-  // Q4 (runde 2, Astra 4 + Fable 7): browseren.
+  // Q4 (runde 2, review 4 + review 7): browseren.
   await afvist('q4 browser med ulaeselig titel behandles som chat (fejl lukket): intet sendt', { window: '', headings: [], field: {} }, {},
                ['computer_key', { app: 'Google Chrome', combo: 'return' }]);
   foer = spurgt.length; svar({ samtale: { ...SAMTALE, window: 'Gmail - Slack' } });
@@ -355,7 +355,7 @@ try {
   await kald('computer_key', { app: 'Google Chrome', combo: 'cmd+return' });
   check('q4 webmail: Cmd+Return spoerger', spurgt.length === foer + 1, `${spurgt.length - foer}`);
 
-  // Q9 (runde 2, Fable 2): et klik paa en navnloes GRUPPE er ikke en send; paa en navnloes KNAP er det.
+  // Q9 (runde 2, review 2): et klik paa en navnloes GRUPPE er ikke en send; paa en navnloes KNAP er det.
   foer = spurgt.length; svar({ at: { found: true, bundleId: WA, role: 'AXGroup', title: '', description: '', window_number: 4242 } });
   const kc = handlinger().filter(x => x === 'click').length;
   const gk = await kald('computer_click', { app: 'WhatsApp', x: 300, y: 300 });
@@ -364,7 +364,7 @@ try {
   foer = spurgt.length; svar({ at: { found: true, bundleId: WA, role: 'AXButton', title: '', description: '', ...KNAP } });
   await kald('computer_click', { app: 'WhatsApp', x: 300, y: 300 });
   check('q9 klik paa en navnloes knap spoerger', spurgt.length === foer + 1, `${spurgt.length - foer}`);
-  // Runde 3 (Astra 3): en UKENDT rolle (opslaget fejlede) er ikke ufarlig ved et klik.
+  // Runde 3 (review 3): en UKENDT rolle (opslaget fejlede) er ikke ufarlig ved et klik.
   foer = spurgt.length; svar({ at: { found: true, bundleId: WA, role: '', title: '', description: '', ...KNAP } });
   const kq = handlinger().filter(x => x === 'click').length;
   await kald('computer_click', { app: 'WhatsApp', x: 300, y: 300 });

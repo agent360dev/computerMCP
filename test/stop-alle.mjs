@@ -22,6 +22,25 @@ const check = (l, c, d = '') => { console.log(`${c ? 'OK  ' : 'DUMP'} ${l}${d ? 
 const vent = ms => new Promise(r => setTimeout(r, ms));
 const APPS = { apps: [{ name: 'Finder', bundleId: 'com.apple.finder', pid: 3301, active: true }, { name: 'Notes', bundleId: 'com.apple.Notes', pid: 3303, active: false }] };
 
+// S2b27: S19's soegning i HELE filen kunne matches af det staaende laan, selv
+// naar opdateringen efter Touch ID var vaek. Kontroller hver startvej for sig.
+// Dette er en kildekontrakt; den registrerer ikke en rigtig Esc paa Mac'en.
+{
+  const sw = readFileSync(join(ROOT, 'helper', 'Sources', 'cmcp-status', 'main.swift'), 'utf8');
+  for (const [navn, start] of [
+    ['godkendt laan', '    func tilladNonce('],
+    ['staaende laan', '    func givStaaendeLaan('],
+  ]) {
+    const fra = sw.indexOf(start);
+    const til = sw.indexOf('\n    }', fra);
+    const vej = fra >= 0 && til > fra ? sw.slice(fra, til) : '';
+    check(`S19 start: ${navn} opdaterer Esc straks efter aktivtLaan, foer udloebstimeren`,
+      /aktivtLaan = a; laanTil = til\s+laanOpdateret\(\)[^\n]*\n\s+DispatchQueue\.main\.asyncAfter/.test(vej),
+      vej ? 'afgraenset til ' + start.trim() : 'startvejen blev ikke fundet');
+  }
+}
+if (process.argv.includes('--laan-start-kontrakt')) process.exit(fails.length ? 1 : 0);
+
 // R45: `optag` = hjaelperen kan optage (lever til SIGINT); `spoerger` + `dialogMs` = dialog-attrappens svar og
 // ventetid; `ur` = serverens Date.now kan forskydes udefra (ur.txt i tilstandsmappen) - systemuret roeres ikke.
 const PAUSE = 10;   // s - under last tog S1-fasen 8,8 s (16/10), saa 6 s var for stramt
@@ -155,7 +174,7 @@ for (const medStop of [false, true]) {
 const stopLinjer = (s) => { try { return readFileSync(join(s.STATE, 'audit.jsonl'), 'utf8').split('\n').filter(l => /"tool":"stop-all"/.test(l)).length; } catch { return 0; } };
 const hjKald = (s, k) => s.hj.kald().filter(x => x.argv[0] === k).length;
 
-// S5 (R45, Opus B + Astra, MAALT): en optagestart og et usloeret skaermbillede er skrivende - ogsaa for stoppet.
+// S5 (R45, Opus B + review, MAALT): en optagestart og et usloeret skaermbillede er skrivende - ogsaa for stoppet.
 //     Kalibrering: uden stop er svaret ikke «Stopped» (porten spoerger/afviser som altid).
 for (const medStop of [false, true]) {
   const s = await server();
@@ -168,7 +187,7 @@ for (const medStop of [false, true]) {
   s.srv.kill();
 }
 
-// S6 (R45, Opus C + Astra, MAALT): en optagelse der koerer, stoppes af «Stop all agents now». Kalibrering: uden stop koerer den videre.
+// S6 (R45, Opus C + review, MAALT): en optagelse der koerer, stoppes af «Stop all agents now». Kalibrering: uden stop koerer den videre.
 for (const medStop of [false, true]) {
   const s = await server(String(PAUSE), { optag: true, spoerger: 'ja', env: { CMCP_BACKGROUND: '0' } });
   const start = await s.kald('computer_record', { action: 'start', maxSeconds: 30 });
@@ -183,7 +202,7 @@ for (const medStop of [false, true]) {
   s.srv.kill();
 }
 
-// S7 (R45, Astra MAALT 2,5 s): et svar fra en ask_user-dialog efter et stop taeller ikke som «done». Kalibrering: uden stop er det done.
+// S7 (R45, review MAALT 2,5 s): et svar fra en ask_user-dialog efter et stop taeller ikke som «done». Kalibrering: uden stop er det done.
 for (const medStop of [false, true]) {
   const s = await server(String(PAUSE), { spoerger: 'faerdig', dialogMs: 2000, env: { CMCP_BACKGROUND: '0' } });
   const svar = s.startKald('computer_ask_user', { app: 'Notes', message: 'Type the code in Notes' });
@@ -195,7 +214,7 @@ for (const medStop of [false, true]) {
   s.srv.kill();
 }
 
-// S8 (R45, Opus D + Astra, MAALT): et tidsstempel i fremtiden giver hoejst pausen fra nu - og et senere stop ses stadig.
+// S8 (R45, Opus D + review, MAALT): et tidsstempel i fremtiden giver hoejst pausen fra nu - og et senere stop ses stadig.
 //     De to maales hver for sig (16/10: et senere stop nulstiller pausen og skjulte om fremtids-stemplet var begraenset).
 {
   const s = await server();
@@ -224,7 +243,7 @@ for (const medStop of [false, true]) {
   s.srv.kill();
 }
 
-// S10 (R45, Astra MAALT: +121 s paa uret ophaevede pausen efter 0,9 s): pausen maales paa et monotont ur.
+// S10 (R45, review MAALT: +121 s paa uret ophaevede pausen efter 0,9 s): pausen maales paa et monotont ur.
 {
   const s = await server('120', { ur: true });
   s.stop(); await vent(1200);
@@ -237,7 +256,7 @@ for (const medStop of [false, true]) {
 const TERM_APPS = { apps: [...APPS.apps, { name: 'Terminal', bundleId: 'com.apple.Terminal', pid: 3305, active: false }] };
 const BILLEDE = { _vent: 2500, ok: true, width: 1, height: 1, screenWidthPoints: 1, screenHeightPoints: 1, pixelsPerPoint: 1, scope: 'proeve', redacted: false };
 
-// S11 (R46 Astra A, MAALT 2,1 s): et usloeret skaermbillede der er i gang, udleveres ikke efter stoppet. Kalibrering: uden stop udleveres det.
+// S11 (R46 review A, MAALT 2,1 s): et usloeret skaermbillede der er i gang, udleveres ikke efter stoppet. Kalibrering: uden stop udleveres det.
 for (const medStop of [false, true]) {
   const egenTmp = mkdtempSync(join(tmpdir(), 'cmcp-s11-'));   // serverens egen TMPDIR: billedfilerne kan taelles
   const s = await server(String(PAUSE), { billede: true, spoerger: 'ja', env: { CMCP_BACKGROUND: '0', TMPDIR: egenTmp + '/' } });
@@ -256,7 +275,7 @@ for (const medStop of [false, true]) {
   s.luk();
 }
 
-// S12 (R46 Astra B, MAALT): et ja i samtykke-dialogen EFTER stoppet giver ikke sessionssamtykke - naeste skridt spoerger igen.
+// S12 (R46 review B, MAALT): et ja i samtykke-dialogen EFTER stoppet giver ikke sessionssamtykke - naeste skridt spoerger igen.
 //      Kalibrering: uden stop spoerges der én gang for hele sessionen.
 for (const medStop of [false, true]) {
   const s = await server('5', { spoerger: 'ja', dialogMs: 2200, env: { CMCP_BACKGROUND: '0' } });
@@ -272,7 +291,7 @@ for (const medStop of [false, true]) {
   else check('S12 et ja efter stoppet giver ikke sessionssamtykke: foerste stoppes, naeste spoerger igen', /^Stopped/.test(r1.tekst) && spurgt === 2 && hjKald(s, 'key') === 1, `spurgt=${spurgt} taster=${hjKald(s, 'key')} · ${r1.tekst.slice(0, 50)}`);
   s.luk();
 }
-// S12b (R46 Astra B): et «ja for sessionen» givet FOER stoppet tages ogsaa tilbage - efter pausen spoerges der igen.
+// S12b (R46 review B): et «ja for sessionen» givet FOER stoppet tages ogsaa tilbage - efter pausen spoerges der igen.
 {
   const s = await server('5', { spoerger: 'ja', env: { CMCP_BACKGROUND: '0' } });
   s.hj.saetSvar({ apps: TERM_APPS, key: { ok: true, took_screen: false } });
@@ -283,7 +302,7 @@ for (const medStop of [false, true]) {
   s.luk();
 }
 
-// S12c (R47 Astra, MAALT): et stoppet kalds SENE NEJ tager ikke et nyere sessions-ja tilbage, som mennesket gav et
+// S12c (R47 review, MAALT): et stoppet kalds SENE NEJ tager ikke et nyere sessions-ja tilbage, som mennesket gav et
 //      andet kald efter pausen. A spoerges og stoppes; efter pausen faar B ja; saa svarer A nej; C spoerger ikke igen.
 {
   const s = await server('5', { dialoger: [{ ms: 9000, svar: 'nej' }, { ms: 300, svar: 'ja' }, { ms: 300, svar: 'ja' }], env: { CMCP_BACKGROUND: '0' } });
@@ -300,7 +319,7 @@ for (const medStop of [false, true]) {
   s.luk();
 }
 
-// S13 (R46 Astra C, MAALT): stoppet mens optagelsen starter - svaret siger ikke «Recording».
+// S13 (R46 review C, MAALT): stoppet mens optagelsen starter - svaret siger ikke «Recording».
 {
   const s = await server(String(PAUSE), { optag: true, optagStartMs: 2000, spoerger: 'ja', env: { CMCP_BACKGROUND: '0' } });
   const svar = s.startKald('computer_record', { action: 'start', maxSeconds: 30 });
@@ -312,7 +331,7 @@ for (const medStop of [false, true]) {
   s.luk();
 }
 
-// S14 (R46 Astra C, MAALT): ask_user i baggrunden - stoppet gaar forud for et «Done» der kom lige foer, og for
+// S14 (R46 review C, MAALT): ask_user i baggrunden - stoppet gaar forud for et «Done» der kom lige foer, og for
 //      et spoergsmaal der aldrig blev stillet. Kalibrering: uden stop er svaret done:true.
 for (const tilfaelde of ['kalibrering', 'done-foer-stop', 'stop-foer-spoergsmaal']) {
   const s = await server(String(PAUSE), { ikon: (q, svar) => { if (tilfaelde !== 'stop-foer-spoergsmaal') setTimeout(() => svar({ ok: true, verified: 'done' }), 100); } });
@@ -327,7 +346,7 @@ for (const tilfaelde of ['kalibrering', 'done-foer-stop', 'stop-foer-spoergsmaal
   s.luk();
 }
 
-// S15 (R46 Astra D, MAALT 2,7 s): en ny stopfil med gammelt tidsstempel kan ikke forkorte en igangvaerende pause.
+// S15 (R46 review D, MAALT 2,7 s): en ny stopfil med gammelt tidsstempel kan ikke forkorte en igangvaerende pause.
 {
   const s = await server();
   s.stop(); await vent(1200);
@@ -382,7 +401,7 @@ for (const gammel of [false, true]) {
   check('S18 et globalt Esc under et laan afvises - det er menneskets stoptast - og intet naar hjaelperen', globalEsc.fejl && /Esc on its own is not sent to the whole Mac/.test(globalEsc.tekst) && foerApp === 0,
     `${globalEsc.tekst.slice(0, 80)} · taster foer=${foerApp}`);
   // S18b (R53 Opus, MAALT): «fn+escape» (og store bogstaver/mellemrum) er samme Esc for genvejen - ogsaa afvist.
-  // R53 (Astra, MAALT): «+escape», «escape+», «++EsC++» blev laest forskelligt af server og hjaelper - nu ens.
+  // R53 (review, MAALT): «+escape», «escape+», «++EsC++» blev laest forskelligt af server og hjaelper - nu ens.
   const varianter = ['FN + Escape', '+escape', 'escape+', '++EsC++'];
   const svarV = [];
   for (const v of varianter) svarV.push(await s.kald('computer_key', { combo: v }));
@@ -394,7 +413,7 @@ for (const gammel of [false, true]) {
   s.luk();
 }
 
-// S18c (R53 Astra, R54 Opus): en ANDEN agents server kender ikke laanet - derfor afvises et globalt Esc ogsaa UDEN eget
+// S18c (R53 review, R54 Opus): en ANDEN agents server kender ikke laanet - derfor afvises et globalt Esc ogsaa UDEN eget
 //      laan, og i FORGRUNDSTILSTAND (ellers afviser baggrundsporten det allerede, og proeven saa kun teksten).
 //      Kalibrering: samme server sender et globalt Tab.
 {
@@ -409,7 +428,7 @@ for (const gammel of [false, true]) {
   s.luk();
 }
 
-// S19 (S2b-2, kildekontrakt - selve tasten proeves levende med Gustav): ⌃⌥⌘. stopper altid; Esc kun under et laan;
+// S19 (S2b-2, kildekontrakt - selve tasten proeves levende med ejeren): ⌃⌥⌘. stopper altid; Esc kun under et laan;
 //      agenten kan ikke sende ⌃⌥⌘. (hjaelperen har intet navn for punktum).
 {
   const sw = readFileSync(join(ROOT, 'helper', 'Sources', 'cmcp-status', 'main.swift'), 'utf8');
@@ -434,7 +453,7 @@ for (const gammel of [false, true]) {
     && /genveje\.escFejlet = \{ ikon\.noterKilde\("stop-all-esc-unavailable"\) \}/.test(sw) && /laan: laan, escStopper: escVirker\(\)\)/.test(sw)
     && /func afslutLaan\(\) \{ guard !lukket else \{ return \}; shutdown\(fd, SHUT_RDWR\) \}/.test(sw)
     && (sw.match(/OptionBits\(kEventHotKeyExclusive\)/g) || []).length === 2
-    // R54 (Astra): ingen taster uden handler; samtykketeksten naevner kun Esc hvis det er muligt; lukket FOER close paa hovedtraaden
+    // R54 (review): ingen taster uden handler; samtykketeksten naevner kun Esc hvis det er muligt; lukket FOER close paa hovedtraaden
     && /stopRegistreret = self\.handlerOk && RegisterEventHotKey/.test(sw) && /escRegistreret = handlerOk && RegisterEventHotKey/.test(sw)
     && /take it back any time from the box or the menu bar\\\(escMulig\(\) \? " - or with Esc when the box shows it, which also stops every agent for two minutes" : ""\)\./.test(sw) && /escMulig = \{ genveje\.handlerOk \}/.test(sw)
     && /DispatchQueue\.main\.async \{[\s\S]{0,900}a\.lukket = true\n\s+close\(k\)/.test(sw) && !/\}\n\s+close\(k\)\n\s+DispatchQueue\.main\.async/.test(sw)

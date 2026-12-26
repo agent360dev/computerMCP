@@ -98,7 +98,7 @@ const r6 = await kald('computer_click', { x: 400, y: 50 });
 check('6 skifter punktets ejer mens kaldet venter, klikkes der ikke', !klikket(400) && /changed while the agent waited/.test(r6),
       r6.slice(0, 110));
 
-// 7. ⛔ Fable, runde 2: AX-opslaget og vindues-serverens klik kan vaere uenige.
+// 7. ⛔ review, runde 2: AX-opslaget og vindues-serverens klik kan vaere uenige.
 const foer7 = spoerger.gangeSpurgt();
 const r7 = await kald('computer_click', { x: 500, y: 50 });
 check('7 ligger et adgangskode-vindue i stakken under punktet, spoerges der - ogsaa naar AX siger noget andet',
@@ -132,7 +132,7 @@ srv.kill();
 
   // ⛔ 7/10 (panel R8, punkt I): et ukendt ejer-opslag afvises nu FOER spoergsmaalet -
   //    genmaalingen afviste det alligevel efter ja'et, og ja'et var spildt. Bevidst
-  //    stramning (Astra R8): kun et andet opslag der tilfaeldigvis lykkedes, naaede
+  //    stramning (review R8): kun et andet opslag der tilfaeldigvis lykkedes, naaede
   //    foer igennem (det var 9a). Spoergeren svarer stadig JA, saa kun den tidlige
   //    afvisning kan standse klikket.
   const r700 = await kald2('computer_click', { x: 700, y: 50 });

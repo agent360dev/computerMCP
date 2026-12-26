@@ -1,6 +1,6 @@
 // To agenter der HANDLER samtidig - ikke kun skriver i loggen samtidig.
 //
-// Tilfoejet 22/9 efter Gustavs spoergsmaal: «hvis flere koerer samtidig i
+// Tilfoejet 22/9 efter ejerens spoergsmaal: «hvis flere koerer samtidig i
 // baggrunden, er det ogsaa testet korrekt og verificeret?» Svaret var nej:
 // `concurrent.mjs` maalte kun loggen. Foerste maaling herfra fandt at to
 // agenter i SAMME program flettede teksten tegn for tegn (67 skift).
@@ -15,6 +15,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lavFalskSpoerger } from './falsk-hjaelper.mjs';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Ingen proeve maa saette et ikon i menneskets menulinje - heller ikke koert uden run-all.sh.
@@ -134,7 +136,7 @@ try {
   check('samme program: ingen tegn tabt', v.length === 160, `${v.length} af 160`);
   check('samme program: teksterne blev ikke flettet - den ene efter den anden',
         v === TA + TB || v === TB + TA, v.slice(0, 40) + '…');
-  // 3. ⛔ FABLE (23/9): sloejfe-vaernet taalte i ÉN proces. Paa maskinen her
+  // 3. ⛔ REVIEW (23/9): sloejfe-vaernet taalte i ÉN proces. Paa maskinen her
   //    koerer 15 servere - én pr. aaben chat - saa «ti ens kald i minuttet»
   //    var i virkeligheden 150. To agenter deler nu den samme taeller.
   const ens = { name: 'computer_press', arguments: { app: F1.bid, title: 'FINDES-IKKE-SLOEJFE' } };

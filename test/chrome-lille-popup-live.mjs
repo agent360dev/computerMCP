@@ -1,6 +1,6 @@
 // Smaa Chrome-vinduer (under 200x120): de to regler der KUN gaelder dem.
 //
-// ⛔ R3 5/11 (Astra): M4 («kaldet lige taendte Chrome» slaaet fra) og M6 («har et web-omraade» slaaet fra)
+// ⛔ R3 5/11 (review): M4 («kaldet lige taendte Chrome» slaaet fra) og M6 («har et web-omraade» slaaet fra)
 //    overlevede, fordi ingen proeve ramte deres veje - store vinduer gaar gennem porten paa stoerrelsen alene.
 //    Denne proeve aabner to SMAA popups, saa netop de to regler er de eneste der kan svaerte dem:
 //

@@ -2,7 +2,7 @@
 // menneske skriver i et andet program - uden at nogen af dem tager skaermen?
 //
 // ⛔ HVORFOR DEN FINDES (1/10-2026)
-//    Gustav: «ellers er der ikke nogen grund til at vi kan koere 15 samtidig».
+//    Ejeren: «ellers er der ikke nogen grund til at vi kan koere 15 samtidig».
 //    concurrent.mjs beviser kun at revisionsloggen ikke blandes. Her koerer hver
 //    agent en rigtig use case (sin egen server, sin egen hjaelper-vagt), alle paa
 //    én gang, og det maales udefra:
@@ -30,7 +30,7 @@ const vent = (ms) => new Promise(r => setTimeout(r, ms));
 
 // To tilstande:
 //   FREMMED (CMCP_FREMMED_MASKINE=1, GitHubs Mac): proeven spiller mennesket i TextEdit og filmer.
-//   EGEN MAC (CMCP_PARALLEL_EGEN_MAC=1, 1/10 Gustav: «testet og tjekket paa computeren»):
+//   EGEN MAC (CMCP_PARALLEL_EGEN_MAC=1, 1/10 ejeren: «testet og tjekket paa computeren»):
 //     mennesket ER der og arbejder som han plejer. Proeven skriver ALDRIG, filmer ikke,
 //     lukker ikke hans programmer, og koerer kun opgaver der ikke aendrer hans data
 //     (Lommeregner, Skak, Aktivitetsovervaagning, Finder laest). Maalet: kom NOGEN af
@@ -47,7 +47,7 @@ if (!FREMMED && !EGEN) {
 }
 
 // Arbejderne: hver sit program, saa to agenter aldrig deler fokus i samme program.
-// ⛔ 1/10: Skak er et DOKUMENT - et ugemt parti gav et gem-panel foran Gustav. Kun paa GitHubs Mac.
+// ⛔ 1/10: Skak er et DOKUMENT - et ugemt parti gav et gem-panel foran ejeren. Kun paa GitHubs Mac.
 const ARBEJDERE = (EGEN ? [14, 13] : [14, 15, 9, 4, 17, 5, 13, 6]).map(nr => SCENARIER.find(s => s.nr === nr)).filter(Boolean);
 // Laeserne: flere agenter der laeser Finder samtidig - laesning deler intet fokus.
 const laeser = (i) => ({
@@ -265,7 +265,7 @@ for (const n of NIVEAUER) {
     roede.length === 0, roede.map(r => `${r.nr} ${r.navn}: ${String(r.bevis).slice(0, 120)}`).join(' | '));
   check(`${n}.4 ingen agent naaede et program uden for sin liste`, res.every(r => !(r.stoppet || []).length && !(r.udenfor || []).length));
   for (const r of res) console.log(`     ${r.status.padEnd(8)} ${String(r.nr).padStart(3)} ${r.navn}: ${String(r.bevis).slice(0, 110)}`);
-  // Sporet beholdes: uden det kan ingen se HVORFOR en agent fejlede (Astra/Opus, 1/10).
+  // Sporet beholdes: uden det kan ingen se HVORFOR en agent fejlede (review/Opus, 1/10).
   rapport.push({ n, sek, film: filmSti, fund: fremmede, maaling: { puls: maaling.puls, umaalt: maaling.umaalt, skift: iRunden }, tegn: skrevet.length, taelling, res });
   console.log(`     ${n} agenter paa ${sek} s · film: ${filmSti || 'ingen'}`);
 }

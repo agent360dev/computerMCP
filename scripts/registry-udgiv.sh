@@ -10,20 +10,20 @@ ok()  { echo "✓ $*"; }
 say() { echo "→ $*"; }
 die() { echo "✗ $*" >&2; exit 1; }
 
-# Astra runde 5: ukendte argumenter blev stiltiende accepteret (`0.4.1 --typo --ship` gav en vellykket proevekoersel).
+# Unknown arguments must fail: they used to be accepted silently (`0.4.1 --typo --ship` gave a successful dry run).
 V="${1:?brug: registry-udgiv.sh <version> [--ship]}"
 SHIP=0
 if [[ $# -eq 2 && "$2" == "--ship" ]]; then SHIP=1
 elif [[ $# -ne 1 ]]; then die "ukendte argumenter: ${*:2} (brug: registry-udgiv.sh <version> [--ship])"; fi
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PAUSE="${REGISTRY_PAUSE:-3}"
-BUDGET="${REGISTRY_BUDGET:-240}"    # tid til at STARTE nye opslag efter publish; ét opslag (op til 45 s) og én pause kan overskride det (Astra runde 7). Jobbets graense er 15 min
+BUDGET="${REGISTRY_BUDGET:-240}"    # time allowed to START new lookups after publish; one lookup (up to 45 s) and one pause can overshoot it. The job limit is 15 min
 NAVN="io.github.agent360dev/computer-mcp"
 NAVN_URL="${NAVN//\//%2F}"
 URL="https://registry.modelcontextprotocol.io/v0/servers/${NAVN_URL}/versions/latest"
 
 # 1 · server.json skal baere netop den version der udgives - baade foerst og i HVER pakke - og det rigtige servernavn, ellers publicerer vi
-# noget andet end vi har proevet. Hvert felt sammenlignes HELT i Node (Astra runde 6: join/ordopdeling lod « » og «1.30.1 1.30.1» passere).
+# noget andet end vi har proevet. Each field is compared WHOLE in Node (joining or word-splitting let « » and «1.30.1 1.30.1» through).
 # REGISTRY_SERVER_JSON er kun til proever; publicering bruger altid server.json, saa overstyringen maa ikke bruges med --ship.
 SJ="${REGISTRY_SERVER_JSON:-$REPO_ROOT/server.json}"
 if [[ $SHIP == 1 && -n "${REGISTRY_SERVER_JSON:-}" ]]; then die "REGISTRY_SERVER_JSON er kun til proever og maa ikke bruges med --ship (validering og publicering skal vaere samme fil)"; fi
@@ -73,7 +73,7 @@ if (d.name !== pakke || d.version !== version || d.mcpName !== navn) {
   ok "npm har $PAKKE@$V med mcpName=$NAVN"
 done <<< "$NPM_PAKKER"
 
-# 3 · hvad viser registret nu? Opslag paa PRAECIST servernavn (Astra runde 6): ingen substring-soegning, ingen paginering.
+# 3 · hvad viser registret nu? Look up the EXACT server name: no substring search, no pagination.
 #   404            = serveren findes ikke endnu -> tom version (ikke en fejl)
 #   200 + vores    = versionen
 #   alt andet      = FEJLET opslag (netfejl, 5xx, fejlobjekt, anden server, forkert form) -> exit 1; aldrig tolket som «ingen version»
@@ -112,7 +112,7 @@ say "registret viser '${LIVE:-ingen version endnu}'"
 if [[ $SHIP != 1 ]]; then
   say "ville: mcp-publisher login github-oidc -> mcp-publisher publish server.json -> laese tilbage til registret viser v$V"
   command -v mcp-publisher >/dev/null 2>&1 || die "mcp-publisher findes ikke paa maskinen - en rigtig udgivelse ville fejle her"
-  # Astra runde 5: `ok "...($(mcp-publisher --version))"` meldte groent selv naar kommandoen fejlede (substitutionens exit blev til et argument).
+  # Capture the version first: `ok "...($(mcp-publisher --version))"` reported success even when the command failed (the substitution's exit status was swallowed as an argument).
   PUB_V="$(mcp-publisher --version 2>&1)" || die "mcp-publisher kan ikke koeres: $PUB_V"
   ok "proevekoersel: mcp-publisher koerer ($(printf '%s' "$PUB_V" | head -1))"
   exit 0
@@ -126,7 +126,7 @@ mcp-publisher login github-oidc || die "registret afviste GitHubs id-token (krae
   || die "registry publish failed - se fejlen ovenfor (beskrivelsen maa hoejst vaere 100 tegn)"
 
 # Registret indekserer IKKE med det samme (maalt 7/9: 1.29.0 stod i registret 6 sekunder senere). Derfor pollet, ikke ét kig - inden for ET samlet
-# budget (Astra runde 6: 20 runder a op til 141 s kunne overstige jobbets 15 min og lade runneren afbryde EFTER en faktisk publicering).
+# budget (20 rounds of up to 141 s each could exceed the job's 15 minutes and let the runner cancel AFTER a real publish).
 EFTER=""; START=$SECONDS
 while :; do
   sleep "$PAUSE"

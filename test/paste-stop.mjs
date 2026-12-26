@@ -1,6 +1,6 @@
 // PASTE-STOP: stopper den RIGTIGE hjaelper et paste, naar skaerm-laanet slutter?
 //
-// ⛔ HVORFOR DEN FINDES (runde 5, 30/9-2026, Astra 3)
+// ⛔ HVORFOR DEN FINDES (runde 5, 30/9-2026, review 3)
 //    Serveren sender SIGUSR1 til et paste der koerer, naar laanet slutter. Den falske
 //    hjaelper (skaerm-laan 6f) beviser at signalet SENDES - ikke at Swift-siden
 //    stopper. Her faar den rigtige hjaelper signalet, mens den venter paa teksten paa
@@ -41,7 +41,7 @@ const r1 = await koer(800);
 let j1 = {}; try { j1 = JSON.parse(r1.ud.split('\n').pop()); } catch {}
 check('1 SIGUSR1 foer teksten: stoppet, intet aendret', j1.ok === false && j1.code === 'screen-taken-back' && /before anything changed/.test(j1.error || ''), r1.ud.slice(0, 160));
 
-// 1b (efterkontrol, Astra): signalet og teksten i SAMME oejeblik - intet vindue for en
+// 1b (efterkontrol, review): signalet og teksten i SAMME oejeblik - intet vindue for en
 //    forsinket callback at overhale. Stoppet SKAL ses foer Cmd+V.
 const r1b = await koer(800, 0);
 let j1b = {}; try { j1b = JSON.parse(r1b.ud.split('\n').pop()); } catch {}

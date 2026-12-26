@@ -1,7 +1,7 @@
 // Et kodefelt DYBERE end sloeringens gennemgang naar (dybde 40 fra vinduet) maa ikke slippe igennem.
 //
 // ⛔ REVIEW 5/11-2026 (Opus, F5): gennemgangen stopper i dybde 40, og siden starter i dybde 8. Et felt
-//    dybere nede blev hverken fundet eller fik vinduet svaertet. Gustavs rigtige sider gaar til dybde 16
+//    dybere nede blev hverken fundet eller fik vinduet svaertet. ejerens rigtige sider gaar til dybde 16
 //    (maalt), saa reglen rammer ikke hans daglige brug - men en tungt indlejret side kan gaa dybere.
 //    Denne side har 45 indlejrede grupper med kodefeltet i bunden. Forventet: hele vinduet svaertes.
 //
@@ -48,7 +48,7 @@ if (inaktivSek() < MIN_INAKTIV) { console.log(`SPRUNGET OVER: 5 (personen arbejd
 let fejl = 0;
 const check = (navn, ok, hvorfor) => { console.log(`${ok ? 'OK  ' : 'DUMP'} ${navn}${ok ? '' : ' - ' + hvorfor}`); if (!ok) fejl++; };
 const hj = (args, stdin) => JSON.parse(execFileSync(H, args, { input: stdin, encoding: 'utf8', timeout: 60000 }));
-// R7/R8 (Astra): grunden «deeper than the scan reaches» gives pr. PROGRAM, og en for-/efterkontrol beviser ikke hvor den kom
+// R7/R8 (review): grunden «deeper than the scan reaches» gives pr. PROGRAM, og en for-/efterkontrol beviser ikke hvor den kom
 //    fra. Nu baerer grunden procesnummeret (R9: «Google Chrome [pid N] (...)»), og den skal komme fra PROEVENS Chrome.
 const egenDyb = (pid) => (g) => String(g).endsWith(`[pid ${pid}] (its page went deeper than the scan reaches - window blacked out whole)`);
 const vent = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -89,13 +89,13 @@ try {
   for (let i = 0; i < 60 && !f.count; i++) { await vent(500); f = hj(['find', '--app', 'com.google.Chrome', '--contains', 'CMCPLIVEFELT', '--depth', '60']); }
   check('1. siden er bygget (tekstfeltet ses)', f.count > 0, 'ikke fundet paa 30 s');
   const dyb = hj(['find', '--app', 'com.google.Chrome', '--contains', 'CMCPLIVEKODE', '--depth', '80']);
-  // ⛔ R2 (Astra): «fundet med 80» beviste ikke at feltet ligger DYBERE end 40. Nu begge sider af loftet.
+  // ⛔ R2 (review): «fundet med 80» beviste ikke at feltet ligger DYBERE end 40. Nu begge sider af loftet.
   const flad = hj(['find', '--app', 'com.google.Chrome', '--contains', 'CMCPLIVEKODE', '--depth', '40']);
   check('2. kodefeltet ligger dybere end sloeringens 40 (ikke fundet med 40, fundet med 80)', dyb.count > 0 && flad.count === 0,
         `dybde 40: ${flad.count}, dybde 80: ${dyb.count}`);
   const sr = hj(['secure-rects', '--app', 'com.google.Chrome']);
   const r = sr.rects.filter(iVinduet);
-  // ⛔ R2 (Astra): et hele-vindue-rektangel kan have en ANDEN grund. Kraev dybde-grunden.
+  // ⛔ R2 (review): et hele-vindue-rektangel kan have en ANDEN grund. Kraev dybde-grunden.
   check('3. et felt sloeringen ikke naar, svaerter HELE vinduet - af netop den grund',
         r.some(heleVinduet) && (sr.whole_window || []).some(egenDyb(chrome.pid)),
         `rekt ${JSON.stringify(r)} grunde ${JSON.stringify(sr.whole_window)}`);

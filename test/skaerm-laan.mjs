@@ -159,14 +159,14 @@ try {
   check('5b kan det ikke laeses om mennesket er der: intet flyttes', m2b.fejl && flyt() === 1, m2b.tekst.slice(0, 100));
   saet({ idle: { idle: 30 } });
 
-  // 5c (runde 1, Astra 5 + Fable F2): pausen gaelder OGSAA stille kald med `app` under laanet.
+  // 5c (runde 1, review 5 + review F2): pausen gaelder OGSAA stille kald med `app` under laanet.
   const t0 = HJ.handlingerNaaedeFrem().filter(k => k.argv[0] === 'type').length;
   await vent(600);
   saet({ idle: { idle: 0.1 } });
   const ty = await S.kald('computer_type', { app: 'Finder', text: 'x' });
   check('5c under laanet pauser ogsaa et stille kald med app', ty.fejl && /using the keyboard or mouse/.test(ty.tekst)
         && HJ.handlingerNaaedeFrem().filter(k => k.argv[0] === 'type').length === t0, ty.tekst.slice(0, 90));
-  // 5d (Fable): input der er AELDRE end vores egen sidste handling, er vores eget - ingen pause.
+  // 5d (review): input der er AELDRE end vores egen sidste handling, er vores eget - ingen pause.
   saet({ idle: { idle: 30 } });
   const forr5d = await S.kald('computer_move', { x: 5, y: 5 });
   check('forudsaetning 5d: flytningen foer blev udfoert', !forr5d.fejl, forr5d.tekst.slice(0, 120));
@@ -174,7 +174,7 @@ try {
   saet({ idle: { idle: 4.5 } });                       // aeldre end vores egen handling, men under graensen
   const egen = await S.kald('computer_move', { x: 6, y: 6 });
   check('5d input fra foer vores egen sidste handling taeller ikke som et menneske', !egen.fejl, egen.tekst.slice(0, 90));
-  // 5e (runde 4, Astra 3 + Fable 1): en skrivning via tilgaengeligheds-laget POSTER intet
+  // 5e (runde 4, review 3 + review 1): en skrivning via tilgaengeligheds-laget POSTER intet
   //    input - den maa ikke goere menneskets input fra foer den til «vores». Sidste
   //    rigtige input-handling ligger >3 s tilbage; AX-skrivningen lige nu.
   await vent(3200);
@@ -203,7 +203,7 @@ try {
   const msD3 = Date.now() - tD3;
   check('D3 mennesket bliver ved: afvist efter ventetiden, intet flyttes', d3.fejl && /using the keyboard or mouse/.test(d3.tekst) && flyt() === fD3
         && msD3 >= 4500 && msD3 < 6000, `${msD3} ms · ${d3.tekst.slice(0, 60)}`);
-  // D4 (Astra R10): langsomme opslag (hvert ~1,8 s, under fristen paa 2 s) maa ikke
+  // D4 (review R10): langsomme opslag (hvert ~1,8 s, under fristen paa 2 s) maa ikke
   //    traekke ventetiden over loftet. Maalt paa loglinjen «executing», der skrives
   //    lige efter ventetiden - foer den endelige vagt.
   await vent(300);
@@ -226,7 +226,7 @@ try {
   check('6 skaermen taget tilbage: listen meldes, move skjult og afvist', listeMeldt(S) > foer6 && !navne.includes('computer_move') && m3.fejl && flyt() === flytNu,
         `${listeMeldt(S) - foer6} meldinger · ${m3.tekst.slice(0, 60)}`);
 
-  // 6b (runde 1, Astra 4): et kald der VENTER paa programlaasen, mens laanet tilbagekaldes,
+  // 6b (runde 1, review 4): et kald der VENTER paa programlaasen, mens laanet tilbagekaldes,
   //    maa ikke udfoeres bagefter. Proeven holder selv laasen.
   ikon.svar = 'ja'; ikon.laanMs = 60_000;
   { const f = await S.kald('computer_request_screen', { action: 'request', reason: 'move the pointer', minutes: 2 });
@@ -240,7 +240,7 @@ try {
   const r6 = await venter6;
   check('6b laanet sluttede mens kaldet ventede paa laasen: intet flyttes', r6.fejl && /screen loan changed while this waited/.test(r6.tekst) && flyt() === f6, r6.tekst.slice(0, 90));
 
-  // 6c (runde 2, Astra 1): en STILLE skrivning (type med app) doemt under laanet, der
+  // 6c (runde 2, review 1): en STILLE skrivning (type med app) doemt under laanet, der
   //    venter paa laasen mens laanet slutter, sker heller ikke.
   { const f = await S.kald('computer_request_screen', { action: 'request', reason: 'type in Finder', minutes: 2 });
     check('forudsaetning: laanet til «type in Finder» blev givet', /"granted":\s*true/.test(f.tekst), f.tekst.slice(0, 120)); }
@@ -254,7 +254,7 @@ try {
   check('6c en stille skrivning doemt under laanet sker ikke efter laanets slut', r6c.fejl && /screen loan changed while this waited|became the window the person is working in again/.test(r6c.tekst)
         && HJ.handlingerNaaedeFrem().filter(k => k.argv[0] === 'type').length === ty0, r6c.tekst.slice(0, 90));
 
-  // 6d (runde 2, Fable 3): en skrivning der KOERER naar mennesket tager skaermen tilbage, stoppes.
+  // 6d (runde 2, review 3): en skrivning der KOERER naar mennesket tager skaermen tilbage, stoppes.
   { const f = await S.kald('computer_request_screen', { action: 'request', reason: 'type a long text', minutes: 2 });
     check('forudsaetning: laanet til «type a long text» blev givet', /"granted":\s*true/.test(f.tekst), f.tekst.slice(0, 120)); }
   saet({ idle: { idle: 30 }, type: { _vent: 4000, typed: 99 } });
@@ -264,7 +264,7 @@ try {
   check('6d en kørende skrivning stoppes naar skaermen tages tilbage', r6d.fejl && /screen loan ended while this ran/.test(r6d.tekst), r6d.tekst.slice(0, 90));
   saet({ idle: { idle: 30 } });
 
-  // 6f (runde 4, Astra 4): et paste der KOERER naar laanet slutter, faar besked om at
+  // 6f (runde 4, review 4): et paste der KOERER naar laanet slutter, faar besked om at
   //    stoppe foer Cmd+V (SIGUSR1) - ikke et drab der ville tabe udklipsholderen.
   { const f = await S.kald('computer_request_screen', { action: 'request', reason: 'paste a paragraph', minutes: 2 });
     check('forudsaetning: laanet til «paste a paragraph» blev givet', /"granted":\s*true/.test(f.tekst), f.tekst.slice(0, 120)); }
@@ -276,7 +276,7 @@ try {
   check('6f et koerende paste faar SIGUSR1 og stopper foer Cmd+V', sig === 1 && r6f.fejl && /stopped before pasting/.test(r6f.tekst), `${sig} signal · ${r6f.tekst.slice(0, 80)}`);
   saet({ idle: { idle: 30 } });
 
-  // 6g (runde 5, Astra 1): et kald startet UDEN laan, hvor et laan begynder OG slutter
+  // 6g (runde 5, review 1): et kald startet UDEN laan, hvor et laan begynder OG slutter
   //    mens det venter paa laasen. «Intet laan» foer og efter er ikke «uaendret».
   // ⛔ 7/10 (punkt I): toerkoerslen svarer fast med en harmloes knap. Uden svar afviser
   //    porten nu trykket FOER laasen (maalet kan ikke vises) - og saa maaler 6g ikke laanet.
@@ -294,7 +294,7 @@ try {
   check('6g et laan der begyndte og sluttede mens kaldet ventede: intet udfoeres', r6g.fejl && /screen loan changed while this waited/.test(r6g.tekst)
         && HJ.handlingerNaaedeFrem().filter(k => k.argv[0] === 'press').length === p6g0, r6g.tekst.slice(0, 110));
 
-  // 6e (runde 2, Astra 1): to anmodninger paa én gang fra samme agent. Den anden afvises
+  // 6e (runde 2, review 1): to anmodninger paa én gang fra samme agent. Den anden afvises
   //    («already waiting»); den foerste godkendes - og naar den tages tilbage, SLUTTER den.
   ikon.svar = 'langsom';
   const [la, lb] = await Promise.all([
@@ -331,7 +331,7 @@ try {
   check('7 laanet udloeb: move afvist uden at ikonet lukkede', m4.fejl && flyt() === flyt7, m4.tekst.slice(0, 80));
   await vent(200);
   check('7 ...og serveren lukkede selv forbindelsen', ikon.lukketAfServer > lukFoer, `${ikon.lukketAfServer - lukFoer}`);
-  check('7b ...og klienten fik besked om at vaerktoejerne forsvandt (Fable F6)', listeMeldt(S) > meldFoer7, `${listeMeldt(S) - meldFoer7}`);
+  check('7b ...og klienten fik besked om at vaerktoejerne forsvandt (review F6)', listeMeldt(S) > meldFoer7, `${listeMeldt(S) - meldFoer7}`);
 
   // 8. Agenten giver den tilbage selv.
   ikon.laanMs = 60_000;
@@ -348,7 +348,7 @@ try {
   const opt = await S.kald('computer_request_screen', { action: 'request', reason: 'x', minutes: 1 });
   check('9 skaermen er optaget: afvist med den grund', opt.fejl && /another agent has the screen/.test(opt.tekst), opt.tekst.slice(0, 80));
 
-  // 9b (runde 1, Astra 8): en grund over loftet spoerges ikke - den klippes ikke tavst.
+  // 9b (runde 1, review 8): en grund over loftet spoerges ikke - den klippes ikke tavst.
   ikon.svar = 'ja';
   const foer9b = ikon.spurgt.length;
   const lang = await S.kald('computer_request_screen', { action: 'request', reason: 'x'.repeat(4100), minutes: 2 });
@@ -428,7 +428,7 @@ try {
         /"granted":\s*true/.test(r.tekst) && (Date.now() - foerAnden) > 700, `${Date.now() - foerAnden} ms · ${r.tekst.slice(0, 80)}`);
 } finally { K1.srv.kill(); K2.srv.kill(); }
 
-// 14. ⛔ 2/11 (Gustav: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
+// 14. ⛔ 2/11 (ejeren: «fjern det der med, at den skal spoerge om lov til at faa adgang til skaermen. Det skal den bare
 //    goere, blive ved med, indtil den har det»): med CMCP_SCREEN_ASK=0 beder serveren ikonet om laanet UDEN et
 //    spoergsmaal (ask:false), og ikonet giver det straks - stadig én agent ad gangen, og hvert skridt venter stadig,
 //    mens mennesket bruger tastatur eller mus. Uden kontakten maa et «standing»-svar ALDRIG give skaermen: et ikon
@@ -475,7 +475,7 @@ for (const [navn, ekstra, uden] of [['uden kontakten', {}, false], ['tastefejl �
   } finally { A.srv.kill(); }
 }
 
-// 14b (panel R1, Astra P2): med kontakten slaaet til, men et AELDRE ikon der stadig spoerger og svarer «owner» (eller et
+// 14b (panel R1, review P2): med kontakten slaaet til, men et AELDRE ikon der stadig spoerger og svarer «owner» (eller et
 //    menneske der svarer i boksen under spaerringen): laanet gives, og loggen siger at mennesket BLEV spurgt.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-gl-'));
@@ -492,7 +492,7 @@ for (const [navn, ekstra, uden] of [['uden kontakten', {}, false], ['tastefejl �
   } finally { A.srv.kill(); }
 }
 
-// 14d (panel R3, Astra P2): et AELDRE ikon (intet «queued»), kontakten til, ventetiden loeber ud: ingen ved om mennesket
+// 14d (panel R3, review P2): et AELDRE ikon (intet «queued»), kontakten til, ventetiden loeber ud: ingen ved om mennesket
 //    blev spurgt - svaret siger IKKE «ask again», og loggen siger asked:null (ukendt), ikke false.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-gk-'));
@@ -549,7 +549,7 @@ for (const [navn, ekstra, uden] of [['uden kontakten', {}, false], ['tastefejl �
   } finally { try { await kl.close(); } catch {} saet({ idle: { idle: 30 } }); }
 }
 
-// 16b/c (panel R3, Astra): ikonet SIGER hvorfor laanet slutter. «taken-back» i laanets sidste sekunder er stadig et stop
+// 16b/c (panel R3, review): ikonet SIGER hvorfor laanet slutter. «taken-back» i laanets sidste sekunder er stadig et stop
 //    (tidsgaetningen ville misse det); «expired» tidligt er IKKE et stop.
 for (const [navn, grund, efterMs, laanMs, stop] of [['16b taken-back i laanets sidste sekund', 'taken-back', 2600, 3000, true],
                                                      ['16c expired tidligt (fx et ur der sprang)', 'expired', 300, 60_000, false]]) {
@@ -568,7 +568,7 @@ for (const [navn, grund, efterMs, laanMs, stop] of [['16b taken-back i laanets s
   } finally { A.srv.kill(); }
 }
 
-// 16g (panel R4, Astra P1): mennesket tager skaermen, MENS serveren stadig behandler ja'et - stadig et stop.
+// 16g (panel R4, review P1): mennesket tager skaermen, MENS serveren stadig behandler ja'et - stadig et stop.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-tidl-'));
   const ik = await lavIkon(st); ik.svar = 'staaende'; ik.laanMs = 60_000; ik.straksTilbage = true;
@@ -602,7 +602,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
   } finally { A.srv.kill(); }
 }
 
-// 16h2 (panel R5, Astra): en «ended», der ikke er en tekst, taeller ikke - et array kan ikke overskrive et rigtigt stop, og et
+// 16h2 (panel R5, review): en «ended», der ikke er en tekst, taeller ikke - et array kan ikke overskrive et rigtigt stop, og et
 //     objekt uden toString faar ikke serveren til at gaa ned.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-ty-'));
@@ -639,7 +639,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
   } finally { A.srv.kill(); }
 }
 
-// 16i (panel R4, Astra P2): et skridt der venter paa en ANDEN agents programlaas, da mennesket tager skaermen - naar laasens ventetid
+// 16i (panel R4, review P2): et skridt der venter paa en ANDEN agents programlaas, da mennesket tager skaermen - naar laasens ventetid
 //    udloeber, er svaret stoppet, ikke «Try again shortly».
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-pl-'));
@@ -684,7 +684,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
   } finally { A.srv.kill(); }
 }
 
-// 16e (panel R3, Astra): et skridt med `app`, der ventede, da mennesket tog skaermen OG gik ind i programmet - en ANDEN
+// 16e (panel R3, review): et skridt med `app`, der ventede, da mennesket tog skaermen OG gik ind i programmet - en ANDEN
 //    kontrol afviser foerst («the window the person is working in»), men svaret skal stadig vaere stoppet, ikke «Call it again».
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-te-'));
@@ -706,7 +706,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
   } finally { A.srv.kill(); saet({ idle: { idle: 30 } }); }
 }
 
-// 16 (panel R2, Astra): «tag tilbage» skal naa agenten som et STOP - et ventende skridt maa ikke svare «call it again»,
+// 16 (panel R2, review): «tag tilbage» skal naa agenten som et STOP - et ventende skridt maa ikke svare «call it again»,
 //    og en ny anmodning uden spoergsmaal afvises med «stop og sig det i chatten» i to minutter.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-tb-'));
@@ -732,7 +732,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
   } finally { A.srv.kill(); saet({ idle: { idle: 30 } }); }
 }
 
-// 15 (panel R2, Astra): en server der faar SIGTERM midt i et skridt, stopper sine inputhjaelpere foer den gaar - ellers
+// 15 (panel R2, review): en server der faar SIGTERM midt i et skridt, stopper sine inputhjaelpere foer den gaar - ellers
 //    kan den gamle hjaelper skrive videre, mens skaermen allerede er givet til den naeste agent.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-exit-'));
@@ -751,7 +751,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
     void kald;
   } finally { try { X.srv.kill('SIGKILL'); } catch {} saet({ idle: { idle: 30 } }); }
 }
-// 15b (panel R3, Astra P1): den RIGTIGE hjaelper blokerer SIGTERM midt i et traek. Serveren skal saa draebe den (SIGKILL efter
+// 15b (panel R3, review P1): den RIGTIGE hjaelper blokerer SIGTERM midt i et traek. Serveren skal saa draebe den (SIGKILL efter
 //    2 s) og lade en ny hjaelper slippe knappen (release-mouse) - FOER den selv gaar. Attrappen her blokerer SIGTERM ligesom.
 {
   const st = mkdtempSync(join(tmpdir(), 'cmcp-laan-ex2-'));
@@ -781,7 +781,7 @@ for (const [navn, linjer, stop] of [['16h forkert nonce paa «taken-back», saa 
     for (let i = 0; i < 8 && serverLever() && !/shutting down/.test(flag?.tekst || ''); i++) {
       flag = await Promise.race([X.kald('computer_type', { app: 'TextEdit', text: 'proeve' }).then(r => r, e => ({ fejl: true, tekst: String(e) })), vent(500).then(() => ({ tekst: 'intet svar inden 500 ms' }))]);
     }
-    let nySvar = null; X.kald('computer_type', { app: 'TextEdit', text: 'ny skrivning under nedlukningen' }).then(r => { nySvar = r; }, e => { nySvar = { fejl: true, tekst: String(e) }; });   // R4 (Astra P1)
+    let nySvar = null; X.kald('computer_type', { app: 'TextEdit', text: 'ny skrivning under nedlukningen' }).then(r => { nySvar = r; }, e => { nySvar = { fejl: true, tekst: String(e) }; });   // R4 (review P1)
     let nyOptag = null; X.kald('computer_record', { action: 'start' }).then(r => { nyOptag = r; }, e => { nyOptag = { fejl: true, tekst: String(e) }; });   // R5 (Opus F1)
     // R6 (Opus M1/M4 overlevede): en NY laanebegaering afvises ogsaa - men et opslag svarer stadig.
     let nyLaan = null; X.kald('computer_request_screen', { action: 'request', reason: 'another loan', minutes: 1 }).then(r => { nyLaan = r; }, e => { nyLaan = { fejl: true, tekst: String(e) }; });

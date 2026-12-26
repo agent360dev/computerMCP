@@ -60,7 +60,7 @@ async function helper(args) {
     try { return JSON.parse(out.split('\n').pop()); } catch { return { ok: false, error: out || e.message }; }
   }
 }
-// ⛔ 24/9: uden --plan fotograferede denne Gustavs Chrome-vinduer naar et program
+// ⛔ 24/9: uden --plan fotograferede denne ejerens Chrome-vinduer naar et program
 //    viste sig at have et vindue alligevel. Fejlvejen afgoeres foer optagelsen, saa
 //    --plan maaler den samme; en optagelse sker aldrig.
 const shot = bundle => helper(['screenshot', '--plan', '--app', bundle, '--out', join(tmpdir(), 'cmcp-err.png')]);

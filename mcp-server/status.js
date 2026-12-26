@@ -1,6 +1,6 @@
 // Hvad goer agenten LIGE NU? Til menulinje-ikonet.
 //
-// Tilfoejet 22/9 efter Gustavs oenske: et ikon der viser at computer-mcp koerer,
+// Tilfoejet 22/9 efter ejerens oenske: et ikon der viser at computer-mcp koerer,
 // en rullemenu hvor man vaelger hvilken agent, og live-tekst med hvad den goer.
 //
 // Hver server skriver EEN fil: sessions/<session>.json. Ikonet laeser mappen.

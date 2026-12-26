@@ -159,7 +159,12 @@ def kataloger(vt, udgivet=None):
     for navn, url in KATALOGER:
         tekst, fejl = hent(url)
         if tekst is None:
-            ud.append({"katalog": navn, "staar_der": None, "fejl": fejl, "usandt": []})
+            # 24/11: et katalog, der svarer 404 paa VORES side, har maalt «vi staar der ikke» (mcp.so har aldrig optaget
+            # os) - det er et svar, ikke et udfald. Kun praecis HTTP 404 taeller saadan; timeout, 5xx og alt andet er
+            # stadig ukendt (None), saa et netudfald aldrig laeses som «ikke optaget».
+            ikke_der = bool(re.match(r"HTTPError: HTTP Error 404\b", fejl or ""))
+            ud.append({"katalog": navn, "staar_der": False if ikke_der else None,
+                       "fejl": "svarer 404: ikke optaget" if ikke_der else fejl, "usandt": []})
             continue
         staar = bool(re.search(r"computer-?mcp", tekst, re.I) and re.search(r"agent360", tekst, re.I))
         ud.append({"katalog": navn, "staar_der": staar, "fejl": None,

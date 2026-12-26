@@ -1,4 +1,40 @@
+# Computer MCP is open source (MIT). Every crawler is welcome, search and AI answer engines included.
+# A plain-text summary for language models is at https://computermcp.dev/llms.txt
+
 User-agent: *
+Allow: /
+
+# OpenAI
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Google
+User-agent: Google-Extended
+Allow: /
+
+# Apple
+User-agent: Applebot-Extended
+Allow: /
+
+# Microsoft
+User-agent: Bingbot
 Allow: /
 
 Sitemap: https://computermcp.dev/sitemap.xml

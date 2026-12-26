@@ -1,9 +1,9 @@
 // USYNLIGE NAVNE: «WhatsApp» skal finde «‎WhatsApp» - i porten OG i leveringen,
 // og de to skal ALTID vaelge det samme program.
 //
-// ⛔ 9/10 (F1 paa Gustavs Mac): WhatsApp ligger som /Applications/‎WhatsApp.app og
+// ⛔ 9/10 (F1 paa ejerens Mac): WhatsApp ligger som /Applications/‎WhatsApp.app og
 //    hedder «‎WhatsApp» naar den koerer. `app: "WhatsApp"` blev «ukendt maal».
-// ⛔ R16 (Astra + Opus, MAALT): foerste rettelse brugte Swifts egne regler (trim med
+// ⛔ R16 (review + Opus, MAALT): foerste rettelse brugte Swifts egne regler (trim med
 //    U+0085/U+200B, smaa bogstaver paa hele strengen, kanonisk ==), saa porten og
 //    hjaelperen kunne vaelge forskellige programmer - «Computer MCP\u0085» var ukendt
 //    for porten og menulinje-ikonet for hjaelperen. Proeven er derfor tre ting:
@@ -40,7 +40,7 @@ const NAVNE = [
   [[`Whats${ZWSP}App`], 'whatsapp', 0, 'usynligt tegn inde i navnet'],
   [['Notes', 'Noter'], 'Note', null, 'et forkortet navn finder intet'],
   [['Computer MCP'], `Computer MCP${NEL}`, null, 'U+0085 i kanten fjernes ikke (Opus R16)'],
-  [[`${ZWSP}Passwords`, 'Passwords'], `${ZWSP}Passwords`, 0, 'U+200B i kanten fjernes ikke (Astra R16)'],
+  [[`${ZWSP}Passwords`, 'Passwords'], `${ZWSP}Passwords`, 0, 'U+200B i kanten fjernes ikke (review R16)'],
   [[`${NEL}Notes`, 'Notes'], `${NEL}Notes`, 0, 'U+0085 foran: det praecise navn'],
   [[`${BOM}Notes`, 'Notes'], `${BOM}Notes`, 1, 'U+FEFF i kanten fjernes (som JS trim)'],
   [['ος', 'οσ'], 'ΟΣ', 1, 'smaa bogstaver tegn for tegn (ingen graesk slut-sigma)'],
@@ -52,10 +52,10 @@ const VIS = { ids: ['com.apple.SafariPlatformSupport.Helper', 'com.apple.SafariP
               navne: ['Autoudfyld (Agent360 IDE)', 'Autoudfyld (Google Chrome)', 'Google Chrome', 'Google Chrome'] };
 // A2 · koerende programmer med id: [ids, navne, ønske, forventet, hvad]
 const APPS = [
-  [['dk.SAFE', 'com.apple.Passwords'], ['Harmless', 'dk.safe'], 'dk.safe', 0, 'bundle-id uden hensyn til store/smaa bogstaver foer navne (Astra R16)'],
+  [['dk.SAFE', 'com.apple.Passwords'], ['Harmless', 'dk.safe'], 'dk.safe', 0, 'bundle-id uden hensyn til store/smaa bogstaver foer navne (review R16)'],
   [['com.x.App', 'com.x.app'], ['A', 'B'], 'com.x.app', 1, 'et praecist bundle-id vinder over ét der kun passer uden store/smaa'],
   [[null, 'dk.y'], ['Y', 'Z'], 'Y', 0, 'et program uden id findes paa navnet'],
-  [['net.whatsapp.WhatsApp', 'com.apple.finder'], [`${LRM}WhatsApp`, 'Finder'], 'WhatsApp', 0, 'Gustavs Mac'],
+  [['net.whatsapp.WhatsApp', 'com.apple.finder'], [`${LRM}WhatsApp`, 'Finder'], 'WhatsApp', 0, 'ejerens Mac'],
   [['dk.a'], ['A'], ` dk.a${BOM}`, 0, 'id med kanter'],
   [['dk.a', 'dk.b'], [`${LRM}X`, `X${RLM}`], 'X', null, 'tvetydigt navn'],
   // R18 (Opus, maalt live 9/10): visningstjenester - samme id, hvert sit navn. Leveringen gaar til
@@ -63,7 +63,7 @@ const APPS = [
   [VIS.ids, VIS.navne, 'Autoudfyld (Google Chrome)', null, 'en visningstjeneste: id delt med et andet navn - afvist'],
   [VIS.ids, VIS.navne, 'Autoudfyld (Agent360 IDE)', null, 'ogsaa den anden visningstjeneste'],
   [VIS.ids, VIS.navne, 'Google Chrome', 2, 'to processer med samme id OG samme navn: den foerste, som foer'],
-  // R19 (Opus): ruten UDEN det usynlige tegn - navnet findes saadan paa Gustavs Mac (maalt)
+  // R19 (Opus): ruten UDEN det usynlige tegn - navnet findes saadan paa ejerens Mac (maalt)
   [['com.apple.ThemeWidgetControlViewService', 'com.apple.ThemeWidgetControlViewService'],
    ['ThemeWidgetControlViewService (Finder)', `${LRM}ThemeWidgetControlViewService (WhatsApp)`],
    'ThemeWidgetControlViewService (WhatsApp)', null, 'en visningstjeneste fundet uden sit usynlige tegn: stadig afvist'],
@@ -205,11 +205,11 @@ const kilder = readdirSync(KILDE).filter(f => f.endsWith('.swift'));
 const src = Object.fromEntries(kilder.map(f => [f, readFileSync(join(KILDE, f), 'utf8')]));
 const ax = src['Accessibility.swift'], mainSwift = src['main.swift'];
 check('6a AX.app er opslaget og intet andet', /static func app\(bundleId: String\) -> NSRunningApplication\? \{ appOpslag\(bundleId\)\.app \}/.test(ax));
-check('6a2 opslaget vaelger med Navne.vaelgApp og returnerer netop det valgte - intet foer det (R17, Astra A17)',
+check('6a2 opslaget vaelger med Navne.vaelgApp og returnerer netop det valgte - intet foer det (R17, review A17)',
   /static func appOpslag\(_ hvad: String\) -> \(app: NSRunningApplication\?, tvetydig: Bool\) \{\n\s+let alle = allApps\(\)\n\s+\/\/[^\n]*\n\s+if kunPraecistId \{ return \(alle\.first \{ \$0\.bundleIdentifier == hvad \}, false\) \}\n\s+\/\/[^\n]*\n\s+if hvad\.hasPrefix\("pid:"\) \{ return \(alle\.first \{ Navne\.id\(bundleId: \$0\.bundleIdentifier, pid: \$0\.processIdentifier\) == hvad \}, false\) \}\n\s+switch Navne\.vaelgApp\(ids: alle\.map \{ \$0\.bundleIdentifier \}, navne: alle\.map \{ \$0\.localizedName \}, want: hvad\) \{\n\s+case \.fundet\(let i\): return \(alle\[i\], false\)\n\s+case \.tvetydig: return \(nil, true\)\n\s+case \.intet: return \(nil, false\)/.test(ax));
-check('6b programmer paa disken: praecist filnavn, ellers Navne.vaelg over HELE listen og netop det valgte (R17, Astra A18)',
+check('6b programmer paa disken: praecist filnavn, ellers Navne.vaelg over HELE listen og netop det valgte (R17, review A18)',
   /if FileManager\.default\.fileExists\(atPath: k\.path\) \{ return k \}\n\s+\}\n(\s+\/\/[^\n]*\n)*\s+var fund: \[URL\] = \[\]\n\s+for m in mapper \{\n\s+for f in \(try\? FileManager\.default\.contentsOfDirectory\(atPath: m\)\) \?\? \[\] where f\.hasSuffix\("\.app"\) \{\n\s+fund\.append\(URL\(fileURLWithPath: m\)\.appendingPathComponent\(f\)\)\n\s+\}\n\s+\}\n\s+/.test(ax) && /guard case \.fundet\(let i\) = Navne\.vaelg\(fund\.map \{ \$0\.deletingPathExtension\(\)\.lastPathComponent \}, hvad\) else \{ return nil \}\n\s+return fund\[i\]/.test(ax));
-check('6h et bundet maal holder hele vejen gennem hjaelperen: kun praecist id, ingen disk (R18, Astra)',
+check('6h et bundet maal holder hele vejen gennem hjaelperen: kun praecist id, ingen disk (R18, review)',
   /^AX\.kunPraecistId = oversatArgv\.bundet\nlet args = Args\(oversatArgv\.argv\)/m.test(mainSwift)
   && /if kunPraecistId \{ return \(alle\.first \{ \$0\.bundleIdentifier == hvad \}, false\) \}/.test(ax)
   && /if o\.tvetydig \|\| kunPraecistId \{ return \(nil, false\) \}/.test(ax)
@@ -234,7 +234,7 @@ check('6g alle filtre sammenligner gennem AX.passer, og opslaget kender pid:',
   && /slaaOp: \{ AX\.app\(bundleId: \$0\)\.map \{ Navne\.id\(bundleId: \$0\.bundleIdentifier, pid: \$0\.processIdentifier\) \} \}/.test(mainSwift));
 check('6f leveringen (modtager) bruger kun opslaget', /guard let app = AX\.app\(bundleId: navn\) else \{/.test(mainSwift));
 
-// 7-8 · gennem serverens rigtige opslag, med en attrap der svarer som Gustavs Mac
+// 7-8 · gennem serverens rigtige opslag, med en attrap der svarer som ejerens Mac
 const h = lavFalskHjaelper('cmcp-usynlige');
 process.env.CMCP_HELPER = h.sti;
 const { resolveBundleId, resolveApp } = await import(join(ROOT, 'mcp-server', 'helper.js'));

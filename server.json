@@ -1,26 +1,26 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.agent360dev/computer-mcp",
-  "title": "Agent360 Computer MCP",
+  "title": "Computer MCP",
   "description": "macOS computer use you can leave running: it stays behind your window and never touches passwords.",
   "repository": {
     "url": "https://github.com/agent360dev/computerMCP",
     "source": "github"
   },
-  "version": "0.4.1",
+  "version": "0.5.0",
   "websiteUrl": "https://computermcp.dev",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@agent360/computer-mcp",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "CMCP_MODE",
-          "description": "readonly | ask | allow (default)",
+          "description": "readonly | ask | allow (default). Any other value runs readonly.",
           "isRequired": false,
           "isSecret": false,
           "format": "string"

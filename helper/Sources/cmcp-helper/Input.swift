@@ -21,7 +21,7 @@ enum Input {
     ///    i stedet for at blive paastaaet.
     /// B19 (20/10): ALLE haendelser hjaelperen sender, gaar herigennem - ogsaa Escape i menunettet og
     /// rullemenu-valget, Cmd+V i paste og ctrl+pil i Space-skift - saa proevekrogen ser dem alle.
-    /// ⚠️ GRAENSE (R59 Astra + Opus): krogen daekker HAENDELSER, ikke tilgaengeligheds-laget. `type --app` uden
+    /// ⚠️ GRAENSE (R59 review + Opus): krogen daekker HAENDELSER, ikke tilgaengeligheds-laget. `type --app` uden
     /// `--keystrokes` (AX.indsaetIFokus), press, set-value og aktivering skriver direkte gennem AX, og paste
     /// aendrer udklipsholderen foer Cmd+V. En proeve med krogen maa derfor kun bruge drag/click/key/type
     /// med --keystrokes mod et rigtigt program.
@@ -31,7 +31,7 @@ enum Input {
         // saa en proeve kan stoppe et traek midt i uden at roere skaermen. Med den sat sendes ALDRIG noget, og den
         // skriver kun haendelsestype + pid i en fil i en midlertidig mappe (R49).
         if let fil = attrapFil {
-            // R49 (Astra, MAALT): krogen fulgte et symbolsk link og skrev i en hvilken som helst fil. Nu kun i
+            // R49 (review, MAALT): krogen fulgte et symbolsk link og skrev i en hvilken som helst fil. Nu kun i
             // systemets midlertidige mappe, aldrig gennem et link, og kun haendelsestype + pid.
             if attrapStiTilladt(fil) {
                 let linje = "\(event.type.rawValue) \(tilPid ?? 0)\n"
@@ -50,13 +50,13 @@ enum Input {
         if let t = ProcessInfo.processInfo.environment["TMPDIR"] { roedder.append(URL(fileURLWithPath: t).resolvingSymlinksInPath().path) }
         return roedder.contains { mappe == $0 || mappe.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/") }
     }
-    /// R49 (Astra): et sikkerhedsnet, naar serveren MAATTE draebe et traek med SIGKILL (hjaelperen stod
+    /// R49 (review): et sikkerhedsnet, naar serveren MAATTE draebe et traek med SIGKILL (hjaelperen stod
     /// stille i over 2 s og kunne ikke selv slippe): en ny hjaelper slipper venstre knap, hvor markoeren er.
     /// Et slip uden et tryk foer er harmloest for programmerne.
     @discardableResult
     static func slipVenstreKnap(start: CGPoint?) -> Bool {
         // R50 (Opus N3) + R51 (Opus M1): kun naar knappen ER nede i sessionen. Om macOS taeller vores egne tryk
-        // uden kilde som «fysiske» (hidSystemState), kan ikke maales uden at trykke paa Gustavs skaerm - saa den
+        // uden kilde som «fysiske» (hidSystemState), kan ikke maales uden at trykke paa ejerens skaerm - saa den
         // betingelse er fjernet: en knap der haenger for hele Mac'en er vaerre end at slippe et traek mennesket
         // selv er midt i, netop naar en hjaelper har staaet stille i 2 s (kendt graense, CHANGELOG).
         // Med proevekrogen kendes tilstanden ikke - intet blev trykket for alvor - saa der slippes altid.
@@ -246,7 +246,7 @@ enum Input {
 
     /// Returnerer hvor mange tegn der blev sendt.
     ///
-    /// ⛔ ASTRA runde 2 (25/9): uden modtager gaar hvert tegn i den globale stroem.
+    /// ⛔ REVIEW runde 2 (25/9): uden modtager gaar hvert tegn i den globale stroem.
     ///    Porten genmaaler det forreste program lige foer - men ved `cps: 1` tager
     ///    en tekst minutter, og skifter mennesket program imens, faar det nye
     ///    program resten. Nu kontrolleres modtageren foer hvert tegn; har den

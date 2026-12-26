@@ -16,12 +16,14 @@ import { spawn } from 'node:child_process';
 import { lavFalskSpoerger, lavFalskHjaelper } from './falsk-hjaelper.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 // S1b: skridt venter selv paa mennesket (standard 40 s); proeven bruger en kort ventetid.
 process.env.CMCP_WAIT_SEK = process.env.CMCP_WAIT_SEK || '1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // ⛔ 24/9 (begge konsulenter, runde 2): proeven sendte nul-rul, escape og cmd+q
-//    ind i Finder - Gustavs program. Den maaler PORTEN, saa handlinger naar nu
+//    ind i Finder - ejerens program. Den maaler PORTEN, saa handlinger naar nu
 //    aldrig Mac'en: opslag gaar til den aegte hjaelper, handlinger sluges og noteres.
 const VAGT = lavFalskHjaelper('cmcp-baggrund-attrap');
 // ⛔ 7/10 (panel R6-R8, H): programlisten kom fra menneskets RIGTIGE skaerm. Stod
@@ -240,7 +242,7 @@ try {
 
   // 9. ⛔ OEJNENE, ombygget 22/9. Standard-dybden 12 stoppede over indholdet
   //    (Electron har teksten paa dybde 22-26), og svaret var indrykket JSON,
-  //    fjorten gange stoerre end samme indhold som tekst. Maalt paa Gustavs
+  //    fjorten gange stoerre end samme indhold som tekst. Maalt paa ejerens
   //    IDE: 9 stykker tekst foer, 798 efter, 29.803 tegn.
   const insp = await rpc('tools/call', { name: 'computer_inspect', arguments: { app: 'Finder' } });
   const ti = insp.result?.content?.[0]?.text || '';

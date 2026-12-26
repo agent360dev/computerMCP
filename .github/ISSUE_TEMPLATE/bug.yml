@@ -6,9 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
+        Thank you for reporting it - a bug report is one of the most useful things you can give this project.
+
         Nothing is sent from your Mac on its own. Paste only what you are happy to share:
         the audit log hashes typed text and never stores what was on screen, but app names
         and window titles are in it.
+
+        Missing something rather than broken? Use the [feature request form](https://github.com/agent360dev/computerMCP/issues/new?template=idea.yml).
   - type: textarea
     id: what
     attributes:
@@ -26,6 +30,11 @@ body:
     attributes:
       label: Anything it wrote with computer_learning
       description: "~/.local/state/computer-mcp/learnings.jsonl - numbers and email addresses are already masked."
+  - type: input
+    id: flagged
+    attributes:
+      label: Which check or warning pointed at it, if any
+      description: "An error message, a refusal reason or a warning - copied as it was shown."
   - type: input
     id: versions
     attributes:

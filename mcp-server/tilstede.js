@@ -8,7 +8,7 @@
 //
 //    Hvert spoergsmaal faar derfor i loggen:
 //    - idle_at_ask / idle_at_end: sekunder siden sidste tastatur/mus (hjaelperens
-//      `idle`), eller «unreadable». ⛔ Astra R9: inputaktivitet, IKKE bevis paa at
+//      `idle`), eller «unreadable». ⛔ review R9: inputaktivitet, IKKE bevis paa at
 //      et menneske var til stede.
 //    - server: denne servers version. icon: version af det ikon der KOERER (ikke det
 //      medsendte - de kan vaere forskellige). box: om boksen er slaaet til.
@@ -43,7 +43,7 @@ export async function ikonTilstand() {
   // Aldrig sat = standard = boksen er til (main.swift: `boks-fra` er false som standard).
   const fra = await koer('/usr/bin/defaults', ['read', STATUS_IKON_ID, 'boks-fra']);
   const box = fra === '1' ? 'off' : 'on';
-  // ⛔ 7/10 (Astra R10): her stod det FOERSTE cmcp-status i proceslisten, og versionen
+  // ⛔ 7/10 (review R10): her stod det FOERSTE cmcp-status i proceslisten, og versionen
   //    blev laest fra filen paa disken. Var ikonet skiftet ud uden genstart, sagde maalingen
   //    den nye version om den gamle proces. Nu: det ikon der ejer DENNE tilstandsmappe (dets
   //    status.pid - samme ikon som fik spoergsmaalet), og er versionsfilen aendret efter at

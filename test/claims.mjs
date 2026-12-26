@@ -71,14 +71,14 @@ function client(env) {
 // ⛔ MAALT 19/9: denne fil viser SYV aegte macOS-dialoger pr. koersel, og
 //    failclosed viser en ottende. De er der med vilje - en dialog der ikke kan
 //    ses, beviser ingenting om at en ubesvaret dialog bliver til et afslag.
-//    Men jeg koerte suiten omkring ti gange paa en dag, og Gustav fik dermed
+//    Men jeg koerte suiten omkring ti gange paa en dag, og ejeren fik dermed
 //    omkring firs afbrydelser paa en maskine hvor produktets loefte er at det
 //    IKKE tager skaermen.
 //
 //    CMCP_QUIET=1 springer dem over - og de rapporteres som SPRUNGET OVER,
 //    ikke som bestaaet. Et flag der gjorde stoejen vaek ved at lade som om
 //    noget var maalt, ville vaere vaerre end stoejen.
-// ⛔ VENDT OM 19/9, efter at have afbrudt Gustav fem gange paa een dag.
+// ⛔ VENDT OM 19/9, efter at have afbrudt the owner fem gange paa een dag.
 //    Foerst laa flaget i run-all.sh - men jeg koerte filen DIREKTE mens jeg
 //    byggede nye vagter, saa flaget blev aldrig laest. "Husk flaget" fejlede
 //    to gange. Et sikkerhedsvalg der afhaenger af at nogen husker noget, er
@@ -91,8 +91,8 @@ function client(env) {
 //       NAEGTER at udgive uden CMCP_DIALOGS=1. Saa kan samtykke-porten ikke
 //       vaere ubevist naar noget gaar ud, uanset hvor tit jeg glemmer flaget.
 import { lavFalskSpoerger, FREMMED_MASKINE, OPTAG_GRUND, lavFalskHjaelper as lavStandardAttrap, lavVagtHjaelper } from './falsk-hjaelper.mjs';
-// ⛔ 24/9 (Fable, runde 2): 13 klienter koerte mod den AEGTE hjaelper, og paastand
-//    1b flyttede Gustavs rigtige markoer til (900,500) ved hver koersel. Nu gaar
+// ⛔ 24/9 (review, runde 2): 13 klienter koerte mod den AEGTE hjaelper, og paastand
+//    1b flyttede ejerens rigtige markoer til (900,500) ved hver koersel. Nu gaar
 //    OPSLAG til den aegte hjaelper (svarene er sande), HANDLINGER sluges og noteres.
 //    En proeve der skal levere noget i sit EGET proeveprogram, vaelger den aegte
 //    hjaelper udtrykkeligt med CMCP_HELPER.
@@ -117,7 +117,7 @@ const skip = (l, why) => { console.log(`SPR. ${l} - ${why}`); skips.push(l); };
 // Testes i allow-tilstand, hvor INTET andet spoerger. Sker handlingen alligevel,
 // er saetningen paa forsiden usand.
 {
-  // ⛔ 25/9: 1b slog punktets ejer op paa Gustavs RIGTIGE skaerm (900,500) - der
+  // ⛔ 25/9: 1b slog punktets ejer op paa ejerens RIGTIGE skaerm (900,500) - der
   //    laa hans IDE, som spoerger én gang pr. session, og 1b sprang over. Proeven
   //    maalte hans skrivebord, ikke porten. Nu en fast verden: Finder forrest og
   //    under punktet, Terminal koerende bagved. Intet sendes til Mac'en.
@@ -544,7 +544,7 @@ esac
 // ---------------------------------------------------------------- paastand 9
 // `computer_ask_user` maa ALDRIG kunne baere en hemmelighed tilbage.
 //
-// Panelet 19/9 (Fable + sikkerhedsgennemgangen) landede uafhaengigt paa samme
+// Panelet 19/9 (review + sikkerhedsgennemgangen) landede uafhaengigt paa samme
 // udgave: dialogen returnerer kun en boolean, mennesket taster selv.
 // Soesterproduktets `browser_ask_user` har et `type: password`-felt og sender
 // vaerdien til modellen. Det er ikke en praecedens vi foelger.
@@ -663,10 +663,10 @@ esac
 {
   const pol = await import(join(ROOT, 'mcp-server', 'policy.js') + '?m11');
 
-  // Heuristikken paa aegte stier fra Gustavs egen Chrome, paa dansk - som
+  // Heuristikken paa aegte stier fra ejerens egen Chrome, paa dansk - som
   // menulinjen faktisk er. En regel bygget paa engelske ord alene ville have
   // sluppet hver eneste af dem igennem.
-  // 1/10 (konsulent-panelet): «Slut Skak» og «Luk» slap igennem paa Gustavs Mac.
+  // 1/10 (konsulent-panelet): «Slut Skak» og «Luk» slap igennem paa ejerens Mac.
   const farlige = ['Chrome > Slet browserdata…', 'Chrome > Afslut Google Chrome',
                    'Finder > Tøm papirkurv', 'History > Clear browsing data',
                    'Skak > Slut Skak', 'Arkiv > Luk', 'Vis > Slut proces'];
@@ -864,7 +864,7 @@ esac
   const { tmpdir: td17 } = await import('os');
   const dir17 = mk17(join(td17(), 'cmcp-usloeret-'));
   // ⛔ 24/9: 17 og 17b handler om PORTEN, ikke om optagelsen. De koerte mod den
-  //    aegte hjaelper og fotograferede Gustavs skaerm i 1400 px. Nu en attrap der
+  //    aegte hjaelper og fotograferede ejerens skaerm i 1400 px. Nu en attrap der
   //    leverer et 1x1-billede, saa det samme spoergsmaal besvares uden en optagelse.
   const stub17 = join(dir17, 'stub.sh');
   fs17.writeFileSync(stub17, `#!/bin/sh
@@ -987,7 +987,7 @@ esac
   const log19 = fs19.existsSync(f19) ? fs19.readFileSync(f19, 'utf8') : '';
   // ⛔ SKYLDIGT MUTATIONSBEVIS: at fjerne readonly-tjekket ville faa serveren
   //    til at naa osascript og vise en RIGTIG dialog paa menneskets skaerm.
-  //    Gustav har bedt fire gange om at det stopper, saa beviset er ikke koert.
+  //    Ejeren har bedt fire gange om at det stopper, saa beviset er ikke koert.
   //    Det skal koeres SAMMEN med dialog-suiten, den ene gang han siger ja:
   //      1) byt `currentMode() === 'readonly'` ud med `=== 'allow'` i index.js
   //      2) denne proeve skal blive ROED
@@ -1081,7 +1081,7 @@ esac
 //
 // ⛔ Hvad der IKKE kan proeves her, sagt hoejt: om traekket faktisk virker i et
 //    program. Et traek kraever en modtager, og en modtager kraever at markoeren
-//    bevaeger sig paa menneskets skaerm. Gustav har bedt fire gange om at
+//    bevaeger sig paa menneskets skaerm. Ejeren har bedt fire gange om at
 //    proeverne holder sig fra skaermen, saa den halvdel er UMAALT - og
 //    vaerktoejet siger det selv i sit svar: det rapporterer at traekket er
 //    SENDT, aldrig at det blev taget imod.
@@ -1127,7 +1127,7 @@ esac
   //    saa den kan naa det den paastaar at maale.
   //
   // ⛔ 7/10: samme klasse en gang til. Punktet (11,22) blev slaaet op paa
-  //    menneskets RIGTIGE skaerm gennem den aegte hjaelper. Paa Gustavs Mac ligger
+  //    menneskets RIGTIGE skaerm gennem den aegte hjaelper. Paa ejerens Mac ligger
   //    det i menulinjen, genmaalingen lige foer handlingen kunne ikke bekraefte et
   //    vindue, og kaldet blev med rette afvist - saa 22c faldt uden at maale
   //    argumenterne. Et fast svar paa `at` goer udfaldet uafhaengigt af skaermen.
@@ -1143,7 +1143,7 @@ esac
   await new Promise(r => setTimeout(r, 300));
   const kald = h22.kald().filter(k => k.argv[0] === 'drag').pop();
   const a = kald ? kald.argv.join(' ') : '';
-  // R6 (Astra): hele argv-elementer, ikke regex - `/--steps 7/` accepterede ogsaa 70.
+  // R6 (review): hele argv-elementer, ikke regex - `/--steps 7/` accepterede ogsaa 70.
   const flag = (n) => { const i = kald ? kald.argv.indexOf(n) : -1; return i >= 0 ? kald.argv[i + 1] : undefined; };
   const rigtigt = flag('--from-x') === '11' && flag('--from-y') === '22'
                && flag('--to-x') === '33' && flag('--to-y') === '44'
@@ -1260,7 +1260,7 @@ esac
 //    praecis hvad et menneske goer - derfor er rulning, taster og skrivning
 //    undtaget, og derfor maales det her.
 {
-  // ⛔ 25/9: klikket paa (400,400) fik sin ejer slaaet op paa Gustavs RIGTIGE skaerm.
+  // ⛔ 25/9: klikket paa (400,400) fik sin ejer slaaet op paa ejerens RIGTIGE skaerm.
   //    Laa hans IDE der (spoerger én gang pr. session), blev hvert klik en dialog
   //    i stedet for et klik, og sloejfe-vaernet blev aldrig maalt - 25 var roed
   //    af hans skrivebord, ikke af koden. Nu en fast verden: Finder forrest og under.
@@ -1439,6 +1439,11 @@ esac
     'startet', 'ukendt', 'praecis', 'sloer', 'tastetryk', 'graense', 'svarede',
     'nej', 'annuller', 'faerdig', 'tilladt'];
 
+  // The internal reason codes of the click question used to be Danish ('ulaest', 'adgangskode', 'navnloes', 'farligt-navn'), now
+  // 'unread', 'password-page', 'nameless', 'risky-name'. Only 'adgangskode' sat on the stem list above; the other three slipped past
+  // it (and the kebab-identifier exemption below let 'farligt-navn' through). Put back as a string, any of the four turns this red.
+  const GAMLE_KODER = ['ulaest', 'adgangskode', 'navnloes', 'farligt-navn'];
+
   // ⛔ 23/9: listen var haandholdt, og de fire nyeste server-filer stod ikke
   //    paa den. En dansk saetning i godkend.js eller status.js - som begge
   //    skriver tekst mennesket LAESER i ikonet - ville vagten aldrig se.
@@ -1459,7 +1464,11 @@ esac
       // 7/11 (dialogproeven paa 0.4.1, MAALT): `vaultNavne` i Accessibility.swift er SOEGEORD, der genkender en dansk
       //    adgangskode-side paa dens titel («adgangskodeadministrator», «adgangskoder») - de matches, de vises aldrig.
       //    Kun netop den liste undtages, fra erklaeringen til dens «]»; en dansk streng foer eller efter den er stadig roed.
-      if (/^static let vaultNavne = \[/.test(t)) iVaultListe = true;
+      // 25/11 (kernens proevesaet paa 0.4.2, MAALT: 12 strenge): `FARLIGE_HELE_ORD` og `HELE_NAVNE` i policy.js er det samme -
+      //    macOS' egne knap- og menutitler paa dansk og tysk («Gem ikke», «Tilbage til gemt»), som kun bygger to regexer
+      //    (HELE_ORD_RE, HELT_NAVN_RE) og aldrig vises. Kun de to lister i netop den fil, med samme regel som vaultNavne.
+      if (/^static let vaultNavne = \[/.test(t)
+          || (fil === 'mcp-server/policy.js' && /^const (FARLIGE_HELE_ORD|HELE_NAVNE) = \[/.test(t))) iVaultListe = true;
       if (iVaultListe) {
         // R25 (Opus, MAALT): listen lukkes ved FOERSTE «]». Staar der noget efter den (en kommentar, .map, + x, ; …), laeses
         //    linjen som alle andre (og bliver roed paa listens egne ord) - ellers blev resten af filen aldrig laest.
@@ -1476,13 +1485,14 @@ esac
       if (/^(import|export)\b.*\bfrom\b/.test(t) || /\brequire\(/.test(t)) return;
       for (const str of strengeI(l)) {
         if (str.length < 6) continue;
+        const gammelKode = GAMLE_KODER.includes(str.trim());
         // Et FILNAVN er ikke tekst nogen laeser i et svar. Husets egne filer
         // hedder programlaas.js, godkend.js, sloejfe.jsonl - med vilje.
         if (/^[\w.\-\/]+\.(js|mjs|jsonl|json|sock|pid|lock|tmp|swift|app|png|sh|md)$/.test(str.trim())) continue;
         // 7/10: en enkelt kebab-identifikator (en indstillingsnoegle som `boks-fra`, en
         //    fejlkode som `press-failed`) er en maskin-noegle, ikke en saetning et menneske
         //    laeser. Kalibreret: en dansk SAETNING fanges stadig (har mellemrum).
-        if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(str.trim())) continue;
+        if (!gammelKode && /^[a-z0-9]+(-[a-z0-9]+)+$/.test(str.trim())) continue;
         // Interpolationer er VARIABELNAVNE, ikke tekst mennesket laeser.
         //
         // Foerste udgave brugte [^)]* til Swifts interpolation - og det stopper
@@ -1509,13 +1519,13 @@ esac
         // ⛔ 25/9: «Skiftede til X.» og «...er slaaet FRA paa denne maskine» slap
         //    igennem - ingen æøå, ingen stamme paa listen. En liste over ORD er
         //    altid ufuldstaendig; danske SMAAORD som hele ord er et andet lag.
-        if (/[æøå]/.test(lav) || STAMMER.some(o => lav.includes(o))
+        if (gammelKode || /[æøå]/.test(lav) || STAMMER.some(o => lav.includes(o))
             || /\b(til|og|paa|ikke|denne|dette|det|som|fra|med|skiftede|slaaet|genvej|maskine|kunne|blev|eller)\b/.test(lav)) {
           syndere.push(`${fil.split('/').pop()}:${i + 1}: ${str.slice(0, 44)}`);
         }
       }
     });
-    if (iVaultListe) syndere.push(`${fil.split('/').pop()}: vaultNavne lukkes aldrig - resten af filen blev ikke laest`);
+    if (iVaultListe) syndere.push(`${fil.split('/').pop()}: en undtaget ordliste lukkes aldrig - resten af filen blev ikke laest`);
   }
   check('27. intet mennesket kan laese er paa dansk', syndere.length === 0,
         syndere.length ? `${syndere.length} strenge, fx: ` + syndere.slice(0, 2).join(' | ')
@@ -1526,7 +1536,7 @@ esac
 // Naar der er brug for et menneske, skal det kunne SES - og koeen maa ikke
 // kunne bruges til at give lov.
 //
-// ⛔ Gustav, 20/9: naar produktet aldrig maa tage skaermen, kan det heller ikke
+// ⛔ ejeren, 20/9: naar produktet aldrig maa tage skaermen, kan det heller ikke
 //    banke paa. En handling der ville kraeve en dialog, AFVISES - og
 //    forklaringen gaar til modellen, som skal sige det i chatten. Det virker
 //    kun hvis nogen laeser praecis den chat.
@@ -1687,7 +1697,7 @@ esac
   // Loeftet er at hemmeligheden ikke staar i loggen - ikke hvilken form sloeringen har.
   // (Et ukendt NOEGLENAVN bliver selv et fingeraftryk siden 25/9, saa `ud[k]` findes ikke altid.)
   const sloeret = (k, v) => !JSON.stringify(sa36({ [k]: v })).includes(HEM36);
-  // ⛔ FABLE 25/9, MAALT: `{action: ['HEMMELIG']}` stod ORDRET i loggen - en liste
+  // ⛔ REVIEW 25/9, MAALT: `{action: ['HEMMELIG']}` stod ORDRET i loggen - en liste
   //    under en struktur-noegle sprang formkravet over. Skemaet afviser listen,
   //    men afvisningen logger argumenterne FOERST. Og noeglerne her var en
   //    haandskreven liste paa syv, der manglede `action`. Nu laeses de fra koden.
@@ -1734,6 +1744,36 @@ esac
     'thirty-three','thirty-four','thirty-five','thirty-six','thirty-seven','thirty-eight',
     'thirty-nine','forty'];
 
+  // ⛔ 22/12 (SENERE 31 + 44 + 45): best-macos-mcp-servers navngiver ANDRE produkters tal («10 tools», «5 tools»), og de maa ikke
+  //    laeses som vores. sync-tal.py (8a24189) lader dem staa mellem `<!-- andres-tal -->` ... `<!-- /andres-tal -->`; her tages de
+  //    samme regioner ud foer tallene taelles. Men en region er et hul, hvis hvem som helst kan skjule sit EGET tal i den, saa en
+  //    region tages KUN ud, naar (1) det element den staar i (raekken, listepunktet, afsnittet, <details> eller <script>) nævner
+  //    et ANDET produkt - navnene er taget fra sidens egen tabel (<th scope="row">) - og (2) hverken regionen selv eller
+  //    det element den staar i nævner os (22/12, reviewet: «Computer MCP 0.4.1 has <region>31 tools</region>» i et afsnit, der
+  //    ogsaa nævner MacOS-MCP, og «<h3>Computer MCP: <region>10 tools</region></h3>» lige efter </details>, hvor rammen
+  //    stak ind i det foregaaende afsnit, slap igennem, naar kun regionen blev tjekket).
+  //    En region uden et andet produkt bliver staaende og taelles med: staar der «10 tools» om os dér, er den roed.
+  const EGET_NAVN15 = 'Computer MCP';
+  const ANDRES15 = /<!-- andres-tal -->[\s\S]*?<!-- \/andres-tal -->/g;
+  const andreNavne15 = (h) => [...new Set([...h.matchAll(/<th\b[^>]*\bscope="row"[^>]*>([\s\S]*?)<\/th>/gi)]
+    .map(m => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase())
+    .filter(n => n && n !== EGET_NAVN15.toLowerCase()))];
+  const elementOmkring15 = (h, fra, til) => {
+    let aabn = 0, luk = h.length;
+    for (const m of h.matchAll(/<(?:tr|li|p|details|script)[\s>]/gi)) { if (m.index < fra) aabn = m.index; else break; }
+    const l = /<\/(?:tr|li|p|details|script)>/gi; l.lastIndex = til;
+    const m2 = l.exec(h); if (m2) luk = m2.index;
+    return h.slice(aabn, luk);
+  };
+  const udenAndresTal15 = (h) => {
+    const navne = andreNavne15(h);
+    return h.replace(ANDRES15, (region, i) => {
+      const ramme = elementOmkring15(h, i, i + region.length).toLowerCase();
+      const nævnerAndet = navne.some(n => ramme.includes(n));
+      return nævnerAndet && !ramme.includes(EGET_NAVN15.toLowerCase()) && !region.toLowerCase().includes(EGET_NAVN15.toLowerCase()) ? '' : region;
+    });
+  };
+
   // Alt der ligner en paastand om antal vaerktoejer, paa enhver flade.
   const MOENSTRE = [
     /\b(\d+) tools\b/gi,
@@ -1765,10 +1805,14 @@ esac
   })('docs');
 
   const forkerte = [];
+  const skjulte15 = [];
   for (const f of FLADER) {
     const sti = join(ROOT, f);
     if (!fs15.existsSync(sti)) continue;
-    const t = fs15.readFileSync(sti, 'utf8');
+    const raa15 = fs15.readFileSync(sti, 'utf8');
+    const t = udenAndresTal15(raa15);
+    const egetTal15 = (x) => (x.match(new RegExp(`\\b${N} tools\\b`, 'g')) || []).length;
+    if (egetTal15(t) !== egetTal15(raa15)) skjulte15.push(`${f}: en andres-tal-region skjuler «${N} tools»`);
     // ⛔ EEN undtagelse, snaever med vilje: forbeholdet om hvad npx leverer i
     //    dag naevner med rette et ANDET tal ("0.1.0, which has 12 tools").
     //    Undtagelsen udloeses af at "0.1.0" staar taet paa - altsaa af noget
@@ -1829,6 +1873,36 @@ esac
   }
   check('15. vaerktoejstallet stemmer paa alle tekstflader', forkerte.length === 0,
         forkerte.length ? forkerte.slice(0,4).join(' | ') : `${FLADER.length} flader, alle siger ${N}`);
+  check('15c. ingen andres-tal-region skjuler vores eget vaerktoejstal', skjulte15.length === 0,
+        skjulte15.length ? skjulte15.slice(0,4).join(' | ') : `${FLADER.length} flader, ingen region tager «${N} tools» ud`);
+  // 15e (SENERE 44): best-macos-mcp-servers siger «Computer MCP 0.4.1 has 32 tools» i sit ld+json FAQ-svar. Tallet er hentet fra koden her,
+  //     og FAQ-svaret skal baade staa der og ikke ligge i en andres-tal-region (saa regionerne ikke kan skjule det fra 15).
+  {
+    const best15 = fs15.readFileSync(join(ROOT, 'docs', 'compare', 'best-macos-mcp-servers', 'index.html'), 'utf8');
+    const synlig15 = udenAndresTal15(best15);
+    const ldFaq15 = [...synlig15.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+    check('15e. best-macos-mcp-servers: ld+json-FAQ\'ens tal for vores vaerktoejer staar synligt for 15 og er koden', new RegExp(`Computer MCP [0-9.]+ has ${N} tools`).test(ldFaq15),
+          `ld+json siger ${(ldFaq15.match(/Computer MCP [0-9.]+ has (\d+) tools/) || [])[1] || 'intet tal'}, koden ${N}`);
+  }
+  // 15d: regionernes egen regel proeves paa plantede tekster. En region UDEN et andet produkt maa ikke tages ud (SENERE 45).
+  {
+    const tabel = '<table><tr><th scope="row">Computer MCP</th><td>%E</td></tr><tr><th scope="row">Andet-MCP</th><td>%A</td></tr></table>';
+    const reg = (x) => `<!-- andres-tal -->${x}<!-- /andres-tal -->`;
+    const kun = (h) => udenAndresTal15(h);
+    const tilfaelde = [
+      ['en region i en raekke om et andet produkt tages ud', kun(tabel.replace('%E', '32 tools').replace('%A', reg('5 tools'))).includes('5 tools') === false],
+      ['en region i vores egen raekke, uden et andet produkt, bliver staaende', kun(tabel.replace('%E', reg('10 tools')).replace('%A', '5 tools')).includes('10 tools')],
+      ['en region paa en side uden en tabel over andre produkter bliver staaende', kun('<p>Computer MCP has ' + reg('10 tools') + '.</p>').includes('10 tools')],
+      ['en region, der nævner os, bliver staaende selv i en raekke om et andet produkt', kun(tabel.replace('%E', '32 tools').replace('%A', reg('Computer MCP has 10 tools'))).includes('10 tools')],
+      ['en region om hele <script>-elementet, der nævner os, bliver staaende', kun('<table><tr><th scope="row">Andet-MCP</th></tr></table>' + reg('<script type="application/ld+json">{"name":"Computer MCP","text":"Computer MCP has 10 tools and Andet-MCP has 5"}</script>')).includes('10 tools')],
+      ['C1: vores eget tal i en region i et afsnit, der ogsaa nævner et andet produkt, bliver staaende', kun('<table><tr><th scope="row">Andet-MCP</th></tr></table><p>Andet-MCP lists 5 tools. Computer MCP 0.4.1 has ' + reg('31 tools') + '.</p>').includes('31 tools')],
+      ['C2: vores eget tal i en region i en overskrift lige efter </details> bliver staaende, selv om rammen strækker sig ind i et afsnit om et andet produkt', kun('<table><tr><th scope="row">Andet-MCP</th></tr></table><details><summary>Q</summary><p>Andet-MCP lists 5 tools.</p></details><h3>Computer MCP: ' + reg('10 tools') + '</h3><p>Next.</p>').includes('10 tools')],
+      ['en region mellem to afsnit tages kun ud, naar SIT afsnit nævner et andet produkt', kun('<table><tr><th scope="row">Andet-MCP</th></tr></table><p>Andet-MCP lists ' + reg('5 tools') + '.</p><p>We have ' + reg('10 tools') + '.</p>') === '<table><tr><th scope="row">Andet-MCP</th></tr></table><p>Andet-MCP lists .</p><p>We have ' + reg('10 tools') + '.</p>'],
+    ];
+    const roede15d = tilfaelde.filter(([, ok]) => !ok).map(([n]) => n);
+    check('15d. andres-tal-regionen tages kun ud, naar den staar ved et andet produkt og ikke nævner os', roede15d.length === 0,
+          roede15d.length ? roede15d.join(' | ') : `${tilfaelde.length} plantede tilfaelde`);
+  }
 
   // ⛔ ET TAL UDEN NAVNE ER ET HUL I MIN EGEN VAGT. MAALT 19/9: efter at have
   //    tilfoejet launch og quit stod der rigtigt "25 vaerktoejer" paa alle
@@ -1896,7 +1970,9 @@ esac
   //    fordi begge sider delte den samme fejl - testen beviste ingenting.
   //    Det rigtige tal er DISTINKTE PRODUKTER: 7 (Keychain, Apple Passwords,
   //    1Password, Bitwarden, LastPass, Dashlane, Secretive), minus de 2 navngivne.
-  const PRODUKT_GRUPPER = [[/^com\.agilebits\.onepassword\d*$|^com\.1password\.1password$/, '1Password']];
+  // 0.4.2 r2 (F5): Enpass har to id'er (enpass.io og App Store) - ét produkt. Samme grupper som test/app-lister.mjs 4.
+  const PRODUKT_GRUPPER = [[/^com\.agilebits\.onepassword\d*$|^com\.1password\.1password$/, '1Password'],
+                           [/^in\.sinew\.Enpass-Desktop(\.App)?$/, 'Enpass']];
   const distinkteProdukter = new Set([...A42].map(b => PRODUKT_GRUPPER.find(([re]) => re.test(b))?.[1] || b)).size;
   const andre = distinkteProdukter - 2;              // Keychain og 1Password naevnes ved navn
   check('42b. antallet af adgangskode-programmer i README stemmer med listen',
@@ -1906,7 +1982,7 @@ esac
   const side = fs42.existsSync(join(ROOT, 'docs/index.html')) ? fs42.readFileSync(join(ROOT, 'docs/index.html'), 'utf8') : '';
   check('42c. forsidens tal for skjulte vaerktoejer stemmer', !side || side.includes(`adds the ${ORD[skjult]} that do`),
         `koden skjuler ${skjult} i baggrund`);
-  // 42d (runde 1 30/9, Astra 10 + Fable P1): README sagde «Twenty-four are offered»
+  // 42d (runde 1 30/9, review 10 + review P1): README sagde «Twenty-four are offered»
   //   mens koden tilboed 25 - tallet var kun vogtet paa sitet, ikke i README.
   const { TOOLS: V42 } = await import(join(ROOT, 'mcp-server', 'tools.js') + '?42d');
   const tilbudt = V42.filter(t => !T42.has(t.name) || K42.has(t.name)).length;
@@ -1956,7 +2032,9 @@ esac
         //    stille-vej.mjs («med CMCP_BUDGET_SEK=0 svaertes HVERT vindue helt»),
         //    der blev roed paa min egen regression (M21: 0 af 11 vinduer).
         //    Det her tjek staar tilbage som en billig ekstra linje, ikke som beviset.
-        /sloeringStoppede\.append/.test(ax) && /(tidsgraense|sloeringsGraense)[\s\S]{0,400}out\.append\(contentsOf:/.test(ax),
+        //    0.4.2 r2 (F8): vinduets faldbag bruger nu `vindueFrist` (Budget.sloeringVindueFrist, hoejst 10 s) - et
+        //    tredje navn for samme regel. budget-graense 3c holder at alle fire frister i secureRects gaar gennem den.
+        /sloeringStoppede\.append/.test(ax) && /(tidsgraense|sloeringsGraense|vindueFrist)[\s\S]{0,400}out\.append\(contentsOf:/.test(ax),
         'faldbagen mangler');
 }
 
@@ -1977,7 +2055,7 @@ esac
   const npm = fs45.readFileSync(join(ROOT, 'mcp-server/README.md'), 'utf8');
   // Samme to omskrivninger som build-release.sh laver, og kun dem.
   const vent = rep.replace(/<img src="docs\/[^>]*>\n\n/, '')
-                  .replace(/\]\(docs\//g, '](https://github.com/agent360dev/computerMCP/blob/main/docs/');
+                  .replace(/\]\((?!https?:|mailto:|#)/g, '](https://github.com/agent360dev/computerMCP/blob/main/');
   check('45. npm-README\'en er afledt af repoets - ingen drift',
         npm === vent,
         npm.length === vent.length ? 'samme laengde, andet indhold'
@@ -1986,7 +2064,7 @@ esac
 
 // 46. Frigives `computer_window`, SKAL titlen flytte fra kommandolinjen til stdin.
 //
-// ⛔ ASTRA 23/9. To fakta der hver for sig er harmloese og sammen ikke er det:
+// ⛔ REVIEW 23/9. To fakta der hver for sig er harmloese og sammen ikke er det:
 //    (a) `computer_window` sender `--title` som ARGV (index.js), og enhver bruger
 //        paa maskinen kan laese argv med `ps`. Vinduestitler baerer dokumentnavne,
 //        kundenavne, mail-emner.
@@ -2191,6 +2269,25 @@ esac
             ? `${navne.size}: ${[...navne].sort().join(' ')}`
             : `siden siger «${sagt[1]}», koden skriver ${navne.size}: ${[...navne].sort().join(' ')}`);
   }
+
+  // 22/12-2026 (SENERE 56): 49 taeller kun tilstandsmappen. stjerne.js skriver i sin EGEN configMappe, saa visStjerne
+  //    koeres mod en tom hjemmemappe, og hver fil, den efterlader, skal staa med sin sti i sidens synlige tekst.
+  const os49 = await import('node:os');
+  const { visStjerne } = await import(join(ROOT, 'mcp-server', 'stjerne.js'));
+  const hjem = fs49.mkdtempSync(join(os49.tmpdir(), 'cmcp-hjem-'));
+  try {
+    visStjerne({ env: {}, plat: 'darwin', home: hjem, stderr: { write() {} } });
+    const skrevet = fs49.readdirSync(hjem, { recursive: true }).filter(p => fs49.statSync(join(hjem, p)).isFile()).sort();
+    const synlig = side.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    // 22/12-2026 (samlingen, SR4 + SR8): siden giver stien som sletlinje, saa stien staar i anfoerselstegn efter ~/.
+    const unaevnte = skrevet.filter(p => !synlig.includes(`<code>~/${p}</code>`) && !synlig.includes(`~/"${p}"</code>`));
+    check('49b. hver fil i stjerne.js\' configMappe staar paa afinstallations-siden',
+          skrevet.length > 0 && unaevnte.length === 0,
+          skrevet.length === 0 ? 'vagten maaler ikke: visStjerne skrev ingen fil'
+            : unaevnte.length ? 'ikke naevnt: ' + unaevnte.join(' ') : skrevet.join(' '));
+  } finally {
+    fs49.rmSync(hjem, { recursive: true, force: true });
+  }
 }
 
 // 50. Kapabilitets-matrixens vaerktoejstabel er NAVNENE fra koden, ikke tal.
@@ -2254,7 +2351,12 @@ esac
   const { execFileSync } = await import('node:child_process');
   const p51 = await import(join(ROOT, 'mcp-server', 'policy.js'));
   const kilde = fs51.readFileSync(join(ROOT, 'mcp-server', 'policy.js'), 'utf8');
-  const stdAllow = /process\.env\.CMCP_MODE \|\| 'allow'/.test(kilde);
+  // 0.4.2 (F2.1): standarden udledes af ADFAERD - ikke sat -> currentMode() - ikke af kildelinjen
+  //    `process.env.CMCP_MODE || 'allow'`, som forsvandt da tastefejl begyndte at fejle lukket.
+  const gemt51 = process.env.CMCP_MODE;
+  delete process.env.CMCP_MODE;
+  const stdAllow = p51.currentMode() === 'allow';
+  if (gemt51 !== undefined) process.env.CMCP_MODE = gemt51;
   const termPrSession = p51.SPOERG_PR_SESSION.has('com.apple.Terminal') && !p51.ALWAYS_ASK_APPS.has('com.apple.Terminal');
   // 20/10 (B13): «Password managers ask every time» stod paa 23 flader i 9 formuleringer. I baggrund (standard)
   //    afvises en adgangskode-app og kan aldrig godkendes fra menulinjen (policy.js maaIkke); kun med
@@ -2266,7 +2368,7 @@ esac
     ...(stdAllow ? [/Nothing clicks until/i, /<code>ask<\/code> is the default/i, /`ask` is the default/i,
                     /Default mode `ask`/i, /The first write action opens/i,
                     /<code>ask<\/code><\/td><td>The default/i, /\| `ask` \| \*\*Default/i,
-                    // ⛔ 25/9 (Fable): llms.txt, llms-install.md og server.json sagde
+                    // ⛔ 25/9 (review): llms.txt, llms-install.md og server.json sagde
                     //    stadig at ask er standard - andre ord end dem ovenfor. Nu
                     //    faktum: `ask` og `default` i samme saetningsled.
                     /\bask\b[^.;\n|]{0,14}\bdefault\b/i, /default is deliberately not the permissive/i,
@@ -2275,27 +2377,27 @@ esac
                     // 8/10 (panel R14): MCPB-manifestet sagde «ask = confirm each write»; README og
                     // koden: første skrivning spørger, ét ja dækker sessionen.
                     /confirm (each|every) write/i] : []),
-    // ⛔ 25/9 (Astra): «terminals ask for consent on every single action» slap
+    // ⛔ 25/9 (review): «terminals ask for consent on every single action» slap
     //    forbi - moensteret kendte kun «every ... time».
     ...(termPrSession ? [/terminals?\b[^.]{0,60}\bevery (single )?(time|action)/i,
                          /terminals?\b[^.]{0,60}\beach (single )?action/i] : [])
     ,...(pmAfvistIBaggrund ? [/password managers?\s+(that\s+)?(still\s+)?ask\s+(for\s+consent\s+)?(<em>)?(on\s+)?every/i, /every time and in every mode/i,
                                  // R59 Opus A: listeformen og «always asks near»
                                  /password managers?,[^.]{0,90}\bstill(<\/em>)?\s+ask/i, /always\s+asks?\s+near\s+password\s+managers?/i,
-                                 // R60 Astra A: «Apps on the dangerous list ask on every action in every mode»
+                                 // R60 review A: «Apps on the dangerous list ask on every action in every mode»
                                  /(dangerous list|password managers?)[^.]{0,30}\basks?\b[^.]{0,40}\bin every mode/i,
                                  // R61 Opus: de to former der blev rettet i haanden (README og rodens llms-install)
                                  /\bask\s+(\*|<em>)?every single time(\*|<\/em>)?,?\s+in every mode/i,
                                  /password manager[^.]{0,120}\bin background mode it waits in\b/i] : [])
     ,...(ikonFoerst ? [/first write opens a (macOS )?dialog/i,
-                       // R62 Astra: dialog-reserven gaelder kun i forgrunden - i baggrunden afvises skrivningen (policy.js:510)
+                       // R62 review: dialog-reserven gaelder kun i forgrunden - i baggrunden afvises skrivningen (policy.js:510)
                        /\bor (in )?a (macOS )?dialog when the icon is not running/i,
                        // R62 Opus: de haandrettede former (README, llms.txt, unattended, without-taking-over)
                        /\b(adds?|want) (a|one) dialog before the first write/i,
                        /\bputs one consent dialog per session in front of the first write/i] : [])
   ];
   // Flader en fremmed laeser. CHANGELOG er historik og maa beskrive det gamle.
-  // JSON med: server.json er det MCP-registret viser (Fable, 25/9).
+  // JSON med: server.json er det MCP-registret viser (review, 25/9).
   const flader = execFileSync('git', ['ls-files', '*.md', '*.html', '*.txt', '*.json'], { cwd: ROOT, encoding: 'utf8' })
     .split('\n').filter(f => f && !f.startsWith('test/') && !f.startsWith('videos/') && f !== 'CHANGELOG.md'
                      && !f.endsWith('package-lock.json'));

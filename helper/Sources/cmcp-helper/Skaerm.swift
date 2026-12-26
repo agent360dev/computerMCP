@@ -193,7 +193,7 @@ enum Skaerm {
         let maal = tilPid()
         // Maalet er der mennesket allerede var: intet skift at give tilbage.
         if maal == foer.forrestPid { return ["took_screen": false] }
-        // ⛔ 1/10 (MAALT paa Gustavs Mac, macOS' egen log): to gange skiftede han selv
+        // ⛔ 1/10 (MAALT paa ejerens Mac, macOS' egen log): to gange skiftede han selv
         //    skrivebord midt i et agent-kald, og hjaelperen rev forgrunden tilbage -
         //    én gang blev hele skaermen flyttet til et andet skrivebord. Et skrivebords-
         //    skift er hverken et tastetryk eller et klik, saa menneske-tjekket saa det
@@ -262,7 +262,7 @@ enum Skaerm {
         return ["space", "return", "enter", "up", "down"].contains(dele.last ?? "")
     }
 
-    /// Programmets pop-op-menuer paa skaermen lige nu - PRAECIST menulaget (R28 Astra: et
+    /// Programmets pop-op-menuer paa skaermen lige nu - PRAECIST menulaget (R28 review: et
     /// laginterval kunne ramme et almindeligt panel). nil = listen kunne ikke laeses (ukendt).
     static func menuer(_ pid: pid_t) -> Set<Int>? {
         guard let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return nil }
@@ -277,7 +277,7 @@ enum Skaerm {
     ///    tegnes paa menneskets skaerm, og mens den er aaben, fanger den mus og tastatur. Porten
     ///    afviser de kendte tilfaelde; det her er nettet under dem: aabnede handlingen en menu,
     ///    lukkes den med Escape i programmets egen koe, og svaret siger det.
-    ///    R28 (Astra): Escape sendes kun, hvis menuen STADIG er aaben lige foer - ellers kunne den
+    ///    R28 (review): Escape sendes kun, hvis menuen STADIG er aaben lige foer - ellers kunne den
     ///    annullere noget andet i programmet. Og en liste der ikke kunne laeses er «ukendt», aldrig
     ///    «lukket». Kun naar serveren siger det (--menu-vagt): under laan maa en menu aabnes.
     ///    ⛔ 29/11 (Fremmed Mac 46265601092, mutationsbeviset): ét Escape og 0,6 s lukkede den IKKE.

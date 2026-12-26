@@ -40,7 +40,7 @@ mkdirSync(STATE, { recursive: true, mode: 0o700 });
 const ikon = createServer(sock => { sock.on('data', () => {}); sock.on('error', () => {}); });
 await new Promise(r => ikon.listen(join(STATE, 'ikon.sock'), r));
 // Maalingen laeser ikonets version paa det ikon der ejer tilstandsmappen (status.pid):
-// et stand-in med pakkens version - aldrig menneskets rigtige ikon (Astra R10).
+// et stand-in med pakkens version - aldrig menneskets rigtige ikon (review R10).
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'mcp-server', 'package.json'), 'utf8')).version;
 const standin = lavStandinIkon(STATE, VERSION);
 

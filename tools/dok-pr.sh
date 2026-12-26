@@ -18,14 +18,14 @@ goer() { echo "   \$ $*"; [ $TOER = 1 ] || "$@"; }
 
 [ "$(npm view @agent360/computer-mcp@$V version 2>/dev/null)" = "$V" ] || stop "npm har ikke $V - det her er kun fejlvej D (npm HAR $V)"
 
-# ⛔ R4 (Astra): ægte gh svarer `[]` på en tom liste - `.[0]` gav da «null null» og en falsk «PR'en findes».
+# ⛔ R4 (review): ægte gh svarer `[]` på en tom liste - `.[0]` gav da «null null» og en falsk «PR'en findes».
 PR=$(gh pr list --repo $REPO --head "$GREN" --state all --json number,state -q '.[0] | select(. != null) | "\(.number) \(.state)"' 2>/dev/null) || stop "kan ikke læse PR-listen - prøv igen"
 if [ -n "$PR" ]; then
   echo "✓ PR'en findes allerede: #$PR - intet at gøre her. Videre til trin 7."
   exit 0
 fi
 
-# ⛔ R4 (Astra): `--exit-code` giver 2 når grenen mangler; alt andet end 0/2 er «kan ikke nå origin», ikke fravær.
+# ⛔ R4 (review): `--exit-code` giver 2 når grenen mangler; alt andet end 0/2 er «kan ikke nå origin», ikke fravær.
 set +e; git ls-remote --exit-code origin "refs/heads/$GREN" >/dev/null 2>&1; RC=$?; set -e
 case $RC in 0) PAA_ORIGIN=1 ;; 2) PAA_ORIGIN=0 ;; *) stop "kan ikke nå origin (git ls-remote gav $RC) - prøv igen" ;; esac
 LOKAL=0; git rev-parse --verify -q "refs/heads/$GREN" >/dev/null && LOKAL=1
@@ -36,7 +36,7 @@ if [ $LOKAL = 1 ] || [ $PAA_ORIGIN = 1 ]; then
   # Grenen findes: brug den, regenerér intet.
   [ $LOKAL = 1 ] || goer git fetch origin "$GREN:$GREN"
   [ "$NU" = "$GREN" ] || { [ -z "$(git status --porcelain)" ] || stop "træet er ikke rent på '$NU' - vis 'git status --short' i chatten"; goer git checkout "$GREN"; }
-  # ⛔ R10 (Astra, MÅLT): fejlede committet efter `checkout -b`, stod grenen uden commit og
+  # ⛔ R10 (review, MÅLT): fejlede committet efter `checkout -b`, stod grenen uden commit og
   #    ændringerne i træet. Genoptagelsen sammenlignede kun de committede træer og stoppede
   #    med «ingen ændringer». Står vi på grenen, har den intet commit ud over main, og er der
   #    ucommittede ændringer i de filer vi selv skriver: færdiggør committet først.
@@ -60,13 +60,13 @@ else
   # Ingen gren: sørg for at teksten siger $V, og læg den på en ny gren.
   [ "$NU" = main ] || stop "står på '$NU', forventet main"
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || stop "main er ikke lig origin/main"
-  # ⛔ R5 (Astra): altid, også når versionen allerede står rigtigt - ellers efterlod en sync-tal-fejl
+  # ⛔ R5 (review): altid, også når versionen allerede står rigtigt - ellers efterlod en sync-tal-fejl
   #    en halv rettelse, som næste kørsel committede (kun versionen, forbeholdet stadig på siden).
   goer env CMCP_PUBLISHED="$V" python3 scripts/sync-tal.py
   [ $TOER = 1 ] || [ -n "$(git status --porcelain -- $FILER)" ] || stop "intet ændret - versionen og siderne står allerede rigtigt på main? Spørg i chatten"
   goer git checkout -b "$GREN"
   goer git add $FILER
-  # ⛔ R11 (Astra, MÅLT): `git commit` uden stier tog HELE staging-området med - også en
+  # ⛔ R11 (review, MÅLT): `git commit` uden stier tog HELE staging-området med - også en
   #    andens staged kildekode, som så blev skubbet på dok-grenen. Kun vores egne filer
   #    committes; alt andet staged bliver liggende urørt.
   goer git commit -m "release: $V er udgivet - forbeholdene væk" -- $FILER

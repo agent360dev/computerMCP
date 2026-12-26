@@ -41,6 +41,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FREMMED_MASKINE, ROER_GRUND } from './falsk-hjaelper.mjs';
+import { kraevUlaastSkaerm } from './skaerm-laas.mjs';
+kraevUlaastSkaerm();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // ⛔ MAALT 24/9: HER STOD KUN BYGGE-MAPPENS BINAER, og den var sidst skrevet
@@ -337,7 +339,7 @@ try {
     loej = ud.code !== 'set-ignored';
   }
   check('set_value paa et element der ignorerer det, paastaar IKKE succes', !loej);
-  // R31 (Astra): mutantporten bygger ikke hjaelperen om - efterkontrollen bevises ogsaa i kilden.
+  // R31 (review): mutantporten bygger ikke hjaelperen om - efterkontrollen bevises ogsaa i kilden.
   {
     const mk = readFileSync(join(ROOT, 'helper', 'Sources', 'cmcp-helper', 'main.swift'), 'utf8');
     check('efterkontrollen staar i set-value: «sagde ja og aendrede sig ikke» = set-ignored',

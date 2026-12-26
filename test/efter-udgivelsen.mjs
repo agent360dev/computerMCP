@@ -10,7 +10,7 @@
 // liste er `[]`, ikke en tom streng (den forskel kostede en falsk «PR'en findes», R4).
 import './ryd-op.mjs';   // 11/10: mapperne ryddes altid, ogsaa ved dumpet og afbrudt
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, chmodSync, existsSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, chmodSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,19 @@ function foerUdgivelsen(K) {
   if (V === FOER) throw new Error(`proeven forudsaetter en pakkeversion efter ${FOER}`);
   execFileSync('python3', ['scripts/sync-tal.py'], { cwd: K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: FOER } });
 }
+// SENERE-LISTE 36 (22/12): hver delproeve rydder sin egen klon (ca. 85 MB) straks, naar blokken er faerdig - ogsaa naar den
+//    kaster. ryd-op.mjs rydder ved exit og signaler, men 11 kloner (ca. 935 MB) laa til processen sluttede, og jobportens
+//    SIGKILL kan ikke fanges (disken var nede paa 1,49 GB 21/12 00.55). Selvkontrol: findes forrige delproeves mappe stadig,
+//    er straks-oprydningen vaek, og det er et DUMP. CMCP_BEHOLD_PROEVEMAPPER=1 beholder mapperne til fejlsoegning (som ryd-op.mjs).
+const BEHOLD = process.env.CMCP_BEHOLD_PROEVEMAPPER === '1';
+let forrigeD = null;
 function opsaet(navn) {
+  if (!BEHOLD && forrigeD) {
+    const ligger = existsSync(forrigeD);
+    check(`selvkontrol foer ${navn}: ` + (ligger ? 'forrige delproeves mappe ligger stadig' : 'forrige delproeves mappe er ryddet'), !ligger, forrigeD);
+  }
   const D = mkdtempSync(join(tmpdir(), `cmcp-efter-${navn}-`));
+  forrigeD = D;
   const K = join(D, 'repo'), BARE = join(D, 'origin.git'), BIN = join(D, 'bin'), LOG = join(D, 'kald.log');
   mkdirSync(BIN);
   execFileSync(GIT, ['clone', '-q', '--no-hardlinks', ROOT, K]);
@@ -49,6 +60,11 @@ function opsaet(navn) {
   const stub = (n, krop) => { writeFileSync(join(BIN, n), `#!/bin/sh\necho "${n} $*" >> ${LOG}\n${krop}\n`); chmodSync(join(BIN, n), 0o755); };
   return { D, K, BARE, BIN, LOG, g, stub };
 }
+function proeve(navn, blok) {
+  // forrigeD er den mappe, opsaet() netop lavede (= o.D) - ogsaa naar opsaet() selv fejler halvvejs i klonen.
+  try { blok(opsaet(navn)); }
+  finally { if (!BEHOLD && forrigeD) rmSync(forrigeD, { recursive: true, force: true }); }
+}
 function koer(o, script, { npmV = V, registret = V, login = 'exit 0', prJson = '[]', gitFejl = '' } = {}, ekstra = []) {
   writeFileSync(join(o.D, 'registret'), registret);
   o.stub('npm', `case "$1" in view) echo ${npmV} ;; *) exit 0 ;; esac`);
@@ -66,16 +82,16 @@ const paaOrigin = (o, sti) => spawnSync(GIT, ['--git-dir', o.BARE, 'show', `${GR
 const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-only', 'main', GREN], { encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean);
 
 // F1 npm har ikke versionen: intet sker.
-{ const o = opsaet('f1'); const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { npmV: '0.1.0', registret: '0.1.0' });
-  check('F1 npm mangler versionen: stop foer registret', r.rc !== 0 && !/mcp-publisher/.test(r.kald), `rc=${r.rc}`); }
+proeve('f1', (o) => { const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { npmV: '0.1.0', registret: '0.1.0' });
+  check('F1 npm mangler versionen: stop foer registret', r.rc !== 0 && !/mcp-publisher/.test(r.kald), `rc=${r.rc}`); });
 
 // F2 login fejler: ingen publish, ingen PR.
-{ const o = opsaet('f2'); const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { registret: '0.1.0', login: 'exit 1' });
+proeve('f2', (o) => { const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { registret: '0.1.0', login: 'exit 1' });
   check('F2 login fejler: STOP - ingen publish og ingen PR', r.rc !== 0 && /mcp-publisher login/.test(r.kald) && !/mcp-publisher publish/.test(r.kald) && !/gh pr create/.test(r.kald),
-        (r.ud.match(/⛔[^\n]*/) || ['-'])[0].slice(0, 80)); }
+        (r.ud.match(/⛔[^\n]*/) || ['-'])[0].slice(0, 80)); });
 
 // F3 alt lykkes fra bunden: register, ny gren med npm-README'en, PR, main ren.
-{ const o = opsaet('f3'); const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { registret: '0.1.0' });
+proeve('f3', (o) => { const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { registret: '0.1.0' });
   const filer = grenFiler(o);
   check('F3 alt groent: rc 0, registret opdateret, PR oprettet', r.rc === 0 && /mcp-publisher publish/.test(r.kald) && /gh pr create/.test(r.kald), `rc=${r.rc}`);
   check("F3 ...grenen hedder som release.sh's og baerer npm-README'en", filer.includes('mcp-server/README.md'), `${filer.length} filer`);
@@ -86,33 +102,33 @@ const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-on
   let pl = {}, mk = {}; try { pl = JSON.parse(paaOrigin(o, 'plugin/.claude-plugin/plugin.json').stdout); mk = JSON.parse(paaOrigin(o, '.claude-plugin/marketplace.json').stdout); } catch {}
   check("F3 ...dok-PR'en loefter pluginnet og markedet til den udgivne version", pl.version === V
         && JSON.stringify(pl.mcpServers?.['computer-mcp']?.args) === JSON.stringify(['-y', `@agent360/computer-mcp@${V}`])
-        && mk.plugins?.[0]?.version === V && filer.includes('plugin/.claude-plugin/plugin.json'), `${pl.version} / ${mk.plugins?.[0]?.version} / ${V}`); }
+        && mk.plugins?.[0]?.version === V && filer.includes('plugin/.claude-plugin/plugin.json'), `${pl.version} / ${mk.plugins?.[0]?.version} / ${V}`); });
 
 // F4 PR'en findes allerede (registret ogsaa): intet skubbes.
-{ const o = opsaet('f4'); const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { prJson: '[{"number":12,"state":"OPEN"}]' });
-  check('F4 PR findes: intet login, intet nyt PR', r.rc === 0 && !/mcp-publisher login/.test(r.kald) && !/gh pr create/.test(r.kald) && /findes allerede/.test(r.ud), `rc=${r.rc}`); }
+proeve('f4', (o) => { const r = koer(o, 'tools/faerdiggoer-udgivelsen.sh', { prJson: '[{"number":12,"state":"OPEN"}]' });
+  check('F4 PR findes: intet login, intet nyt PR', r.rc === 0 && !/mcp-publisher login/.test(r.kald) && !/gh pr create/.test(r.kald) && /findes allerede/.test(r.ud), `rc=${r.rc}`); });
 
 // F5 grenen findes kun paa origin (PR-oprettelsen fejlede sidst): skub + PR, ingen regenerering paa main.
-{ const o = opsaet('f5');
+proeve('f5', (o) => {
   o.g('checkout', '-q', '-b', GREN);
   execFileSync('python3', ['scripts/sync-tal.py'], { cwd: o.K, stdio: 'pipe', env: { ...process.env, CMCP_PUBLISHED: V } });
   o.g('add', '-A'); o.g('-c', 'user.name=p', '-c', 'user.email=p@example.invalid', 'commit', '-qm', 'dok'); o.g('push', '-q', 'origin', GREN);
   o.g('checkout', '-q', 'main'); o.g('branch', '-q', '-D', GREN);
   const r = koer(o, 'tools/dok-pr.sh');
-  check('F5 gren kun paa origin: PR oprettes, main roeres ikke', r.rc === 0 && /gh pr create/.test(r.kald) && o.g('status', '--porcelain').trim() === '', `rc=${r.rc} ${r.ud.slice(-300).replace(/\s+/g, ' ')}`); }
+  check('F5 gren kun paa origin: PR oprettes, main roeres ikke', r.rc === 0 && /gh pr create/.test(r.kald) && o.g('status', '--porcelain').trim() === '', `rc=${r.rc} ${r.ud.slice(-300).replace(/\s+/g, ' ')}`); });
 
 // F6 synkroniseringen doede halvvejs (siderne stadig paa den forrige version): naeste koersel retter det.
-{ const o = opsaet('f6');
+proeve('f6', (o) => {
   const r = koer(o, 'tools/dok-pr.sh');
-  check('F6 halv synkronisering: grenen faar ogsaa siderne', r.rc === 0 && !/currently serves/.test(paaOrigin(o, 'docs/index.html').stdout) && grenFiler(o).includes('docs/index.html'), `rc=${r.rc}`); }
+  check('F6 halv synkronisering: grenen faar ogsaa siderne', r.rc === 0 && !/currently serves/.test(paaOrigin(o, 'docs/index.html').stdout) && grenFiler(o).includes('docs/index.html'), `rc=${r.rc}`); });
 
 // F7 origin kan ikke naas: stop, intet skrevet.
-{ const o = opsaet('f7'); const r = koer(o, 'tools/dok-pr.sh', { gitFejl: '128' });
-  check('F7 origin nede: stop, intet skrevet', r.rc !== 0 && /kan ikke n(å|aa) origin/.test(r.ud) && o.g('status', '--porcelain').trim() === '', (r.ud.match(/⛔[^\n]*/) || ['-'])[0].slice(0, 80)); }
+proeve('f7', (o) => { const r = koer(o, 'tools/dok-pr.sh', { gitFejl: '128' });
+  check('F7 origin nede: stop, intet skrevet', r.rc !== 0 && /kan ikke n(å|aa) origin/.test(r.ud) && o.g('status', '--porcelain').trim() === '', (r.ud.match(/⛔[^\n]*/) || ['-'])[0].slice(0, 80)); });
 
-// F9 (Astra R10) committet fejler én gang efter at grenen er oprettet; naeste koersel
+// F9 (review R10) committet fejler én gang efter at grenen er oprettet; naeste koersel
 //    faerdiggoer committet i stedet for at stoppe med «ingen aendringer».
-{ const o = opsaet('f9');
+proeve('f9', (o) => {
   mkdirSync(join(o.D, 'kroge'));
   o.g('config', 'core.hooksPath', join(o.D, 'kroge'));
   writeFileSync(join(o.D, 'kroge', 'pre-commit'), '#!/bin/sh\nexit 1\n'); chmodSync(join(o.D, 'kroge', 'pre-commit'), 0o755);
@@ -123,14 +139,14 @@ const grenFiler = (o) => spawnSync(GIT, ['--git-dir', o.BARE, 'diff', '--name-on
   check('F9 toerkoerslen viser det manglende commit og stopper ikke', toer.rc === 0 && /git commit/.test(toer.ud), `rc=${toer.rc}`);
   const r = koer(o, 'tools/dok-pr.sh');
   check('F9 genoptaget efter fejlet commit: committet faerdiggjort, skubbet, PR oprettet', r.rc === 0 && /gh pr create/.test(r.kald)
-        && grenFiler(o).includes('plugin/.claude-plugin/plugin.json'), `rc=${r.rc} ${(r.ud.match(/⛔[^\n]*/) || [''])[0].slice(0, 80)}`); }
+        && grenFiler(o).includes('plugin/.claude-plugin/plugin.json'), `rc=${r.rc} ${(r.ud.match(/⛔[^\n]*/) || [''])[0].slice(0, 80)}`); });
 
-// F10/F11 (Astra R11, MÅLT): en andens STAGED kildekode maa aldrig komme med paa dok-grenen -
+// F10/F11 (review R11, MÅLT): en andens STAGED kildekode maa aldrig komme med paa dok-grenen -
 //    hverken ved genoptagelse efter et fejlet commit (F10) eller paa den nye gren (F11) - og
 //    den skal stadig ligge staged bagefter.
 const fremmed = (o) => { writeFileSync(join(o.K, 'mcp-server', 'index.js'), readFileSync(join(o.K, 'mcp-server', 'index.js'), 'utf8') + '\n// fremmed\n');
   o.g('add', 'mcp-server/index.js'); };
-{ const o = opsaet('f10');
+proeve('f10', (o) => {
   mkdirSync(join(o.D, 'kroge'));
   o.g('config', 'core.hooksPath', join(o.D, 'kroge'));
   writeFileSync(join(o.D, 'kroge', 'pre-commit'), '#!/bin/sh\nexit 1\n'); chmodSync(join(o.D, 'kroge', 'pre-commit'), 0o755);
@@ -140,16 +156,16 @@ const fremmed = (o) => { writeFileSync(join(o.K, 'mcp-server', 'index.js'), read
   const r = koer(o, 'tools/dok-pr.sh');
   check('F10 genoptagelse: kun vores filer paa dok-grenen, den fremmede aendring stadig staged', r.rc === 0 && /gh pr create/.test(r.kald)
         && !grenFiler(o).includes('mcp-server/index.js') && o.g('diff', '--cached', '--name-only').includes('mcp-server/index.js'),
-        `rc=${r.rc} gren: ${grenFiler(o).join(',').slice(0, 80)}`); }
-{ const o = opsaet('f11'); fremmed(o);
+        `rc=${r.rc} gren: ${grenFiler(o).join(',').slice(0, 80)}`); });
+proeve('f11', (o) => { fremmed(o);
   const r = koer(o, 'tools/dok-pr.sh');
   check('F11 ny gren: kun vores filer paa dok-grenen, den fremmede aendring stadig staged', r.rc === 0 && /gh pr create/.test(r.kald)
         && !grenFiler(o).includes('mcp-server/index.js') && o.g('diff', '--cached', '--name-only').includes('mcp-server/index.js'),
-        `rc=${r.rc} gren: ${grenFiler(o).join(',').slice(0, 80)}`); }
+        `rc=${r.rc} gren: ${grenFiler(o).join(',').slice(0, 80)}`); });
 
 // F8 GitHubs tomme liste `[]` er IKKE «PR'en findes».
-{ const o = opsaet('f8'); const r = koer(o, 'tools/dok-pr.sh', { prJson: '[]' });
-  check('F8 tom PR-liste ([]): ingen falsk «findes», PR oprettes', !/findes allerede/.test(r.ud) && /gh pr create/.test(r.kald), `rc=${r.rc}`); }
+proeve('f8', (o) => { const r = koer(o, 'tools/dok-pr.sh', { prJson: '[]' });
+  check('F8 tom PR-liste ([]): ingen falsk «findes», PR oprettes', !/findes allerede/.test(r.ud) && /gh pr create/.test(r.kald), `rc=${r.rc}`); });
 
 console.log(fails.length ? `DUMPET: ${fails.length} tjek` : 'Alle tjek bestået.');
 process.exit(fails.length ? 1 : 0);

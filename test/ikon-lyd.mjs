@@ -1,6 +1,6 @@
 // IKON-LYD: hoejst én lyd pr. nyt spoergsmaal (punkt S).
 //
-// ⛔ 7/10 (panel R8, Astra): «genlevering, timeout og afbrudt forbindelse giver hoejst
+// ⛔ 7/10 (panel R8, review): «genlevering, timeout og afbrudt forbindelse giver hoejst
 //    ét signal pr. spoergsmaal». Proeven kompilerer ikonets egen Lyd.swift og koerer
 //    forloebene gennem den samme LydHukommelse som ikonet - ingen skaerm, intet ikon,
 //    ingen lyd. Og den binder ikonet til reglen: den eneste lyd i main.swift spilles
@@ -44,9 +44,9 @@ FileHandle.standardOutput.write(try! JSONSerialization.data(withJSONObject: ["ly
   check('7 en lyd der ikke blev spillet (slaaet fra), taeller ikke som hoert', r[6] === true);
   check('8 hoejst én lyd pr. spoergsmaal over hele forloebet', r.filter(Boolean).length === 3, `${r.filter(Boolean).length} lyde for a, b, d`);
 
-  // Standarden var Gustavs valg (R9). Gustav 8/10: til.
+  // Standarden var ejerens valg (R9). ejeren 8/10: til.
   const { standard } = koer([]);
-  check('9 standarden er til (Gustav 8/10)', standard === true, String(standard));
+  check('9 standarden er til (ejeren 8/10)', standard === true, String(standard));
 
   // Ikonet bruger reglen: den eneste lyd staar under skalLyde, og menuen kan slaa den fra.
   const main = readFileSync(join(KILDE, 'main.swift'), 'utf8');
@@ -54,7 +54,7 @@ FileHandle.standardOutput.write(try! JSONSerialization.data(withJSONObject: ["ly
   check('10 ikonet har én lyd, og den spilles kun naar skalLyde svarer ja', lyde.length === 1
         && /if lydHukommelse\.skalLyde\(nonce: a\.s\.nonce, lukket: a\.lukket, besvaret: a\.besvaret, til: lydSlaaetTil\(\)\) \{\n\s*NSSound\(/.test(main),
         `${lyde.length} lyde i main.swift`);
-  // Astra R10: mutanten «nyAnmodning = { _ in ikon.tik() }» overlevede - reglen og lydstedet
+  // Review R10: mutanten «nyAnmodning = { _ in ikon.tik() }» overlevede - reglen og lydstedet
   // var bevist, men ikke at et nyt spoergsmaal NAAR lydstedet. Kaeden bindes her led for led.
   check('13 et nyt spoergsmaal naar lydstedet: socket -> nyAnmodning -> vis(a)',
         /anmodninger\.append\(a\)\n\s*nyAnmodning\(a\)/.test(main) && /^nyAnmodning = \{ a in ikon\.vis\(a\) \}$/m.test(main)

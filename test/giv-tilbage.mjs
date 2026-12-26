@@ -9,7 +9,7 @@
 //    frem, er det mindste at sige det og give forgrunden tilbage.
 //
 // ⛔ KØRER KUN PÅ EN FREMMED MASKINE (CMCP_FREMMED_MASKINE=1).
-//    Prøven FÅR med vilje et program til at tage forgrunden. På Gustavs Mac
+//    Prøven FÅR med vilje et program til at tage forgrunden. På ejerens Mac
 //    ville det tage hans skærm - også hvis rettelsen virker, i et kvart sekund.
 import './ryd-op.mjs';   // 11/10: mapperne ryddes altid, ogsaa ved dumpet og afbrudt
 import { execFileSync, spawn } from 'node:child_process';
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { FREMMED_MASKINE } from './falsk-hjaelper.mjs';
 
 if (!FREMMED_MASKINE) {
-  console.log('SPRUNGET OVER: tager med vilje forgrunden - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er Gustavs (bevist intet - ikke bestaaet)');
+  console.log('SPRUNGET OVER: tager med vilje forgrunden - koer med CMCP_FREMMED_MASKINE=1 paa en maskine der ikke er ejerens (bevist intet - ikke bestaaet)');
   process.exit(0);
 }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -142,7 +142,7 @@ try {
   try { execFileSync(LSREGISTER, ['-u', pakke3]); } catch {}
 
   // 4. Et TREDJE program, der koerte i forvejen, kommer frem, mens et andet startes.
-  //    ⛔ VENDT 1/10 (konsulent-panelet, maalt paa Gustavs Mac i macOS' egen log): to
+  //    ⛔ VENDT 1/10 (konsulent-panelet, maalt paa ejerens Mac i macOS' egen log): to
   //    gange var «det tredje program» mennesket selv, der skiftede skrivebord, og
   //    hjaelperen rev skaermen tilbage under ham. Et skrivebordsskift er hverken tast
   //    eller klik, saa det kan ikke skelnes fra et program der skubber sig frem.

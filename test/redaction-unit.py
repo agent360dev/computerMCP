@@ -95,7 +95,7 @@ else:
 # ---------------------------------------------------------------- skaermens origo
 # ⛔ FUNDET AF PANELET 19/9, og det var en AEGTE laekvej. Sloeringen fik
 #    rektangler i GLOBALE punkter og regnede `r.x * scale` - som om skaermen
-#    begyndte i (0,0). Paa Gustavs maskine ligger skaermene paa (-1920,27) og
+#    begyndte i (0,0). Paa ejerens maskine ligger skaermene paa (-1920,27) og
 #    (-3840,27), saa paa enhver sekundaer skaerm blev der malt det FORKERTE
 #    sted: adgangskoden stod synlig, og noget harmloest blev sort.
 #

@@ -1,4 +1,4 @@
-// S3 (15/10, R38 Astra + Opus): et kald maa ikke haenge til klienten skaerer det af (60 s), og et
+// S3 (15/10, R38 review + Opus): et kald maa ikke haenge til klienten skaerer det af (60 s), og et
 // spoergsmaal mennesket ser for sent, maa ikke vaere tabt. Kaldet svarer efter VINDUET med «venter
 // stadig», spoergsmaalet staar i boksen i LEVETIDEN, og et senere svar hentes ved at kalde igen med
 // PRÆCIS de samme argumenter - et ja bruges én gang. Proeven bruger et falsk ikon (ingen skaerm).
@@ -89,7 +89,7 @@ const foer6 = modtaget.length;
 const h2 = await G.spoergIkonet({ ...sp, text: 'Bound one', target: 'com.apple.mail' }, 4);
 check('6 et senere ja til ét program kan ikke bruges til et andet', h1.venterStadig === true && h2.ok !== true && modtaget.length === foer6 + 1, `ok=${h2.ok} spurgt=${modtaget.length - foer6}`);
 
-// ---- R39 (Astra + Opus) ----
+// ---- R39 (review + Opus) ----
 // 7. Ét ja, to ventende genkald: hoejst ét faar ja. (Spoergsmaalet fra 6 skal foerst udloebe.)
 await vent(4200);
 opfoersel = { forsinkelse: 1800, svar: { ok: true, verified: 'owner' } };
@@ -148,7 +148,7 @@ const foer12 = modtaget.length;
 const b12 = await G.spoergIkonet({ ...t12, scope: 'If you allow it, the agent may work in com.apple.Terminal for the rest of this session.' }, 4);
 check('11b et senere ja til «denne ene handling» kan ikke hentes som «resten af sessionen»', b12.ok !== true && modtaget.length === foer12 + 1, `ok=${b12.ok}`);
 
-// 13. R40 (Astra): et senere ja til A overlever, at agenten spoerger om B imens. (Frist 8 s, saa A's levetid rakker.)
+// 13. R40 (review): et senere ja til A overlever, at agenten spoerger om B imens. (Frist 8 s, saa A's levetid rakker.)
 await vent(4200);
 srv.removeAllListeners('connection');
 srv.on('connection', (sock) => { let buf = ''; sock.on('data', d => { buf += d; const i = buf.indexOf('\n'); if (i < 0) return; const q = JSON.parse(buf.slice(0, i)); modtaget.push(q);
@@ -171,7 +171,7 @@ const b14 = await G.spoergIkonet(t14, 8);
 check('14 et gemt ja udloeber kort efter svaret - derefter spoerges der paa ny', a14.venterStadig === true && b14.ok !== true && modtaget.length === foer14 + 1, `ok=${b14.ok} spurgt=${modtaget.length - foer14}`);
 delete process.env.CMCP_ASK_KEEP;
 
-// 15. R45 (Opus A + Astra, MAALT P6): «Stop all agents now» traekker et spoergsmaal tilbage, ogsaa naar kaldet
+// 15. R45 (Opus A + review, MAALT P6): «Stop all agents now» traekker et spoergsmaal tilbage, ogsaa naar kaldet
 //     allerede har svaret «Waiting» - og et ja givet foer eller efter stoppet bruges aldrig. (Kalibrering: 1b.)
 await vent(9000);
 let lukket15 = 0;

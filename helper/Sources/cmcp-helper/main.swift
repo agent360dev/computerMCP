@@ -22,9 +22,9 @@ func modtager(_ args: Args) -> pid_t? {
 }
 
 
-let HELPER_VERSION = "0.4.1"
+let HELPER_VERSION = "0.5.0"
 
-/// ⛔ 9/10 (F1 paa Gustavs Mac): `--app` blev sammenlignet med programnavne paa
+/// ⛔ 9/10 (F1 paa ejerens Mac): `--app` blev sammenlignet med programnavne paa
 ///    tyve steder hver for sig (find, vinduer, skaermbilleder, sloering, levering).
 ///    «\u{200E}WhatsApp» passede ingen af dem, saa `find --app WhatsApp` fandt intet.
 ///    Nu oversaettes et navn ÉN gang, her, til det bundle-id Navne-reglen vaelger
@@ -55,6 +55,8 @@ struct Soegning {
     /// `set-value` skal bruge BAADE en soegning og en tekst. De kan ikke hver
     /// laese stdin, saa de deler én blok.
     var text: String?
+    /// C4 (7/12): kun vinduer, hvis titel indeholder denne tekst (Vindue.swift). Paa stdin som title og contains.
+    var window: String? = nil
 }
 
 func laesSoegning(_ a: Args) -> Soegning {
@@ -64,11 +66,12 @@ func laesSoegning(_ a: Args) -> Soegning {
            let d = try? JSONSerialization.jsonObject(with: Data(t.utf8)) as? [String: Any] {
             return Soegning(title: d["title"] as? String,
                             contains: d["contains"] as? String,
-                            text: d["text"] as? String)
+                            text: d["text"] as? String,
+                            window: d["window"] as? String)
         }
         return Soegning(title: nil, contains: nil, text: nil)
     }
-    return Soegning(title: a.str("title"), contains: a.str("contains"), text: nil)
+    return Soegning(title: a.str("title"), contains: a.str("contains"), text: nil, window: a.str("window"))
 }
 
 func denySet(_ a: Args) -> Set<String> {
@@ -83,7 +86,7 @@ func vaelgTraef(_ hits: [AX.Match], _ args: Args, maaGaette: Bool) -> AX.Match {
     case .vaelg(let i):
         return hits[i]
     case .ufuldstaendig:
-        // R7 (Astra): «stopped after N seconds» var forkert, naar grenen blev sprunget pga. en ulaeselig rolle - samme skel som find/inspect.
+        // R7 (review): «stopped after N seconds» var forkert, naar grenen blev sprunget pga. en ulaeselig rolle - samme skel som find/inspect.
         let hvorfor = AX.tidSlut
             ? "the search stopped after \(Int(AX.tidsgraense)) seconds before it had seen the whole app"
             : "part of this browser's tree could not be read (a role lookup failed, or a page's address could not be read to rule out a password manager), so the search did not see the whole app"
@@ -99,7 +102,12 @@ func vaelgTraef(_ hits: [AX.Match], _ args: Args, maaGaette: Bool) -> AX.Match {
         Out.fail("there is no match number \(args.int("index") ?? -1); there are \(hits.count)", code: "not-found",
                  extra: ["matches": hits.map(\.dict), "count": hits.count])
     case .ingen:
-        // R9 (Astra/Opus A6): var en adgangskode-side sprunget over, siges det - ellers leder agenten videre i ring.
+        // C4 (7/12): passede intet vindue til `window`, blev intet gennemsoegt - sig det, saa agenten ikke leder videre i blinde.
+        if AX.vinduerRamt == 0 {
+            Out.fail("no window of this app has that text in its title, so nothing was searched - computer_windows lists the window titles",
+                     code: "not-found", extra: ["count": 0, "window_not_found": true])
+        }
+        // R9 (review/Opus A6): var en adgangskode-side sprunget over, siges det - ellers leder agenten videre i ring.
         if !AX.vaultSprunget.isEmpty {
             Out.fail("nothing matched - \(Set(AX.vaultSprunget).count) password manager page(s) were not searched; like password manager apps, an agent does not act there. Ask the person with computer_ask_user.",
                      code: "not-found", extra: ["count": 0, "skipped_password_pages": Array(Set(AX.vaultSprunget)).sorted()])
@@ -248,7 +256,7 @@ case "record":
         Out.fail("--seconds must be between 1 and 3600", code: "bad-args")
     }
     // Et skaerm-id er et 32-bit tal. -1 fik `UInt32(-1)` til at stoppe hjaelperen
-    // med et crash i stedet for en fejl (Fable 25/9).
+    // med et crash i stedet for en fejl (review 25/9).
     let recSkaerm = args.int("display-id")
     if let d = recSkaerm, d < 0 || d > Int(UInt32.max) {
         Out.fail("--display-id must be a display id from 'displays'", code: "bad-args")
@@ -298,10 +306,18 @@ case "launch":
         // svaret skal sige det i stedet for skaermens raa skift (giv-tilbage case 4 paa CI).
         if (g["took_screen"] as? Bool) == true || g["observed"] != nil { for (k, v) in g { ls[k] = v } }
         else { for (k, v) in Skaerm.udfald(foer: foerL) { ls[k] = v } }
-        // Skjul det NYE program foerst nu: forgrunden er givet tilbage, saa en
-        // skjulning kan ikke laengere sende den videre til et tredje program.
-        if l.why == "launched in the background", let p = AX.sidstStartetPid {
-            NSRunningApplication(processIdentifier: p)?.hide()
+        // ⛔ F2 (10/12, MAALT paa ejerens Mac med Lommeregneren, samme trin med og uden skjul): programmet SKJULES IKKE LAENGERE.
+        //    Her stod `hide()` paa det nye program, efter at forgrunden var givet tilbage. MAALT: et skjult program kan laeses og
+        //    trykkes paa, men en skjult Lommeregner afviste `computer_type` («focus-unknown», 0 af 1 tegn), afviste et skaermbillede
+        //    af sig selv («no windows on the desktop that is showing»), og hvert opslag tog 10,7 s mod 0,4 s uskjult. Uskjult
+        //    og ikke aktivt aendrede det intet ved forreste program eller fokuseret element. Prisen er, at vinduet staar bagved
+        //    menneskets forreste vindue og kan ses, hvor det ikke daekkes. `hidden` er MAALT efter starten: har MENNESKET
+        //    skjult programmet (Cmd+H), staar det her og roeres ikke.
+        if let p = AX.sidstStartetPid, NSRunningApplication(processIdentifier: p)?.isHidden == true {
+            ls["hidden"] = true
+            ls["hidden_note"] = "the app is hidden (not by this call): its windows can be read and pressed, but computer_type and an app screenshot do not work on a hidden app, and showing it changes what the person sees - ask them."
+        } else {
+            ls["hidden"] = false
         }
     } else {
         ls["took_screen"] = true
@@ -318,7 +334,7 @@ case "open-url":
         Out.fail("--url is missing or is not a valid URL", code: "bad-args")
     }
     // Kun de schemes et intent faktisk bygger (play_track -> spotify:, open_chat ->
-    //  whatsapp://). 29/9 (Fable-review): 'claude' var på listen uden at noget intent
+    //  whatsapp://). 29/9 (review-review): 'claude' var på listen uden at noget intent
     //  byggede den - en død flade. Væk. Tilføj igen NÅR et intent bruger den.
     let tilladteSchemes: Set<String> = ["spotify", "whatsapp"]
     let schemeListe = tilladteSchemes.sorted().joined(separator: ", ")
@@ -331,7 +347,7 @@ case "open-url":
     let sem = DispatchSemaphore(value: 0)
     var aabenFejl: Error? = nil
     NSWorkspace.shared.open(url, configuration: cfg) { _, error in aabenFejl = error; sem.signal() }
-    // ⛔ 29/9 (Astra, luknings-review): FOER stod `_ = sem.wait(...)` - resultatet
+    // ⛔ 29/9 (review, luknings-review): FOER stod `_ = sem.wait(...)` - resultatet
     //    blev smidt vaek, saa en TIMEOUT (callbacken kom aldrig) faldt igennem til
     //    Out.ok og rapporterede «aabnet» uden bekraeftelse. Nu er en timeout en fejl.
     if sem.wait(timeout: .now() + 10) == .timedOut {
@@ -360,7 +376,7 @@ case "quit":
     Out.ok(sq)
 
 case "paste":
-    // ⛔ Efterkontrol runde 5 (Astra): en Dispatch-callback saetter flaget SENERE end
+    // ⛔ Efterkontrol runde 5 (review): en Dispatch-callback saetter flaget SENERE end
     //    signalet ankommer - et stop-tjek kunne overhale den (maalt 30/30). Nu BLOKERES
     //    SIGUSR1 som det allerfoerste: signalet bliver liggende som ventende, og foer
     //    Cmd+V spoerges `sigpending()` synkront. Intet vindue mellem modtaget og tjekket.
@@ -373,7 +389,7 @@ case "paste":
     var ind = ""
     while let l = readLine(strippingNewline: false) { ind += l }
     if ind.isEmpty { Out.fail("no text on stdin", code: "bad-args") }
-    // ⛔ R23 (Astra): indsaet havde intet feltvaern - samme regel som `type`. Cmd+V lander
+    // ⛔ R23 (review): indsaet havde intet feltvaern - samme regel som `type`. Cmd+V lander
     //    i det forreste programs fokus, saa det er DET felt der doemmes.
     switch skriveDom(fokusSikkert: AX.fokusErSikkert(pid: NSWorkspace.shared.frontmostApplication?.processIdentifier),
                      sikkerIndtastning: macosSikkerIndtastning()) {
@@ -390,7 +406,7 @@ case "paste":
 case "window-set":
     guard let bid = args.str("app") else { Out.fail("--app is missing", code: "bad-args") }
     Perms.require(accessibility: true)
-    // ⛔ FABLE (23/9): «hverken window-set, window-button eller quit baerer
+    // ⛔ REVIEW (23/9): «hverken window-set, window-button eller quit baerer
     //    took_screen» - og README:172 indroemmer det selv. Feltet er produktets
     //    maade at sige «jeg tog ikke skaermen» paa en maade man kan efterproeve
     //    pr. kald. Tre skrivende veje svarede slet ikke paa spoergsmaalet, og
@@ -459,6 +475,15 @@ case "menu-click":
     let menuMaal = Skaerm.handletOgGivetTilbage(tilPid: AX.app(bundleId: bid)?.processIdentifier ?? -1, ventMs: 2000) {
         r = AX.menuClick(bundleId: bid, path: sti)
     }
+    switch AX.menuFokus {
+    case .maa: break
+    case .ukendtFokus:
+        Out.fail("'\(sti)' pastes the clipboard (or the app did not answer what it does), and we could not see where the keyboard focus is, so a password field cannot be ruled out; the item was not chosen. Use computer_find + computer_set_value, or ask the person.",
+                 code: "focus-unknown", extra: menuMaal)
+    case .sikkertFelt:
+        Out.fail("'\(sti)' pastes the clipboard (or the app did not answer what it does), and the keyboard focus is in a password field - we do not paste into password fields; the item was not chosen. Ask the person to type it themselves with computer_ask_user.",
+                 code: "secure-field", extra: menuMaal)
+    }
     if r.ok { Out.ok(["clicked": sti, "app": bid].merging(menuMaal) { a, _ in a }) }
     // ⛔ 28/9: App Store og Kontakter graaner menupunkter, naar de ikke er forrest,
     //    og svaret «the app does not allow it in this state» fik agenten til at give
@@ -525,7 +550,8 @@ case "find":
         subrole: args.str("subrole"),
         maxDepth: args.int("depth") ?? 24,
         limit: args.int("limit") ?? 25,
-        ekstraDeny: denySet(args)
+        ekstraDeny: denySet(args),
+        vindue: _soeg.window
     )
     var fundSvar: [String: Any] = ["matches": hits.map(\.dict), "count": hits.count]
     // Vault-porten (5/11): sig AT en adgangskode-side blev sprunget over, saa et tomt svar ikke laeses som «findes ikke».
@@ -533,15 +559,20 @@ case "find":
         fundSvar["skipped_password_pages"] = Array(Set(AX.vaultSprunget)).sorted()
         fundSvar["note"] = "Password manager pages were not searched (\(Set(AX.vaultSprunget).count)) - like password manager apps, their content is never returned."
     }
-    // ⛔ R23 (Astra): et tidsudloeb lignede et tomt program ({count: 0}). Nu siges det.
+    // ⛔ R23 (review): et tidsudloeb lignede et tomt program ({count: 0}). Nu siges det.
     if AX.stoppedeTidligt {
         fundSvar["stopped_early"] = true
         fundSvar["note"] = [fundSvar["note"] as? String, AX.tidSlut
             ? "The search stopped after \(Int(AX.tidsgraense)) seconds - this app answers slowly, so these are the matches in PART of it, not all. Narrow it with role, subrole, title or a lower depth."
             : "Part of this browser's tree could not be read (a role lookup failed, or a page's address could not be read to rule out a password manager) and was left out, so these are not all matches; a write will not pick one on its own."].compactMap { $0 }.joined(separator: " ")
     }
+    // C4 (7/12): passede intet vindue til `window`, blev intet gennemsoegt. Det er et andet svar end «intet fundet».
+    if AX.vinduerRamt == 0 {
+        fundSvar["window_not_found"] = true
+        fundSvar["note"] = [fundSvar["note"] as? String, "No window of this app has that text in its title, so nothing was searched - computer_windows lists the window titles."].compactMap { $0 }.joined(separator: " ")
+    }
     // ⛔ MAALT 4/11: kaldet der taendte Chromes web-trae, saa 0 - traeet kom 3-15 s senere.
-    if hits.isEmpty && (AX.chromeTaendtNu || AX.chromeSideUlaeselig(scope: args.str("app"))) {
+    if hits.isEmpty && AX.vinduerRamt != 0 && (AX.chromeTaendtNu || AX.chromeSideUlaeselig(scope: args.str("app"))) {
         fundSvar["tree_building"] = true
         // R2 (Opus N6): noten overskrev stopped_early-noten, mens flaget blev staaende. Begge siges nu.
         fundSvar["note"] = [fundSvar["note"] as? String, AX.chromeByggerNote].compactMap { $0 }.joined(separator: " ")
@@ -551,7 +582,7 @@ case "find":
 case "set-value":
     // Et flag hjaelperen ikke kender, maa ikke ignoreres i stilhed: --subrole blev
     // tidligere slugt, og kaldet ramte et andet felt end det, agenten bad om (27/9).
-    let unknownSetValueFlags = args.ukendte(Set(["match-stdin", "app", "role", "subrole", "title", "contains", "first", "index", "depth", "text", "stdin"]))
+    let unknownSetValueFlags = args.ukendte(Set(["match-stdin", "app", "role", "subrole", "title", "contains", "first", "index", "depth", "text", "stdin", "window"]))
     if !unknownSetValueFlags.isEmpty { Out.fail("unknown flag(s): \(unknownSetValueFlags.joined(separator: " "))", code: "bad-args") }
     let _soeg = laesSoegning(args)
     // Skriv i et felt der ligger BAG et andet vindue, uden at flytte musen.
@@ -582,10 +613,10 @@ case "set-value":
     // Enten et navngivet element, eller det der har fokus.
     var target: (el: AXUIElement, dict: [String: Any])?
     var fokusVej = false
-    if args.str("app") != nil || args.str("role") != nil || args.str("subrole") != nil || _soeg.title != nil || _soeg.contains != nil {
+    if args.str("app") != nil || args.str("role") != nil || args.str("subrole") != nil || _soeg.title != nil || _soeg.contains != nil || _soeg.window != nil {
         let hits = AX.find(bundleId: args.str("app"), role: args.str("role"),
                            title: _soeg.title, contains: _soeg.contains, subrole: args.str("subrole"),
-                           maxDepth: args.int("depth") ?? 24, limit: 25)
+                           maxDepth: args.int("depth") ?? 24, limit: 25, vindue: _soeg.window)
         // ⛔ 27/9 (chat 88): Finders søgefelt har intet navn, så den eneste vej var
         //    --first, og det første tekstfelt var et FILNAVN. set_value overskriver
         //    tekst; den gætter derfor aldrig. Flere træf kræver --index eller --subrole.
@@ -602,7 +633,7 @@ case "set-value":
     guard let t = target else { Out.fail("intet maal", code: "no-target") }
 
     let role = (t.dict["role"] as? String) ?? ""
-    // R24 (Astra): paa FOKUS-vejen kan macOS' adgangskodesignal se et felt AX ikke kan.
+    // R24 (review): paa FOKUS-vejen kan macOS' adgangskodesignal se et felt AX ikke kan.
     // Vault-porten (5/11): paa fokus-vejen kan feltet ligge i en adgangskode-side; find springer dem over, fokus goer ikke.
     // R9 (Opus R5-O6): fokus i en adgangskode-side - eller en side der ikke kunne afgoeres - er ikke «a secure field».
     //    Svaret siger hvad det er; koden er den samme, saa serverens behandling er uaendret.
@@ -649,7 +680,7 @@ case "set-value":
     Out.ok(["set": true, "verified": efter != nil, "length": sv.count, "element": t.dict])
 
 case "at":
-    // ⛔ HVEM ER UNDER DET PUNKT? Tilfoejet 23/9 efter Fables fund: vagten mod
+    // ⛔ HVEM ER UNDER DET PUNKT? Tilfoejet 23/9 efter reviewets fund: vagten mod
     //    at roere vores egen kontrolflade saa paa `--app` eller det FORRESTE
     //    program. Et koordinatklik navngiver intet program, og et statusikon
     //    er aldrig forrest - saa et klik paa ikonets egen menu gik udenom.
@@ -695,7 +726,7 @@ case "at":
                     "why": "what is under that point is ambiguous or could not be read in time (more than one element covers it, or the search ran out), so it is not guessed"])
         }
     }
-    // R28 (Astra): ogsaa macOS' eget svar skal vaere fra programmet og fra det vindue, klikket leveres til.
+    // R28 (review): ogsaa macOS' eget svar skal vaere fra programmet og fra det vindue, klikket leveres til.
     if let pid = appPid, let ramme = vinduesRamme, !AX.tilhoerer(el!, pid: pid, vindue: ramme) {
         Out.ok(["found": false, "under": [] as [String],
                 "why": "the element at that point is not in the window the click would go to, so it is not judged"])
@@ -708,7 +739,7 @@ case "at":
     var pid: pid_t = 0
     AXUIElementGetPid(el!, &pid)
     let app = NSRunningApplication(processIdentifier: pid)
-    // ⛔ R4 (Astra): punktet kunne laese en adgangskode-sides elementer et for et (titel, beskrivelse, vindue).
+    // ⛔ R4 (review): punktet kunne laese en adgangskode-sides elementer et for et (titel, beskrivelse, vindue).
     //    Ligger punktet i en adgangskode-side, siges kun DET - og serveren afviser klikket som ved et adgangskode-program.
     if let g = AX.iVaultSide(el!) {
         Out.ok(["found": true, "pid": Int(pid), "app": app?.localizedName ?? "", "bundleId": app?.bundleIdentifier ?? "",
@@ -736,7 +767,7 @@ case "at":
     ])
 
 case "vault-url":
-    // R4/R5 (Opus R4-9, Astra): adresse-reglen som ren funktion - saa listerne kan proeves uden Chrome
+    // R4/R5 (Opus R4-9, review): adresse-reglen som ren funktion - saa listerne kan proeves uden Chrome
     // (test/vault-adresse.mjs). Et rent opslag: ingen tilgaengelighed, intet netvaerk.
     guard let u = args.str("url") else { Out.fail("--url is missing", code: "bad-args") }
     Out.ok(["url": u, "password_page": AX.erVaultAdresse(u)])
@@ -771,7 +802,7 @@ case "samtale":
     }
     var sUd: [String: Any] = [:]
     // Feltet foerst: modtageren laeses i SAMME KOLONNE som feltet, over det.
-    // ⛔ Runde 1 30/9 (Fable P4): de oeverste navne i hele vinduet kunne vaere
+    // ⛔ Runde 1 30/9 (review P4): de oeverste navne i hele vinduet kunne vaere
     //    sidebarens chatliste - et FORKERT navn vist som modtager er vaerre end intet.
     var feltRamme: Rect?
     if let f = AX.attr(sApp, kAXFocusedUIElementAttribute as String), CFGetTypeID(f) == AXUIElementGetTypeID() {
@@ -780,13 +811,13 @@ case "samtale":
         let r = AX.string(fel, kAXRoleAttribute as String) ?? ""
         var felt: [String: Any] = ["role": r]
         if let sub = AX.string(fel, kAXSubroleAttribute as String), !sub.isEmpty { felt["subrole"] = sub }
-        // Kun hvis det VIDES ikke at vaere sikkert, laeses vaerdien (runde 2, Astra 2).
+        // Kun hvis det VIDES ikke at vaere sikkert, laeses vaerdien (runde 2, review 2).
         if AX.sikkerStatus(fel) != false { felt["secure"] = true } else if let v = AX.string(fel, kAXValueAttribute as String) { felt["value"] = v }
         feltRamme = AX.frame(fel)
         if let fr = feltRamme { felt["frame"] = fr.dict }
         sUd["field"] = felt
     }
-    // ⛔ 1/10 (MAALT i Gustavs rigtige WhatsApp 30/9-1/10): Catalyst-programmer giver
+    // ⛔ 1/10 (MAALT i ejerens rigtige WhatsApp 30/9-1/10): Catalyst-programmer giver
     //    fokus til en beholder (AXGroup «iOSContentGroup», hele vinduet), ikke til
     //    skrivefeltet - saa porten saa intet felt og afviste ALLE afsendelser. Har
     //    vinduet praecis ÉT tekstomraade, er det feltet. Flere: ukendt, intet gaettes.
@@ -902,7 +933,8 @@ case "wait-for":
             contains: _soeg.contains,
             subrole: args.str("subrole"),
             maxDepth: args.int("depth") ?? 24,
-            limit: 5
+            limit: 5,
+            vindue: _soeg.window
         )
         if let first = hits.first {
             Out.ok(["found": true, "waitedSeconds": (Double(attempts) * Double(pollMs) / 1000.0),
@@ -915,19 +947,22 @@ case "wait-for":
     // der blev ledt efter, saa agenten kan indsnaevre i stedet for at gentage.
     // R9 (A6): et element inde i en adgangskode-side dukker aldrig op her - sig det, saa agenten ikke venter igen.
     let ventVault = Array(Set(AX.vaultSprunget)).sorted()
-    Out.fail(ventVault.isEmpty ? "no element appeared within the time limit"
-             : "no element appeared within the time limit - \(ventVault.count) password manager page(s) were not searched; their content is never returned",
+    // C4 (7/12): passede intet vindue til `window` ved sidste blik, siges det - saa agenten ikke venter igen paa et forkert vindue.
+    let ventVindue = AX.vinduerRamt == 0 ? " - no window of this app had that text in its title when it last looked (computer_windows lists the window titles)" : ""
+    Out.fail((ventVault.isEmpty ? "no element appeared within the time limit"
+             : "no element appeared within the time limit - \(ventVault.count) password manager page(s) were not searched; their content is never returned") + ventVindue,
              code: "wait-timeout",
              extra: ["found": false, "attempts": attempts, "skipped_password_pages": ventVault,
                      "soegte": ["app": args.str("app") ?? "alle",
                                 "role": args.str("role") ?? "-",
                                 "title": _soeg.title ?? "-",
-                                "contains": _soeg.contains ?? "-"]])
+                                "contains": _soeg.contains ?? "-",
+                                "window": _soeg.window ?? "-"]])
 
 case "press":
     // Et flag hjaelperen ikke kender, maa ikke ignoreres i stilhed: --subrole blev
     // tidligere slugt, og kaldet ramte et andet felt end det, agenten bad om (27/9).
-    let unknownPressFlags = args.ukendte(Set(["match-stdin", "app", "role", "subrole", "title", "contains", "first", "index", "depth", "dry", "menu-vagt"]))
+    let unknownPressFlags = args.ukendte(Set(["match-stdin", "app", "role", "subrole", "title", "contains", "first", "index", "depth", "dry", "menu-vagt", "window"]))
     if !unknownPressFlags.isEmpty { Out.fail("unknown flag(s): \(unknownPressFlags.joined(separator: " "))", code: "bad-args") }
     let _soeg = laesSoegning(args)
     Perms.require(accessibility: true)
@@ -938,7 +973,8 @@ case "press":
         contains: _soeg.contains,
         subrole: args.str("subrole"),
         maxDepth: args.int("depth") ?? 24,
-        limit: 25
+        limit: 25,
+        vindue: _soeg.window
     )
     // Flere traef = tvetydigt. Vi gaetter ikke; agenten faar kandidaterne og
     // vaelger selv med --index. At trykke paa det foerste tilfaeldige traef er
@@ -1051,7 +1087,7 @@ case "move":
     Out.ok(["moved": ["x": x, "y": y]])
 
 case "release-mouse":
-    // R49 (Astra): kun serveren kalder den - efter at have maattet draebe et traek med SIGKILL.
+    // R49 (review): kun serveren kalder den - efter at have maattet draebe et traek med SIGKILL.
     // R50/R51 (Opus N3, M1): kun hvis knappen ER nede i sessionen - ved trækkets startpunkt. Om det er mennesket
     // selv, der holder den, kan ikke skelnes (kendt grænse, CHANGELOG).
     Perms.require(accessibility: true)
@@ -1093,7 +1129,7 @@ case "scroll":
     } else if args.dbl("x") != nil || args.dbl("y") != nil {
         Out.fail("--x and --y go together", code: "bad-args")
     } else if rulPid != nil {
-        // R28 (Astra): uden punkt baerer rullet menneskets markoerplads og lander ikke bagved.
+        // R28 (review): uden punkt baerer rullet menneskets markoerplads og lander ikke bagved.
         Out.fail("--app needs --x and --y: without a point the scroll would go where the person's pointer is - nothing was sent", code: "bad-args")
     }
     let rulMaal = Skaerm.maalt(tilPid: rulPid) {
@@ -1166,7 +1202,7 @@ case "type":
             }
         }
     }
-    // R29 (Astra): nettet FOER hver retur - ogsaa de delvise fejl. (Vejen gennem tilgaengeligheds-
+    // R29 (review): nettet FOER hver retur - ogsaa de delvise fejl. (Vejen gennem tilgaengeligheds-
     // laget ovenfor saetter en vaerdi og kan ikke aabne en menu; den har ikke brug for nettet.)
     if skrivMenuVagt, let pid = skrivPid, let menu = Skaerm.lukNyMenu(pid: pid, foer: skrivMenuerFoer) { skrivMaal.merge(menu) { _, ny in ny } }
     if ukendtFokus {
@@ -1207,7 +1243,7 @@ case "key":
         Out.fail("the focus in that app is on a \(rolle) - '\(combo)' there can open its menu on the person's screen, so it was not sent. Ask for the screen with computer_request_screen first.", code: "menu-focus")
     }
     let tastMenuerFoer = tastMenuVagt ? tastPid.flatMap { Skaerm.menuer($0) } : nil
-    // ⛔ R24 (Astra + Opus): «a», «shift+a» og cmd+v skriver tekst - samme regel som `type`.
+    // ⛔ R24 (review + Opus): «a», «shift+a» og cmd+v skriver tekst - samme regel som `type`.
     if kombiSkriverTekst(combo) {
         let fokusPid = tastPid ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
         switch skriveDom(fokusSikkert: AX.fokusErSikkert(pid: fokusPid), sikkerIndtastning: macosSikkerIndtastning()) {
@@ -1221,7 +1257,7 @@ case "key":
     // R49 (Opus R1): et stop under opslagene ovenfor - tasten sendes ikke.
     if Input.stopVenter { Out.fail("stopped before the key was sent (the screen loan ended or the person pressed Stop all agents now) - nothing was sent", code: "screen-taken-back") }
     var tastOk = false, tastStoppet = false
-    // R50 (Astra): kontrollen ogsaa INDE i maalingen - efter dens opslag (Skaerm.stand), lige foer tasten.
+    // R50 (review): kontrollen ogsaa INDE i maalingen - efter dens opslag (Skaerm.stand), lige foer tasten.
     var tastMaal = Skaerm.maalt(tilPid: tastPid) {
         if Input.stopVenter { tastStoppet = true; return }
         tastOk = Input.hotkey(combo, tilPid: tastPid)

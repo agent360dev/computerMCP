@@ -1,6 +1,6 @@
 // Sloejfe-vaernet, paa tvaers af agenter.
 //
-// ⛔ FABLE (23/9): vaernet var en `Map` i ÉN serverproces. Paa den maskine det
+// ⛔ REVIEW (23/9): vaernet var en `Map` i ÉN serverproces. Paa den maskine det
 //    blev skrevet paa koerte 15 servere samtidig - én pr. aaben chat - saa
 //    graensen «ti ens skrivende kald i minuttet» var i virkeligheden 150.
 //    En agent der sidder fast, er sjaelden. Femten agenter der sidder fast paa
