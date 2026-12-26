@@ -154,6 +154,9 @@ const annullerSlap = ['Annuller ændring', 'Annuller ændring…', 'Rediger > An
 check('6o «Annuller ændring» (Discard Change) spoerger som hele navnet og som et led i en menusti, ligesom «Annuller ændringer»', annullerSlap.length === 0, annullerSlap.join(' | '));
 const annullerFri = ['Annuller ændring af rækkefølge på kolonne', 'Annuller ændring af rækkefølge på række'].filter(menuSerFarlig);
 check('6o ...men ikke inde i et længere navn (Noter: Cancel reorder column / row)', annullerFri.length === 0, annullerFri.join(' | ') || 'alle tavse');
+// Den kendte graense (CHANGELOG 0.4.2, policy.js HELE_NAVNE): hvor Apple oversaetter «Revert» til et af disse ord alene, er det ogsaa
+// Back, Cancel eller Default, og der spoerges ikke (6f). Gaelder Revert-titlerne i 6n og knappen «Revert» i 6g.
+const KAN_IKKE = new Set(['Tilbage', 'Zurück', 'Abbrechen', 'Standard']);
 // 6n. De samme titler laest fra DENNE Macs programmer: hver titel, hvis engelske tekst er «Revert» eller begynder med «Revert »,
 //     skal spoerge paa dansk og tysk - saa en ny titel fra Apple goer proeven roed i stedet for at slippe fri i stilhed.
 //     (6g nedenfor laeser kun AppKits to tabeller; disse titler staar i programmernes egne.) Ikke en Mac: sprunget over.
@@ -166,7 +169,6 @@ check('6o ...men ikke inde i et længere navn (Noter: Cancel reorder column / ro
   if (!ROEDDER.length) {
     console.log('SPRUNGET 6n programmernes tabeller findes ikke her (ikke en Mac)');
   } else {
-    const KAN_IKKE = new Set(['Tilbage', 'Zurück', 'Abbrechen', 'Standard']);   // ogsaa Back, Cancel og Default
     const ASCII = Buffer.from('Revert', 'latin1'), UTF16 = Buffer.from('Revert', 'utf16le').swap16();
     const tabeller = [];
     const gaa = (mappe) => {
@@ -218,6 +220,8 @@ check('6o ...men ikke inde i et længere navn (Noter: Cancel reorder column / ro
         for (const sprog of ['en', 'da', 'de']) {
           const v = t[sprog]?.[noegle];
           if (typeof v !== 'string') continue;
+          // MAALT 26/12 paa GitHubs macOS 15.8.3: knappen «Revert» hedder «Tilbage» paa dansk; paa macOS 26.4.1 «Vend tilbage».
+          if (en === 'Revert' && KAN_IKKE.has(v.trim())) { console.log(`   6g kendt graense: ${en} (${sprog}) hedder «${v}» her, og det spoerger ikke`); continue; }
           fundet.push(v);
           if (!menuSerFarlig(v)) slap.push(`${en} (${sprog}): «${v}»`);
         }
