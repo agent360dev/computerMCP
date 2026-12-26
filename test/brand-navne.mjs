@@ -13,8 +13,8 @@
 //                                                der er i træet, så en senere del kan flytte en side uden at denne prøve brister)
 //   test/remote-*.mjs, mcp-server/remote/*.js, mcp-server/remote/PROTOCOL.md
 //                                                (22/12-2026, SENERE 51/52) ingen kønnede ord (his/him/he/she/himself/herself) og ingen «in their name»;
-//                                                overview.js siger ikke «the owner's» to gange i samme sætning, og tools.js har stadig 2006 linjer
-//                                                (.github/mutanter-gateway.json peger på linjenumre). «her» tælles ikke: det er også dansk. De to
+//                                                overview.js siger ikke «the owner's» to gange i samme sætning, og tools.js har stadig 2009 linjer
+//                                                (2006 + de 3 fra K58, hvor en ulæselig config.json stopper starten). «her» tælles ikke: det er også dansk. De to
 //                                                mønstre, der netop leder efter «his/him» i andres tekst, er undtaget ved deres eksakte kildetekst.
 //
 // HVAD BYGGEREN SKAL LAVE (præcis; prøven leder efter netop dette):
@@ -245,7 +245,7 @@ const koenFejl = (tekst) => tekst.split('\n').flatMap((linje, i) => {
   return m ? [`linje ${i + 1}: «${m[0]}»`] : [];
 });
 const dobbeltEjer = (tekst) => tekst.split('\n').flatMap((linje, i) => (/the owner's[^.!?]*the owner's/i.test(linje) ? [`linje ${i + 1}: «the owner's» to gange i samme sætning`] : []));
-const TOOLS_LINJER = 2006;
+const TOOLS_LINJER = 2009;
 const linjeFejl = (tekst) => { const n = tekst.split('\n').length - 1; return n === TOOLS_LINJER ? [] : [`har ${n} linjer, skal have ${TOOLS_LINJER}`]; };
 
 // ---------- kalibrering: prøven kender sit eget grundlag, begge veje (alt i hukommelsen) ----------
